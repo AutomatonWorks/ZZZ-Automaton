@@ -1,6 +1,5 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.screen.LibScreen import IsUltrawide
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.Constants import BatteryDefaults, Coffee, Ini
@@ -89,7 +88,7 @@ class GameIni:
             GuiBridge.Alert("No team preset was configured!" + errorMsg, "Team Preset")
             return None
 
-        maxPreset = 21 if IsUltrawide() else 20
+        maxPreset = 20
         if num > maxPreset:
             GuiBridge.Alert(f"Team preset can't be over {maxPreset}." + errorMsg, "Team Preset")
             return None

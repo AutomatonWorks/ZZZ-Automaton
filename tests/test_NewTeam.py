@@ -7,7 +7,7 @@ PAYLOAD = [
         "id": 4,
         "label": "Remielle, Phoenix and Velina",
         "agents": [{"name": "Remielle", "image": ""}, {"name": "Phoenix", "image": ""}, {"name": "Velina", "image": ""}],
-        "preset_max": 21,
+        "preset_max": 20,
         "preset": 1,
         "mindscape": {"label": "Remielle", "value": 2},
     },

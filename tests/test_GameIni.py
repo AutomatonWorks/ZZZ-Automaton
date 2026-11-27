@@ -84,16 +84,14 @@ def test_ValidateTrainingTarget(value, maxValue, expected):
     assert GameIni.ValidateTrainingTarget(value, maxValue) == expected
 
 
-@pytest.mark.parametrize("ultrawide, value, expected", [
-    (False, "20", 20),
-    (False, "21", None),
-    (True, "21", 21),
-    (True, "22", None),
-    (False, "0", None),
+@pytest.mark.parametrize("value, expected", [
+    ("1", 1),
+    ("20", 20),
+    ("21", None),
+    ("0", None),
 ])
-def test_ValidateTeamPresetLimitsFollowTheAspectRatio(monkeypatch, ultrawide, value, expected):
+def test_ValidateTeamPresetAcceptsOneToTwenty(monkeypatch, value, expected):
     alerts = []
-    monkeypatch.setattr(GameIniModule, "IsUltrawide", lambda: ultrawide)
     monkeypatch.setattr(GameIniModule.GuiBridge, "Alert", staticmethod(lambda message, title="": alerts.append(message)))
 
     assert GameIni.ValidateTeamPreset(value) == expected

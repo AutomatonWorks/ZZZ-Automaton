@@ -100,14 +100,11 @@ class LibStageSelect:
         startY = Offset.PRESET_Y_START_POSITION.GetY()
 
         totalRows = 3
-        if IsUltrawide():
-            totalColumns, maxPresets = 3, 21
-        else:
-            totalColumns, maxPresets = 2, 20
+        totalColumns = 3 if IsUltrawide() else 2
+        maxPresets = 20
 
         Logger.Log(f"startX: {startX}, startY: {startY}, totalColumns: {totalColumns}", LogLevel.VERBOSE)
 
-        # There are max 21 presets
         if (preset < 1) or (preset > maxPresets):
             Logger.Log(f"Invalid preset index: {preset}", LogLevel.ERROR)
             return False

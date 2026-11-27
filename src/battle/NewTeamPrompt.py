@@ -14,7 +14,7 @@ from zzz_automaton.battle.BattleMaster import BattleMaster
 # Only the active account is asked; on other accounts a team with no slot stays disabled.
 class NewTeamPrompt:
     KNOWN_KEY = "KnownTeams"
-    PRESET_MAX = 21
+    PRESET_MAX = 20
 
     @classmethod
     def AskIfNeeded(cls) -> None:
