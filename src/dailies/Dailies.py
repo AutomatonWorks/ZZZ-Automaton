@@ -89,7 +89,7 @@ class Dailies:
         isDailiesUnlocked = Lock.IsUnlocked(Lock.DAILIES)
         isRiduUnlocked = Lock.IsUnlocked(Lock.RIDU_WEEKLY)
 
-        areaID = GameIni.ValidateDailiesArea(AccountSettings.Read("DailiesArea", DailiesArea.WAIFEI))
+        areaID = GameIni.ValidateDailiesArea(AccountSettings.Read("DailiesArea", DailiesArea.SIXTH_STREET))
         areaDailies = cls.GetDailiesFor(areaID)
 
         if IsInScreen(Game.PHONE_CIRCLE, 20000) and (

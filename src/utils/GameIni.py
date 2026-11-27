@@ -54,12 +54,12 @@ class GameIni:
     @staticmethod
     def ValidateDailiesArea(value):
         Logger.Log(f"===> ValidateDailiesArea: {value}", LogLevel.VERYVERBOSE)
-        num = _Integer(value, DailiesArea.WAIFEI)
-        return num if (num >= DailiesArea.SIXTH_STREET and num <= DailiesArea.Max()) else DailiesArea.WAIFEI
+        num = _Integer(value, DailiesArea.SIXTH_STREET)
+        return num if (num >= DailiesArea.SIXTH_STREET and num <= DailiesArea.Max()) else DailiesArea.SIXTH_STREET
 
     @staticmethod
     def IsDailiesAreaWaifei():
-        return GameIni.ValidateDailiesArea(AccountSettings.Read("DailiesArea", DailiesArea.WAIFEI)) == DailiesArea.WAIFEI
+        return GameIni.ValidateDailiesArea(AccountSettings.Read("DailiesArea", DailiesArea.SIXTH_STREET)) == DailiesArea.WAIFEI
 
     # Unset or non-numeric means the first tile; a number outside the visible grid fails loud
     # instead of silently picking another promoter.

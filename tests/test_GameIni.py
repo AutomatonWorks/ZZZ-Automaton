@@ -26,10 +26,11 @@ def test_ValidateCoffee(value, expected):
 
 @pytest.mark.parametrize("value, expected", [
     ("1", DailiesArea.SIXTH_STREET),
+    ("2", DailiesArea.WAIFEI),
     ("3", DailiesArea.ROSCAELIFER),
-    ("0", DailiesArea.WAIFEI),
-    ("4", DailiesArea.WAIFEI),
-    ("x", DailiesArea.WAIFEI),
+    ("0", DailiesArea.SIXTH_STREET),
+    ("4", DailiesArea.SIXTH_STREET),
+    ("x", DailiesArea.SIXTH_STREET),
     ("2.9", DailiesArea.WAIFEI),
 ])
 def test_ValidateDailiesArea(value, expected):

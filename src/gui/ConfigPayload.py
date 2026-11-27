@@ -31,7 +31,7 @@ def ConfigBlock() -> dict:
 
     extras = {
         "dailies_areas": dailiesAreas,
-        "dailies_default": DailiesArea.WAIFEI,
+        "dailies_default": DailiesArea.SIXTH_STREET,
         "types": tables["types"],
         "stages": tables["stages"],
         "badges": badges,

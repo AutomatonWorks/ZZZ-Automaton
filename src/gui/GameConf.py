@@ -174,7 +174,7 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
 # ---- editor factories (callback-based; the channel adapter is S16) -----------
 
 
-DAILIES_AREA_DEFAULT = ACCOUNTS.Default("Account", "DailiesArea")  # DailiesArea.WAIFEI
+DAILIES_AREA_DEFAULT = ACCOUNTS.Default("Account", "DailiesArea")  # DailiesArea.SIXTH_STREET
 
 # The account-level keys the preset launch modes (4/7) and the launch window's
 # account selector read - renamed with a PresetMode prefix so they cannot

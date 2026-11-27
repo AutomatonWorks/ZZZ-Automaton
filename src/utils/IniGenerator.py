@@ -183,7 +183,7 @@ ACCOUNTS = IniFile(
             Key("passwd", "", secret=True),
             Key("Server", "europe"),
             Key("coffee", 80),
-            Key("DailiesArea", 2),
+            Key("DailiesArea", 1),
             Key("use_battery_backup", 0),
             Key("trainingTarget_column", 0),
             Key("trainingTarget_row", 0),
