@@ -144,18 +144,13 @@ class LibStageSelect:
 
         # check if in the correct screen
         cls.RequireHIACombatSimStageScreen()
-        Sleep(500)
 
         firstStage = StageSelect.Card.FIRST_STAGE.Get().GetCoords()
-        total = StageDatabase.GetInstance().CountByTypeID(selectedTypeID)
+        expectedName = StageDatabase.GetInstance().GetOcrNameByID(selectedTypeID, selectedStageID)
 
         # hover the carousel so the wheel targets it
         MouseMove(firstStage[0], firstStage[1], 0)
-        Sleep(200)
-        cls.ScrollToStage(selectedStageID, total)
-
-        expectedName = StageDatabase.GetInstance().GetOcrNameByID(selectedTypeID, selectedStageID)
-        line = cls.LocateCardLine(expectedName)
+        line = cls.FindCard(selectedTypeID, selectedStageID, expectedName)
 
         if not line:
             CompendiumStageSelect.AbortStageSelect("NavCombatSimulationStage", "stage_select.abort_card", expectedName)
@@ -166,31 +161,86 @@ class LibStageSelect:
 
         Logger.Log("<--- NavCombatSimulationStage End", LogLevel.DEBUG)
 
-    # OCRs the whole card row in one pass and returns the matched line's absolute {x,y,w,h},
-    # nudging the scroll and retrying if the target isn't visible yet.
+    # Reads the carousel first and scrolls only as far as the cards on screen say, in the right direction;
+    # falls back to the blind reset-from-the-start scroll when no card on screen is recognised.
     @classmethod
-    def LocateCardLine(cls, expectedName):
+    def FindCard(cls, typeID, stageID, expectedName):
+        Logger.Log("Locating '" + expectedName + "' in the stage carousel", LogLevel.DEBUG)
+        blocks = cls.ReadCards()
+        line = LibOCR.MatchCardBlock(blocks, expectedName)
+        if line:
+            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.DEBUG)
+            return line
+
+        notches = cls.NotchesToCard(blocks, typeID, stageID)
+        if notches is None:
+            Logger.Log("No card recognised; scrolling from the start", LogLevel.DEBUG)
+            cls.ScrollToStage(stageID, StageDatabase.GetInstance().CountByTypeID(typeID))
+            return cls.LocateCardLine(expectedName, "WheelDown")
+
+        wheel = "WheelUp" if (notches < 0) else "WheelDown"
+        if notches != 0:
+            Logger.Log(f"Scrolling {wheel} {abs(notches)} to reach it", LogLevel.DEBUG)
+            MouseWheel(wheel, abs(notches))
+        line = LibOCR.MatchCardBlock(cls.ReadCards(), expectedName)
+        if line:
+            Logger.Log(f"Matched at [{line.x}, {line.y}]", LogLevel.DEBUG)
+            return line
+        return cls.LocateCardLine(expectedName, wheel)
+
+    # Notches from the cards on screen to stageID: negative scrolls up (towards stage 1), None when no card is known.
+    # A card cut off at the edge doesn't read as its name, so it counts as off screen.
+    @classmethod
+    def NotchesToCard(cls, blocks, typeID, stageID):
+        stageDB = StageDatabase.GetInstance()
+        ocrNames = {}
+        for candidate in range(1, stageDB.CountByTypeID(typeID) + 1):
+            ocrNames[candidate] = LibOCR.NormalizeName(stageDB.GetOcrNameByID(typeID, candidate))
+
+        visible = []
+        for normalizedText, _ in blocks:
+            matches = [candidate for candidate, name in ocrNames.items() if name in normalizedText]
+            if len(matches) == 1:
+                visible.append(matches[0])
+        if not visible:
+            return None
+        if stageID < min(visible):
+            return stageID - min(visible)
+        if stageID > max(visible):
+            return stageID - max(visible)
+        return 0
+
+    @classmethod
+    def ReadCards(cls):
+        x, y, w, h = cls.CardListRect()
+        return LibOCR.ReadCardBlocks(x, y, w, h)
+
+    # The card row in screen coordinates, the space OCR works in
+    @classmethod
+    def CardListRect(cls):
         from zzz_automaton.stage_select.StageSelect import StageSelect
         origin = GetGameClientOrigin()
         box = StageSelect.CombatSim.CARD_LIST_AREA.Get()
         topLeft = box.GetTopLeftCoords()
         bottomRight = box.GetBottomRightCoords()
-        x = origin[0] + topLeft[0]
-        y = origin[1] + topLeft[1]
-        w = bottomRight[0] - topLeft[0]
-        h = bottomRight[1] - topLeft[1]
+        return (origin[0] + topLeft[0]), (origin[1] + topLeft[1]), (bottomRight[0] - topLeft[0]), (bottomRight[1] - topLeft[1])
+
+    # OCRs the whole card row in one pass and returns the matched line's absolute {x,y,w,h},
+    # nudging the scroll towards the target and retrying if it isn't visible yet.
+    @classmethod
+    def LocateCardLine(cls, expectedName, nudge):
+        x, y, w, h = cls.CardListRect()
 
         if Constants.testingMode:
             pass  # LibOCR.highlight(x, y, w, h, 600)
 
-        Logger.Log("Locating '" + expectedName + "' in the stage carousel", LogLevel.DEBUG)
         line = LibOCR.RetryLocateCardBlock(x, y, w, h, expectedName, 3)
         if line:
             return line
 
         for _ in range(2):
             Logger.Log("Still no match; nudging scroll once more.", LogLevel.DEBUG)
-            MouseWheel("WheelDown", 1)
+            MouseWheel(nudge, 1)
             Sleep(600)
             line = LibOCR.RetryLocateCardBlock(x, y, w, h, expectedName, 2)
             if line:

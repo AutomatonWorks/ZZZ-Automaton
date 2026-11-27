@@ -28,14 +28,7 @@ class StageListReader:
     # {x,y,w,h}, or False if expectedName isn't found anywhere in it.
     @classmethod
     def LocateStageListLine(cls, expectedName, areaBox):
-        origin = GetGameClientOrigin()
-        box = areaBox.Get()
-        topLeft = box.GetTopLeftCoords()
-        bottomRight = box.GetBottomRightCoords()
-        x = origin[0] + topLeft[0]
-        y = origin[1] + topLeft[1]
-        w = bottomRight[0] - topLeft[0]
-        h = bottomRight[1] - topLeft[1]
+        x, y, w, h = cls._ScreenRect(areaBox)
 
         if Constants.testingMode:
             pass  # LibOCR.highlight(x, y, w, h, 600)
@@ -55,6 +48,25 @@ class StageListReader:
             if line:
                 return line
         return False
+
+    # Reads the list once before any scroll: the matched line, or False when expectedName isn't on screen.
+    @classmethod
+    def LocateVisibleLine(cls, expectedName, areaBox):
+        x, y, w, h = cls._ScreenRect(areaBox)
+        Logger.Log("Looking for '" + expectedName + "' before scrolling", LogLevel.DEBUG)
+        line = LibOCR.LocateLine(x, y, w, h, expectedName)
+        if line:
+            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.DEBUG)
+        return line
+
+    # areaBox in screen coordinates, the space OCR works in
+    @staticmethod
+    def _ScreenRect(areaBox):
+        origin = GetGameClientOrigin()
+        box = areaBox.Get()
+        topLeft = box.GetTopLeftCoords()
+        bottomRight = box.GetBottomRightCoords()
+        return (origin[0] + topLeft[0]), (origin[1] + topLeft[1]), (bottomRight[0] - topLeft[0]), (bottomRight[1] - topLeft[1])
 
     # Searches the Go-button column, one row's height below nameLineY, for the button's own
     # "Go" label, and returns its absolute {x,y,w,h}, or False if not found. buttonX and

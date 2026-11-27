@@ -19,9 +19,6 @@ from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
 from zzz_automaton.utils.Report import GlobalReport
 
-# gap after each wheel notch in the stage list; the old per-scroll estimate
-SCROLL_STEP_MS = 150
-
 
 # Scrolls the Compendium stage list to a stage and clicks its Go button
 class CompendiumStageSelect:
@@ -44,20 +41,20 @@ class CompendiumStageSelect:
 
         # 1. get into a position where scrolling is possible asap to save time
         MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
-
-        # 1.5 now calc all this stuff
-        doubleBoost = cls.DoubleBoostOffset()
         firstGoButton = Compendium.FIRST_GO.Get().GetCoords()
-        index = cls.GetButtonIndex(selectedTypeID, selectedStageID)
-        buttonsPerPage = 2 if doubleBoost > 0 else 3
-        Sleep(500)
-
-        # 2. scrolls to the correct button
-        cls.ScrollStageList(index, buttonsPerPage, doubleBoost)
-
-        # 3. locate the target row by reading its name.
         expectedName = cls.ExpectedRowName(selectedTypeID, selectedStageID)
-        if not cls.ClickStageRow("ClickOnTrainingStageType", expectedName, StageListReader.STAGE_LIST_AREA, firstGoButton):
+
+        # 2. read first: the row is often visible already, and then no scroll or settle wait is needed
+        line = StageListReader.LocateVisibleLine(expectedName, StageListReader.STAGE_LIST_AREA)
+        if not line:
+            doubleBoost = cls.DoubleBoostOffset()
+            index = cls.GetButtonIndex(selectedTypeID, selectedStageID)
+            buttonsPerPage = 2 if doubleBoost > 0 else 3
+            cls.ScrollStageList(index, buttonsPerPage, doubleBoost)
+            line = StageListReader.LocateStageListLine(expectedName, StageListReader.STAGE_LIST_AREA)
+
+        # 3. click the Go button of the row found by its name
+        if not cls.ClickStageRow("ClickOnTrainingStageType", expectedName, line, firstGoButton):
             Sleep(300)
             return
 
@@ -73,27 +70,26 @@ class CompendiumStageSelect:
         MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
 
         firstGoButton = cls.FIRST_GO_NOTO.Get().GetCoords()
-        index = cls.GetButtonIndex(StageType.NOTORIOUS_HUNT, selectedStageID)
-        buttonsPerPage = 2
-        Sleep(500)
-
-        # Notorious Hunt has no Double Boost banner, so no DoubleBoostOffset() check here
-        cls.ScrollStageList(index, buttonsPerPage, False)
-
-        # locate the target row by reading its name
         expectedName = stageDB.GetOcrNameByID(StageType.NOTORIOUS_HUNT, selectedStageID)
         stageLabel = " for stage " + stageDB.GetNameByID(StageType.NOTORIOUS_HUNT, selectedStageID)
-        if not cls.ClickStageRow("ClickOnNotoriousHuntStageType", expectedName, StageListReader.STAGE_LIST_AREA_NOTO, firstGoButton, stageLabel):
+
+        # read first: no scroll or settle wait when the row is visible already
+        line = StageListReader.LocateVisibleLine(expectedName, StageListReader.STAGE_LIST_AREA_NOTO)
+        if not line:
+            index = cls.GetButtonIndex(StageType.NOTORIOUS_HUNT, selectedStageID)
+            # Notorious Hunt has no Double Boost banner, so no DoubleBoostOffset() check here
+            cls.ScrollStageList(index, 2, False)
+            line = StageListReader.LocateStageListLine(expectedName, StageListReader.STAGE_LIST_AREA_NOTO)
+
+        if not cls.ClickStageRow("ClickOnNotoriousHuntStageType", expectedName, line, firstGoButton, stageLabel):
             return
 
         Logger.Log("<--- ClickOnNotoriousHuntStageType End", LogLevel.DEBUG)
 
-    # Locates the row named expectedName and its Go button, then clicks it and confirms the teleport.
+    # Clicks the Go button of the row found at line and confirms the teleport; aborts when line is False.
     # Returns False when testingMode only simulated the click.
     @classmethod
-    def ClickStageRow(cls, context, expectedName, areaBox, firstGoButton, logSuffix=""):
-        line = StageListReader.LocateStageListLine(expectedName, areaBox)
-
+    def ClickStageRow(cls, context, expectedName, line, firstGoButton, logSuffix=""):
         if not line:
             cls.AbortStageSelect(context, "stage_select.abort_row", expectedName)
 
@@ -168,10 +164,9 @@ class CompendiumStageSelect:
         scrolls = stageID - buttonsOnPage
 
         Logger.Log(f"Scrolling {scrolls} times", LogLevel.VERBOSE)
-        # one notch per scroll step: the game merges notches sent back to back (2 and 3 both moved one row)
-        for _ in range(max(scrolls, 0)):
-            MouseWheel("WheelDown", 1)
-            Sleep(SCROLL_STEP_MS)
+        if scrolls <= 0:
+            return
+        MouseWheel("WheelDown", scrolls)
 
         # flat tail after the last step: the wheel's scroll animation eases out
         # over a roughly constant duration regardless of how far it scrolled

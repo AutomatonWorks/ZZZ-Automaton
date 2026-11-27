@@ -87,13 +87,12 @@ def test_UnreadableStageRowAbortsWithALocalizedAlert(monkeypatch, quiet):
     module = importlib.import_module("zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect")
     monkeypatch.setattr(LocaleModule, "Lang_en", Lang_en)
     monkeypatch.setattr(Locale, "Lang", classmethod(lambda cls: "en"))
-    monkeypatch.setattr(module.StageListReader, "LocateStageListLine", classmethod(lambda cls, name, area: False))
     monkeypatch.setattr(module, "BackToScreen", lambda pixels, *args: None)
     alerts = []
     monkeypatch.setattr(module.GuiBridge, "Alert", classmethod(lambda cls, message, title="": alerts.append((message, title))))
 
     with pytest.raises(RuntimeError, match="^Ctx: Couldn't confirm 'Sharp Fang' on screen after scrolling.$"):
-        module.CompendiumStageSelect.ClickStageRow("Ctx", "Sharp Fang", None, [0, 0])
+        module.CompendiumStageSelect.ClickStageRow("Ctx", "Sharp Fang", False, [0, 0])
     assert alerts == [("Couldn't confirm 'Sharp Fang' on screen after scrolling.\nAborting instead of clicking blind.", "Stage Select")]
 
 
@@ -106,3 +105,59 @@ def test_TrainingTargetIsNotReselectedWithoutASavedTarget(monkeypatch, quiet):
 
     module.TrainingTarget.Toggle(True)
     assert disabled == []
+
+
+AGENT_PROMOTION = 3
+PROMOTION_CARDS = ["Armorer Drill", "Rupture Drill", "Attack Drill", "Stun Drill", "Anomaly Drill", "Support Drill",
+                   "Defense Drill"]
+
+
+class FakeRect:
+    def __init__(self, x) -> None:
+        self.x = x
+        self.y = 994
+        self.w = 200
+        self.h = 40
+
+
+@pytest.fixture
+def carousel(lib, stageDB, monkeypatch):
+    # The carousel shows five cards; `first` is the index of the leftmost one. cut=True leaves it cut off at the edge.
+    view = {"first": 0, "cut": False}
+
+    def Read(cls, x, y, w, h):
+        blocks = []
+        for slot, name in enumerate(PROMOTION_CARDS[view["first"]:view["first"] + 5]):
+            text = name[2:] if (view["cut"] and (slot == 0)) else name
+            blocks.append((lib.LibOCR.NormalizeName(text), FakeRect(100 + (slot * 300))))
+        return blocks
+
+    def Wheel(wheel, amount):
+        lib.calls.append(("wheel", wheel, amount))
+        step = -amount if (wheel == "WheelUp") else amount
+        view["first"] = max(0, min(len(PROMOTION_CARDS) - 5, view["first"] + step))
+        view["cut"] = False
+
+    monkeypatch.setattr(lib.LibOCR, "ReadCardBlocks", classmethod(Read))
+    monkeypatch.setattr(lib, "MouseWheel", Wheel)
+    monkeypatch.setattr(lib.LibStageSelect, "CardListRect", classmethod(lambda cls: (0, 0, 1500, 60)))
+    return view
+
+
+def test_CarouselClicksAVisibleCardWithoutScrolling(lib, carousel):
+    line = lib.LibStageSelect.FindCard(AGENT_PROMOTION, 3, "Attack")
+    assert line.x == 700
+    assert lib.calls == []
+
+
+def test_CarouselScrollsUpOnceForACardCutOffAtTheStart(lib, carousel):
+    carousel["cut"] = True
+    line = lib.LibStageSelect.FindCard(AGENT_PROMOTION, 1, "Armorer")
+    assert line.x == 100
+    assert lib.calls == [("wheel", "WheelUp", 1)]
+
+
+def test_CarouselScrollsDownOnlyAsFarAsTheTarget(lib, carousel):
+    line = lib.LibStageSelect.FindCard(AGENT_PROMOTION, 7, "Defense")
+    assert line.x == 1300
+    assert lib.calls == [("wheel", "WheelDown", 2)]
