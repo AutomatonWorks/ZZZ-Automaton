@@ -1,0 +1,415 @@
+import traceback
+from types import SimpleNamespace
+
+from automaton_commons.i18n.Locale import Locale
+from automaton_commons.LibCommon import AddOffset, Click, GetColor, GridCell, SendKey
+from automaton_commons.screen.LibOCR import LibOCR
+from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientOrigin, GetGameClientSize, Position, Resolution
+from automaton_commons.screen.ScreenNav import IsInScreen, OpenByKey, ScreenNavError
+from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.Logger import Logger, LogLevel
+from yorha import Sleep, TickCount
+from zzz_automaton.battle.Battle import Battle
+from zzz_automaton.battle.BattleMaster import BattleMaster
+from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
+from zzz_automaton.screen.Offset import Offset
+from zzz_automaton.stage_select.LibStageSelect import LibStageSelect
+from zzz_automaton.types.StageDatabase import StageDatabase
+from zzz_automaton.types.StageTypeDatabase import StageType
+from zzz_automaton.ui_navigation.Game import Game
+from zzz_automaton.ui_navigation.Navigation import Back, Confirm
+from zzz_automaton.utils.Key import Key
+
+
+class Outposts:
+
+    INTEL_BOARD = PixelDef("", Position.R, AspectRatio.U, "Outposts.INTEL_BOARD", {
+        Resolution.FHD: [2115, 50, Offset.NONE],
+        Resolution.QHD: [2785, 75, Offset.NONE]
+    })
+    INTEL_BOARD_TIMEOUT_MS = 15000
+
+    class State:
+        COMMISSIONS_AVAILABLE = True
+        WEEKLY_CAPPED = False
+        NH_FILTER = None
+        HC_FILTER = None
+        EC_FILTER = None
+
+    class Filter:
+        class States:
+            ALL = {
+                "ENABLED":     {"color": "0x008BFF", "text": "Enabled"},
+                "DISABLED":    {"color": "0x1C1C1C", "text": "Disabled"},
+                "UNAVAILABLE": {"color": "0x0B0B0B", "text": "Unavailable"}
+            }
+
+            ENABLED = ALL["ENABLED"]
+            DISABLED = ALL["DISABLED"]
+            UNAVAILABLE = ALL["UNAVAILABLE"]
+
+        OPEN = PixelDef("0x0D8EFE", Position.R, AspectRatio.U, "Filter.OPEN", {
+            Resolution.FHD: [1555, 1015, Offset.NONE],
+            Resolution.QHD: [2090, 1353, Offset.NONE]
+        })
+        RESET = PixelDef("0xFF5D00", Position.R, AspectRatio.U, "Filter.RESET", {
+            Resolution.FHD: [2094, 1017, Offset.NONE],
+            Resolution.QHD: [2814, 1356, Offset.NONE]
+        })
+        LAST_OBJECTIVE = PixelDef("0x1C1C1C", Position.R, AspectRatio.U, "Filter.LAST_OBJECTIVE", {
+            Resolution.FHD: [2068,  728, Offset.NONE],
+            Resolution.QHD: [2779, 971, Offset.NONE]
+        })
+
+    # set here: a nested class body can't see Filter
+    State.NH_FILTER = Filter.States.DISABLED
+    State.HC_FILTER = Filter.States.DISABLED
+    State.EC_FILTER = Filter.States.DISABLED
+
+    class Buttons:
+        POINTS_EX = PixelDef("0x914AFF", Position.R, AspectRatio.U, "Buttons.POINTS_EX", {
+            Resolution.FHD: [1624, 1041, Offset.NONE],
+            Resolution.QHD: [2182, 1388, Offset.NONE]
+        })
+        RESET_BOARD = PixelDef("",          Position.R, AspectRatio.U, "Buttons.RESET_BOARD", {
+            Resolution.FHD: [1468, 1028, Offset.NONE],
+            Resolution.QHD: [1973, 1371, Offset.NONE]
+        })
+
+    class Commission:
+        # This pixel in reality is centered. For the sake of not using a complex offset, the pixel was moved far to the middle of the card so that the offsets matter less.
+        FIRST_COMMISSION = PixelDef("", Position.L, AspectRatio.U, "Commission.FIRST_COMMISSION", {
+            Resolution.FHD: [350, 400, Offset.NONE],
+            Resolution.QHD: [350, 400, Offset.NONE]
+        })
+        CLOSE_COMMISSION = PixelDef("0XC01C00", Position.L, AspectRatio.U, "Commission.CLOSE_COMMISSION", {
+            Resolution.FHD: [1913, 272, Offset.NONE],
+            Resolution.QHD: [2550, 363, Offset.NONE]
+        })
+        ACCEPT_COMMISSION = PixelDef("", Position.C, AspectRatio.U, "Commission.ACCEPT_COMMISSION", {
+            Resolution.FHD: [1370, 850, Offset.NONE],
+            Resolution.QHD: [1841, 1133, Offset.NONE]
+        })
+        REWARDS = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "Commission.REWARDS", {
+            Resolution.FHD: [1322, 740, Offset.NONE],
+            Resolution.QHD: [1776, 987, Offset.NONE]
+        })
+        NAME = PixelDef("", Position.C, AspectRatio.U, "Commission.NAME", {
+            Resolution.FHD: [ 667, 344, Offset.NONE],
+            Resolution.QHD: [896, 459, Offset.NONE]
+        })
+        # OCR area under NAME, as fractions of the client height (900x35 px at 1440p)
+        NAME_OCR_WIDTH_RATIO = 900 / 1440
+        NAME_OCR_HEIGHT_RATIO = 35 / 1440
+        # Body text of the "Delegated Commission Complete" popup, width and height are fractions of the client height
+        CAP_TEXT = PixelDef("", Position.C, AspectRatio.U, "Commission.CAP_TEXT", {
+            Resolution.FHD: [168, 521, Offset.NONE],
+            Resolution.QHD: [224, 695, Offset.NONE]
+        })
+        CAP_TEXT_WIDTH_RATIO = 1.45
+        CAP_TEXT_HEIGHT_RATIO = 0.056
+        CAP_POPUP_WAIT_MS = 800
+        EXPIRE_POPUP_OCR_MS = 500
+
+    @classmethod
+    def GetFilterStateByColor(cls, color):
+        for state in cls.Filter.States.ALL.values():
+            if state["color"] == color:
+                return state
+        return cls.Filter.States.UNAVAILABLE
+
+    @classmethod
+    def IsInIntelBoard(cls, delay=500):
+        Logger.Log("+=+=+ IsInIntelBoard +=+=+", LogLevel.DEBUG)
+        position = cls.Buttons.POINTS_EX
+        posFound = position.Wait(delay, 0, LoggerModule.LOG_WAIT)
+        if posFound:
+            cls.State.COMMISSIONS_AVAILABLE = True
+            return posFound
+        else:
+            offsettedPosition = AddOffset(position.Get(), Offset.NO_COMMISSIONS_OFFSET.Get(), 0)
+            posFound = offsettedPosition.Wait(delay, 0, LoggerModule.LOG_WAIT)
+            if posFound:
+                cls.State.COMMISSIONS_AVAILABLE = False
+                return posFound
+        return None
+
+    @classmethod
+    def BackToIntelBoard(cls, loops=10, delay=500):
+        Logger.Log("+=+=+ BackToIntelBoard +=+=+", LogLevel.DEBUG)
+        if cls.IsInIntelBoard(50):
+            return
+        for _ in range(loops):
+            SendKey("Esc")
+            Sleep(400)
+            if cls.IsInIntelBoard(delay):
+                break
+
+    @classmethod
+    def OpenIntelBoard(cls):
+        Logger.Log("+=+=+ ClickOnIntelBoard +=+=+", LogLevel.DEBUG)
+        if cls.IsInIntelBoard():
+            Logger.Log("Already in Intel Board", LogLevel.DEBUG)
+            return
+        Logger.Log("Opening Intel Board", LogLevel.DEBUG)
+        OpenByKey(Key.InterKnot, Back.NORMAL, Game.PHONE_CIRCLE, 3000, 50, 250)
+        Click(cls.INTEL_BOARD, 300)
+        Sleep(500)
+
+    # ==============================================
+    # Intel Board Filter functions
+    # ==============================================
+
+    @classmethod
+    def OpenIntelBoardFilter(cls):
+        Logger.Log("+=+=+ OpenIntelBoardFilter +=+=+", LogLevel.DEBUG)
+        if cls.IsInIntelBoard():
+            position = cls.Filter.OPEN
+            if not cls.State.COMMISSIONS_AVAILABLE:
+                position = AddOffset(position.Get(), Offset.NO_COMMISSIONS_OFFSET.Get(), 0)
+            Click(position)
+            Sleep(600)
+
+    @classmethod
+    def OpenAndFilterIntelBoard(cls):
+        Logger.Log("+=+=+ OpenAndFilterIntelBoard +=+=+", LogLevel.DEBUG)
+
+        nhStatus = cls.State.NH_FILTER is cls.Filter.States.ENABLED
+        hcStatus = (cls.State.HC_FILTER is cls.Filter.States.DISABLED) or (cls.State.HC_FILTER is cls.Filter.States.UNAVAILABLE)
+        ecStatus = cls.State.EC_FILTER is cls.Filter.States.ENABLED
+
+        # If everything is true that means that we toggled the status of the filters
+        # at least once and we know they are in a good state
+        if nhStatus and hcStatus and ecStatus:
+            return
+
+        cls.OpenIntelBoardFilter()
+        cls.DisableAllOutpostFilters()
+        cls.FilterByCommission()
+        cls.BackToIntelBoard(10, 1000)
+
+    @classmethod
+    def FindLastFilterOption(cls):
+        Logger.Log("+=+=+ FindLastFilterOption +=+=+", LogLevel.DEBUG)
+        x0 = cls.Filter.LAST_OBJECTIVE.GetCoords()[0]
+        y0 = cls.Filter.LAST_OBJECTIVE.GetCoords()[1]
+
+        lastFilter = SimpleNamespace(coords=[x0, y0])
+        lfColor = GetColor(lastFilter)
+
+        cls.State.HC_FILTER = cls.GetFilterStateByColor(lfColor)
+        Logger.Log(f"Found last filter option at [{x0},{y0}]. Status is: {cls.State.HC_FILTER['text']}", LogLevel.INFO)
+        return [x0, y0]
+
+    @classmethod
+    def FilterByCommission(cls):
+        Logger.Log("+=+=+ FilterByCommission +=+=+", LogLevel.DEBUG)
+        if IsInScreen(cls.Filter.RESET, 1000):
+            lastFilterOption = cls.FindLastFilterOption()
+
+            # HC
+            x0 = lastFilterOption[0]
+            y0 = lastFilterOption[1]
+            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.ENABLED:
+                cls.State.HC_FILTER = cls.Filter.States.DISABLED
+                Click([x0, y0], 200)
+                Logger.Log(f"Setting HC Filter at [{x0},{y0}] to {cls.State.HC_FILTER['text']}", LogLevel.INFO)
+
+            # EC
+            x0 = lastFilterOption[0] + Offset.FILTER_COLUMN.Get()
+            y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
+            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
+                cls.State.EC_FILTER = cls.Filter.States.ENABLED
+                Click([x0, y0], 200)
+                Logger.Log(f"Setting EC Filter at [{x0},{y0}] to {cls.State.EC_FILTER['text']}", LogLevel.INFO)
+
+            # NH
+            x0 = lastFilterOption[0]
+            y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
+            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
+                cls.State.NH_FILTER = cls.Filter.States.ENABLED
+                Click([x0, y0], 200)
+                Logger.Log(f"Setting NH Filter at [{x0},{y0}] to {cls.State.NH_FILTER['text']}", LogLevel.INFO)
+
+    @classmethod
+    def DisableAllOutpostFilters(cls):
+        Logger.Log("+=+=+ DisableAllOutpostFilters +=+=+", LogLevel.DEBUG)
+        if IsInScreen(cls.Filter.RESET, 1000):
+            lastFilterOption = cls.FindLastFilterOption()
+            initialPosition = [lastFilterOption[0], lastFilterOption[1] - Offset.OBJECTIVE_OUTPOST_OFFSET.Get()]
+            enabledColor = cls.Filter.States.ENABLED["color"]
+
+            # the filter rows go upwards from the last option
+            for row in range(1, 6):
+                for col in range(1, 3):
+                    cell = GridCell(initialPosition, col, row, Offset.FILTER_COLUMN.Get(), -Offset.FILTER_ROW.Get())
+                    x0, y0 = cell[0], cell[1]
+                    outpost = SimpleNamespace(coords=[x0, y0])
+                    outpostColor = GetColor(outpost)
+                    if outpostColor == enabledColor:
+                        Logger.Log(f"Disabling Outpost at [{x0},{y0}] to Disabled", LogLevel.INFO)
+                        Click([x0, y0], 25)
+
+    # ==============================================
+    # Outpost Farming functions
+    # ==============================================
+
+    @classmethod
+    def ResetCommissions(cls):
+        Logger.Log("+=+=+ ResetCommissions +=+=+", LogLevel.DEBUG)
+        position = cls.Buttons.RESET_BOARD
+        if not cls.State.COMMISSIONS_AVAILABLE:
+            position = AddOffset(position.Get(), Offset.NO_COMMISSIONS_OFFSET.Get(), 0)
+        Click(position)
+        Sleep(700)
+
+    @classmethod
+    def ClickOnFirstCommission(cls):
+        Logger.Log("+=+=+ ClickOnFirstCommission +=+=+", LogLevel.DEBUG)
+        Click(cls.Commission.FIRST_COMMISSION)
+        if cls.Commission.CLOSE_COMMISSION.Wait(300, 0, LoggerModule.LOG_WAIT):
+            return True
+        else:
+            return False
+
+    # Use OCR text from the commission name area and fuzzily match it against known enemy names.
+    # This helps tolerate OCR mistakes by comparing normalized strings and picking the nearest candidate.
+    @classmethod
+    def DetectEnemy(cls):
+        stageDB = StageDatabase.GetInstance()
+
+        Logger.Log("+=+=+ DetectEnemy +=+=+", LogLevel.DEBUG)
+        startTime = TickCount()
+
+        pos = cls.Commission.NAME.GetCoords()
+        size = GetGameClientSize()
+        origin = GetGameClientOrigin()
+        x, y = origin[0] + pos[0], origin[1] + pos[1]
+        w = int((size[1] * cls.Commission.NAME_OCR_WIDTH_RATIO) + 0.5)
+        h = int((size[1] * cls.Commission.NAME_OCR_HEIGHT_RATIO) + 0.5)
+
+        ocrText = LibOCR.ReadText(x, y, w, h, [3.0])
+        Logger.Log(f"-- Time taken to OCR: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+        Logger.Log(f"-- Taking OCR capture at [{pos[0]},{pos[1]}]", LogLevel.DEBUG)
+
+        if ocrText == "":
+            Logger.Log("Couldn't read the enemy name", LogLevel.WARN)
+            return False
+
+        for sType in [StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE]:
+            match = LibOCR.BestNameMatch(ocrText, stageDB.GetAllNamesByTypeID(sType))
+            if match != "":
+                Logger.Log(f"-- Time taken to OCR and find a match: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+                return stageDB.GetByNameAndType(match, sType)
+
+        Logger.Log("-- No fuzzy enemy match found from OCR text", LogLevel.WARN)
+        return False
+
+    @classmethod
+    def AcceptFailed(cls):
+        Logger.Log("+=+=+ AcceptFailed +=+=+", LogLevel.DEBUG)
+        if not Confirm.DEFAULT.Wait(400, 0, LoggerModule.LOG_WAIT):
+            return False
+        # "Commission is about to expire" also has a green Confirm, but the accept went through
+        return not Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS)
+
+    @classmethod
+    def AcceptCommission(cls, stage):
+        stageDB = StageDatabase.GetInstance()
+
+        Logger.Log("+=+=+ AcceptCommission +=+=+", LogLevel.DEBUG)
+        Logger.Log(str(stageDB.ToString(stage)), LogLevel.DEBUG)
+
+        Click(cls.Commission.ACCEPT_COMMISSION)
+        Click(cls.Commission.ACCEPT_COMMISSION, 500)  # Go
+
+    @classmethod
+    def DoCommission(cls, stage):
+        from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
+        Logger.Log("+=+=+ DoCommission +=+=+", LogLevel.DEBUG)
+        preset = BattleMaster.LoadPreset(BattleMaster.PRESET)
+
+        try:
+            LibStageSelect.ClickOnNextHIA()
+            LibStageSelect.IsInMaintenanceWarningScreen()
+
+            StageSelect.SelectTeam(preset)
+            StageSelect.DeployTeam()
+            Confirm.DontShowAgain()  # "Delegated Commission in Progress"
+        except Exception as e:
+            Logger.Log(str(e), LogLevel.ERROR)
+            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
+            cls.BackToIntelBoard(10, 1000)
+            return
+
+        if stage.type.id == StageType.NOTORIOUS_HUNT:
+            Logger.Log("Starting OUTPOST Notorious Hunt battle!", LogLevel.INFO)
+            NotoriousHunt.DoNotoriousHunt(stage.id, 1)
+        elif stage.type.id == StageType.EXPERT_CHALLENGE:
+            Logger.Log("Starting OUTPOST Expert Challenge battle!", LogLevel.INFO)
+            Battle.DoFarming(stage.type.id, 1)
+        else:
+            Logger.Log("Starting OUTPOST Unknown enemy battle!", LogLevel.INFO)
+            NotoriousHunt.DoNotoriousHunt(99, 1)
+
+    @classmethod
+    def CreateDefaultStage(cls):
+        stageDB = StageDatabase.GetInstance()
+
+        Logger.Log("+=+=+ CreateDefaultStage +=+=+", LogLevel.DEBUG)
+        return stageDB.GetNotFound()
+
+    # The popup that appears once the 1000 weekly points are reached. Sets State.WEEKLY_CAPPED.
+    @classmethod
+    def ReadWeeklyCap(cls):
+        Logger.Log("+=+=+ ReadWeeklyCap +=+=+", LogLevel.DEBUG)
+        size = GetGameClientSize()
+        origin = GetGameClientOrigin()
+        pos = cls.Commission.CAP_TEXT.GetCoords()
+        w = int((size[1] * cls.Commission.CAP_TEXT_WIDTH_RATIO) + 0.5)
+        h = int((size[1] * cls.Commission.CAP_TEXT_HEIGHT_RATIO) + 0.5)
+
+        normalized = LibOCR.NormalizeName(LibOCR.ReadText(origin[0] + pos[0], origin[1] + pos[1], w, h))
+        capped = (LibOCR.NormalizeName(Locale.Get("ocr.outpost_cap_limit")) in normalized) \
+            or (LibOCR.NormalizeName(Locale.Get("ocr.outpost_cap_weekly")) in normalized)
+        if capped:
+            Logger.Log("Weekly acquisition limit popup detected.", LogLevel.INFO)
+            cls.State.WEEKLY_CAPPED = True
+        return capped
+
+    @classmethod
+    def DismissWeeklyCapPopup(cls):
+        if not Confirm.DEFAULT.Wait(cls.Commission.CAP_POPUP_WAIT_MS, 0, LoggerModule.LOG_WAIT):
+            return False
+        if cls.ReadWeeklyCap():
+            Confirm.DEFAULT.Click(25, 0, 500)
+            return True
+        return False
+
+    @classmethod
+    def ClaimCommissionReward(cls):
+        Sleep(5000)  # Some delay to make sure it starts checking when it reaches the loading screen
+
+        timeout = 30000
+        start = TickCount()
+
+        while (TickCount() - start) < timeout:
+            if Confirm.DEFAULT.Wait(1000, 0, LoggerModule.LOG_WAIT):
+                if cls.ReadWeeklyCap():
+                    Confirm.DEFAULT.Click(25, 0, 500)
+                else:
+                    Click(cls.Commission.REWARDS, 500)
+                break
+            if IsInScreen(Game.PHONE_CIRCLE, 1000):
+                OpenByKey(Key.InterKnot, Back.NORMAL, Game.PHONE_CIRCLE, 3000, 50, 250)
+                cls.ClickIntoIntelBoard()
+                break
+
+    @classmethod
+    def ClickIntoIntelBoard(cls):
+        start = TickCount()
+        while not cls.IsInIntelBoard():
+            if (TickCount() - start) >= cls.INTEL_BOARD_TIMEOUT_MS:
+                raise ScreenNavError("Couldn't get into the Intel Board")
+            Click(cls.INTEL_BOARD, 500)

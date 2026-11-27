@@ -1,0 +1,193 @@
+from automaton_commons.gui.GuiBridge import GuiBridge
+from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.Logger import Logger, LogLevel
+from yorha import SetTimer, Sleep
+from zzz_automaton.battle.BattleMaster import BattleMaster
+from zzz_automaton.Constants import CombatStatus, Vector
+from zzz_automaton.screen.Offset import Offset
+from zzz_automaton.types.StageTypeDatabase import StageType
+from zzz_automaton.types.State import State
+from zzz_automaton.ui_navigation.Navigation import Confirm, FindAndClick
+from zzz_automaton.utils.BatteryCheck import BatteryCheck
+from zzz_automaton.utils.Report import GlobalReport
+
+# ========================================================
+# Logic battle UI functions to control the flow of battles
+# ========================================================
+deathCounter = 0
+restartCounter = 0
+
+
+class PostBattle:
+    CLICK_WAIT = 100
+
+    # Generic Points and buttons
+    COMPLETED = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.COMPLETED", {
+        Resolution.FHD: [2368, 1030, Offset.NONE],
+        Resolution.QHD: [3182, 1373, Offset.NONE]
+    })
+    CONTINUE = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.CONTINUE", {
+        Resolution.FHD: [2058, 1030, Offset.NONE],
+        Resolution.QHD: [2765, 1373, Offset.NONE]
+    })
+    RESULT_SCREEN = PixelDef("0xFFC300",  Position.L, AspectRatio.U, "PostBattle.RESULT_SCREEN", {
+        Resolution.FHD: [184, 631, Offset.NONE],
+        Resolution.QHD: [247, 841, Offset.NONE]
+    })
+    EXIT_BUTTON = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.EXIT_BUTTON", {
+        Resolution.FHD: [2400, 1030, Offset.NONE],
+        Resolution.QHD: [3225, 1373, Offset.NONE]
+    })
+
+    # Battle Trial specific stuff
+    BATTLE_TRIAL_RESULT = PixelDef("0xFFC300",  Position.L, AspectRatio.U, "PostBattle.BATTLE_TRIAL_RESULT", {
+        Resolution.FHD: [186, 493, Offset.NONE],
+        Resolution.QHD: [247, 656, Offset.NONE]
+    })
+    NEXT_FLOOR = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.NEXT_FLOOR", {
+        Resolution.FHD: [2368, 1030, Offset.NONE],
+        Resolution.QHD: [3182, 1373, Offset.NONE]
+    })
+    PAUSE = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.PAUSE", {
+        Resolution.FHD: [2058, 1030, Offset.NONE],
+        Resolution.QHD: [2765, 1373, Offset.NONE]
+    })
+    RESTART = PixelDef("",            Position.R, AspectRatio.U, "PostBattle.RESTART", {
+        Resolution.FHD: [1707, 1032, Offset.NONE],
+        Resolution.QHD: [2270, 1373, Offset.NONE]
+    })
+    TECHNIQUE_DETAILS = PixelDef("",            Position.R, AspectRatio.U, "PostBattle.TECHNIQUE_DETAILS", {
+        Resolution.FHD: [1353, 1032, Offset.NONE],
+        Resolution.QHD: [1800, 1373, Offset.NONE]
+    })
+    NO_DAMAGE_RUN = PixelDef("0xFFAF2A",  Position.C, AspectRatio.U, "PostBattle.NO_DAMAGE_RUN", {
+        Resolution.FHD: [1184, 735, Offset.NONE],
+        Resolution.QHD: [1575, 978, Offset.NONE]
+    })
+
+    class Defeat:
+        RETREAT = PixelDef("",          Position.C, AspectRatio.U, "Defeat.RETREAT", {
+            Resolution.FHD: [ 950, 888, Offset.NONE],
+            Resolution.QHD: [1277, 1184, Offset.NONE]
+        })
+        REWIND = PixelDef("0x00CC0D",  Position.C, AspectRatio.U, "Defeat.REWIND", {
+            Resolution.FHD: [1160, 870, Offset.NONE],
+            Resolution.QHD: [1559, 1160, Offset.NONE]
+        })
+        REPLAY = PixelDef("0xFF5D00",  Position.C, AspectRatio.U, "Defeat.REPLAY", {
+            Resolution.FHD: [1150, 882, Offset.NONE],
+            Resolution.QHD: [1545, 1176, Offset.NONE]
+        })
+
+    # ========================================================
+    # Post battle functions
+    # ========================================================
+
+    @classmethod
+    def EndBattle(cls, totalRuns, currentRun):
+        global deathCounter
+        gameState = State.GetInstance()
+
+        Logger.Log("+=+=+ EndBattle +=+=+", LogLevel.DEBUG)
+        # Check if we are in the result screen
+        if cls.RESULT_SCREEN.Wait(75, 0, LoggerModule.LOG_WAIT):
+            Logger.Log(f"--- Battle {currentRun}/{totalRuns} Completed", LogLevel.INFO)
+            deathCounter = 0
+            # Disable battle timer
+            SetTimer(BattleMaster.GetMainLoopFn(), 0)
+            # if the current amount of runs is lower than the total, we continue the battle
+            # otherwise end the battle
+            Sleep(250)
+            if totalRuns > currentRun:
+                Logger.Log("--- Continuing to next battle", LogLevel.INFO)
+                Click(cls.CONTINUE, cls.CLICK_WAIT)
+                # Refill battery if setting is enabled and click again the button
+                if gameState.GetStageTypeID() == StageType.NOTORIOUS_HUNT:
+                    # When there are free tries left it will click to confirm
+                    Confirm.OPTIONS_2.Click(300)
+                    # When there are no more free tries left, it will change to pursuit
+                    cls.ClickOnPursuit()
+
+                GlobalReport.AddCombatRun()
+                restoreBattery = BatteryCheck.CheckRestoreBatteryScreen()
+                if restoreBattery == 1:
+                    Click(cls.CONTINUE, cls.CLICK_WAIT)
+                    return CombatStatus.BATTLE_CONTINUE
+                elif restoreBattery == 2:
+                    Click(cls.COMPLETED, cls.CLICK_WAIT)
+                    return CombatStatus.BATTLE_COMPLETED
+                return CombatStatus.BATTLE_CONTINUE
+            else:
+                Logger.Log("--- All battles completed, exiting", LogLevel.INFO)
+                Click(cls.COMPLETED, cls.CLICK_WAIT)
+                GlobalReport.AddCombatRun()
+                return CombatStatus.BATTLE_COMPLETED
+
+    @classmethod
+    def EndBattleTrialBattle(cls, index):
+        global restartCounter
+        gameState = State.GetInstance()  # noqa: F841  kept from the AHK, unused there too
+
+        Logger.Log("+=+=+ EndBattleTrialBattle +=+=+", LogLevel.DEBUG)
+        # Check if we are in the result screen
+        if cls.BATTLE_TRIAL_RESULT.Wait(75, 0, LoggerModule.LOG_WAIT):
+            Logger.Log(f"--- Battle {index} Completed", LogLevel.INFO)
+            # Disable battle timer
+            # SetTimer(BattleMaster.get_main_loop_fn(), 0)
+            # if the current amount of runs is lower than the total, we continue the battle
+            # otherwise end the battle
+            Sleep(250)
+            Click(cls.TECHNIQUE_DETAILS)
+            result = cls.NO_DAMAGE_RUN.Wait(300, 0, LoggerModule.LOG_WAIT)
+            Sleep(500)
+            SendKey("Esc")
+            cls.BATTLE_TRIAL_RESULT.Wait(301, 0, LoggerModule.LOG_WAIT)
+
+            if result:
+                Logger.Log("--- Perfect battle! Continuing to next battle", LogLevel.INFO)
+                Click(cls.NEXT_FLOOR, cls.CLICK_WAIT)
+                restartCounter = 0
+                return CombatStatus.BATTLE_CONTINUE
+            else:
+                restartCounter += 1
+                if restartCounter < 4:
+                    Logger.Log("--- Got hit! Retrying battle", LogLevel.INFO)
+                    Click(cls.RESTART, cls.CLICK_WAIT)
+                    return CombatStatus.BATTLE_TRIAL_RESTART
+                else:
+                    Logger.Log("--- Retried too many times and stopping now", LogLevel.WARN)
+                    Click(cls.PAUSE, cls.CLICK_WAIT)
+                    restartCounter = 0
+                    return CombatStatus.BATTLE_TRIAL_PAUSE
+
+    @staticmethod
+    def ClickOnPursuit():
+        Logger.Log("+=+=+ ClickOnPursuit +=+=+", LogLevel.INFO)
+
+        # Default: Will click on Pursuit
+        FindAndClick(Confirm.OPTIONS_3_3, Vector.Y)
+
+        # Optional: Can enable more No Reward Runs with this
+        # FindAndClick(Confirm.OPTIONS_3_2, Vector.Y)
+
+    @classmethod
+    def KilledInAction(cls):
+        global deathCounter
+        Logger.Log("+=+=+ KilledInAction +=+=+", LogLevel.DEBUG)
+        # Check for the rewind or retry buttons after you die.
+        if cls.Defeat.REWIND.Wait(75, 0, LoggerModule.LOG_WAIT) or cls.Defeat.REPLAY.Wait(75, 0, LoggerModule.LOG_WAIT):
+            deathCounter += 1
+            Logger.Log(f"--- Battle - Death Counter: {deathCounter}", LogLevel.INFO)
+            if deathCounter >= 4:
+                Logger.Log("--- Battle - Git gud, your team sucks. Giving up -------------", LogLevel.ERROR)
+                Click(cls.Defeat.RETREAT)
+                GuiBridge.Alert("Stopping battle after 4 tries", "Battle")
+                deathCounter = 0
+                return CombatStatus.KIA_GIVE_UP
+            else:
+                Logger.Log("--- Battle - You died... (shameful) - Retrying or rewinding -------------", LogLevel.WARN)
+                Click(cls.Defeat.REWIND)
+                return CombatStatus.KIA_RETRY

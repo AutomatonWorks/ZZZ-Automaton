@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# the game's data files (accounts and logins, settings, saves, logs) never go in the repo; test fixtures are fake data
+*.ini
+*.conf
+*.sav
+*.bak
+*.log
+.logs/
+logs/
+Locks.json
+Calendar.json
+*.manifest.json
+!/tests/**/*.ini
+tests/_preview/
+# internal tools stay out of the repo
+.tools/
+# sprite_generator.py output, copied into src/.img by hand
+tools/downloads/
+# setuptools build output
+build/
+*.egg-info/
+# exe built by automaton_commons.tools.Compiler
+.compiled/
+backups/
