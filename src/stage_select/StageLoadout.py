@@ -38,9 +38,9 @@ class StageLoadout(LibStageSelect):
             # then leaves card changing screen
             ClickUntil(StageSelect.BOTTOM_RIGHT_CONFIRM, StageSelect.CombatSim.STAGE_SCREEN, 2000, timeout=6000)
 
-        Sleep(250)
-        # 4. Check again to make sure Cards were properly adjusted
-        selectedCardAmount = cls.CountSelectedCards()
+            Sleep(250)
+            # 4. Check again to make sure Cards were properly adjusted
+            selectedCardAmount = cls.CountSelectedCards()
 
         if selectedCardAmount != neededCardAmount:
             raise RuntimeError(f"Error: after changing cards, selectedCards is {selectedCardAmount} but should be {neededCardAmount}")
@@ -116,9 +116,7 @@ class StageLoadout(LibStageSelect):
             cell = GridCell([origin[0] + pos[0], origin[1] + pos[1]], index, 1, cardOffset, 0)
             x, y = cell[0], cell[1]
 
-            Logger.Log(f">>> OCR scanning: x={x} y={y} w={w} h={h}", LogLevel.DEBUG)
             ocrText = LibOCR.ReadText(x, y, w, h)
-            Logger.Log("-- Detected OCR text: " + ocrText, LogLevel.VERBOSE)
             Logger.Log("-- Character from input: " + character.name, LogLevel.VERBOSE)
 
             if LibOCR.NameMatches(ocrText, character.name):

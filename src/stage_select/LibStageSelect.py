@@ -28,9 +28,8 @@ class LibStageSelect:
     def ClickOnNextHIA(cls):
         from zzz_automaton.stage_select.StageSelect import StageSelect
         Logger.Log("ClickOnNextHIA", LogLevel.DEBUG)
-        # Click on "next" after loading in
+        # Click on "next" after loading in; ClickWhile keeps clicking until the screen changes, so no settle wait first
         cls.RequireHIACombatSimStageScreen()
-        Sleep(750)
         ClickWhile(StageSelect.BOTTOM_RIGHT_CONFIRM, Back.NORMAL, 200, clickDelay=200)
 
     @classmethod
