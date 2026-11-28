@@ -2,8 +2,9 @@ import sys
 
 import pytest
 from PySide6.QtCore import QEvent, Qt
-from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QFocusEvent, QKeyEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
 from automaton_gui.framework import Hotkeys, KeyNames
 from automaton_gui.framework.HotkeyField import HotkeyField
@@ -296,10 +297,142 @@ def test_ResetIsRefusedWhenTheDefaultCollides(qapp):
     assert "Battle" in field.warning.text()
 
 
-def test_TabIsCapturableWhileListening(qapp):
+def test_TabNeverReachesTheCaptureAlone(qapp):
     field = _Field(qapp)
-    assert field.edit.focusNextPrevChild(True) is False
+    assert field.edit.focusNextPrevChild(True)
+    assert not field.edit.listening
+
+
+def _Row(qapp, count=3):
+    window = QWidget()
+    layout = QVBoxLayout(window)
+    fields = [HotkeyField(None, f"~F{5 + index}") for index in range(count)]
+    for field in fields:
+        layout.addWidget(field)
+    window.show()
+    window.activateWindow()
+    QTest.qWaitForWindowActive(window)
+    return window, fields
+
+
+def _FocusBy(field, reason):
+    QApplication.sendEvent(field.edit, QFocusEvent(QEvent.Type.FocusIn, reason))
+
+
+@pytest.mark.parametrize("reason", [Qt.FocusReason.TabFocusReason, Qt.FocusReason.MouseFocusReason])
+
+
+def test_BareTabMovesOnHoweverTheFieldWasReached(qapp, reason):
+    window, fields = _Row(qapp)
+    _FocusBy(fields[0], reason)
+    assert fields[0].edit.listening
+    fields[0].edit.focusNextPrevChild(True)
+    assert not fields[0].edit.listening
+    assert fields[0].value() == ""
+    window.close()
+
+
+def test_ShiftTabMovesBack(qapp):
+    window, fields = _Row(qapp)
+    _FocusBy(fields[1], Qt.FocusReason.MouseFocusReason)
+    _Press(fields[1].edit, VK_SHIFT)
+    fields[1].edit.focusNextPrevChild(False)
+    assert not fields[1].edit.listening
+    assert fields[1].value() == ""
+    window.close()
+
+
+def test_TabInsideACombinationIsCaptured(qapp):
+    window, fields = _Row(qapp)
+    _FocusBy(fields[0], Qt.FocusReason.TabFocusReason)
+    _Press(fields[0].edit, VK_K)
+    assert fields[0].edit.focusNextPrevChild(True) is False
+    window.close()
+
+
+def _PickFromKeyMenu(field, index):
+    field.edit.runKeyMenu = lambda menu, position: (menu.actions()[index] if (index is not None) else None)
+    QTest.mousePress(field.edit, Qt.MouseButton.RightButton)
+    QTest.mouseRelease(field.edit, Qt.MouseButton.RightButton)
+
+
+@pytest.mark.parametrize("index, expected", [(0, "~Tab"), (1, "~+Tab"), (2, "~RButton")])
+
+
+def test_RightClickMenuBindsTheKeysThatNavigate(qapp, index, expected):
+    field = _Field(qapp)
+    _PickFromKeyMenu(field, index)
+    assert field.value() == expected
+    assert not field.edit.listening
+
+
+def test_DismissedKeyMenuKeepsTheValueAndListening(qapp):
+    window, fields = _Row(qapp)
+    fields[0].SetValue("~F5")
+    fields[0].edit.setFocus(Qt.FocusReason.MouseFocusReason)
+    _PickFromKeyMenu(fields[0], None)
+    assert fields[0].value() == "~F5"
+    assert fields[0].edit.listening
+    window.close()
+
+
+def test_RightClickWithAKeyHeldIsCaptured(qapp):
+    field = _Field(qapp)
+    _Press(field.edit, VK_CTRL)
+    QTest.mousePress(field.edit, Qt.MouseButton.RightButton)
+    QTest.mouseRelease(field.edit, Qt.MouseButton.RightButton)
+    _Press(field.edit, VK_CTRL, release=True)
+    assert field.value() == "~^RButton"
+
+
+def test_RightClickIconShowsOnlyWhileListening(qapp):
+    field = _Field(qapp)
+    icon = field.edit.actions()[0]
+    assert icon.isVisible()
+    assert not icon.icon().isNull()
     field.edit.StopListening()
+    assert not icon.isVisible()
+
+
+def test_ClickingTheRightClickIconOpensTheKeyMenu(qapp):
+    field = _Field(qapp)
+    field.edit.runKeyMenu = lambda menu, position: menu.actions()[0]
+    field.edit.actions()[0].trigger()
+    assert field.value() == "~Tab"
+
+
+def test_GameKeyMenuOffersOnlyWhatTheFieldTakes(qapp):
+    plain = HotkeyField(None, "Tab", gameKey=True)
+    assert [hotkey.ToAhk() for hotkey in plain.edit.KeyMenuChoices()] == ["Tab"]
+    withModifiers = HotkeyField(None, "Tab", gameKey=True, allowModifiers=True)
+    assert [hotkey.ToAhk() for hotkey in withModifiers.edit.KeyMenuChoices()] == ["Tab", "+Tab"]
+
+
+def test_CaptureAdvancesToTheNextFieldWhichSkipsWithTab(qapp):
+    window, fields = _Row(qapp)
+    fields[0].edit.setFocus(Qt.FocusReason.MouseFocusReason)
+    _Tap(fields[0].edit, VK_F5)
+    assert fields[0].value() == "~F5"
+    assert fields[1].edit.hasFocus()
+    assert fields[1].edit.listening
+    assert fields[1].edit.focusNextPrevChild(True)
+    assert fields[1].value() == ""
+    window.close()
+
+
+def test_TheLastFieldStaysPutAfterACapture(qapp):
+    window, fields = _Row(qapp, count=2)
+    fields[1].edit.setFocus(Qt.FocusReason.MouseFocusReason)
+    _Tap(fields[1].edit, VK_F6)
+    assert fields[1].edit.hasFocus()
+    assert not fields[1].edit.listening
+    window.close()
+
+
+def test_ClearAndResetButtonsAreSkippedByTab(qapp):
+    field = HotkeyField(None, "~F5")
+    assert field.clearButton.focusPolicy() == Qt.FocusPolicy.NoFocus
+    assert field.resetButton.focusPolicy() == Qt.FocusPolicy.NoFocus
 
 
 def _Editor(tmp_path):
