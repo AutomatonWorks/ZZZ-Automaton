@@ -3,7 +3,7 @@ name = "zzz-automaton"
 version = "0.1.0"
 description = "Zenless Zone Zero automaton"
 requires-python = ">=3.14"
-dependencies = ["automaton-commons", "automaton-gui", "yorha"]
+dependencies = ["automaton-commons>=1.94", "automaton-gui>=0.1.1", "yorha>=0.1.2"]
 
 [project.scripts]
 zzz-automaton = "zzz_automaton.Main:Main"

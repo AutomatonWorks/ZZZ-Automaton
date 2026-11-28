@@ -37,7 +37,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
 
       - name: Install
-        run: uv sync --python 3.14
+        run: uv sync --locked --python 3.14
 
       - name: Test
         run: uv run pytest -q
