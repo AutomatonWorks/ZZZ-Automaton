@@ -231,7 +231,7 @@ def listClicks(monkeypatch):
     monkeypatch.setattr(CompendiumList.PROBE_BOTTOM, "GetCoords", lambda: [1012, 1256])
     monkeypatch.setattr(CompendiumList.COLUMN_CENTER, "GetCoords", lambda: [841, 430])
     monkeypatch.setattr(CompendiumListModule, "MouseClick",
-                        lambda button, x, y, count, speed: clicks.append((button, x, y)))
+                        lambda button, x, y, count, speed=None: clicks.append((button, x, y)))
     return clicks
 
 
