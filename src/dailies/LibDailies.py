@@ -1,6 +1,6 @@
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, IsUltrawide, Position, Resolution
@@ -131,7 +131,7 @@ class LibDailies:
         totalRadius = maxRadius
 
         # Move to start and press mouse
-        MouseMove(cx, cy, 0)
+        MouseMove(cx, cy)
         Sleep(25)
         Send("{LButton down}")
         Sleep(25)
@@ -154,7 +154,7 @@ class LibDailies:
         totalSteps = loops * stepsPerLoop
 
         # Move to starting point
-        MouseMove(cx + r, cy, 0)
+        MouseMove(cx + r, cy)
         Sleep(25)
         Send("{LButton down}")
         Sleep(25)

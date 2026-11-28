@@ -51,7 +51,7 @@ class TrainingTarget:
             # 1. Disabling and opening the screen to switch training target
             cls.Disable()
             Click(cls.SWITCH, 300)
-            MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
+            MouseMove(GetGameCenter()[0], GetGameCenter()[1])
             cls.CLEAR.Wait(1000, 0, LoggerModule.LOG_WAIT)
 
             # 2. Scrolling until the target is visibly clickable

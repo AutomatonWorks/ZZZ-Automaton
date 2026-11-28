@@ -144,7 +144,7 @@ class Compendium:
         Logger.Log("---> ClickOnCombatStageType Start", LogLevel.DEBUG)
 
         # 1. get into a position where scrolling is possible asap to save time
-        MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
+        MouseMove(GetGameCenter()[0], GetGameCenter()[1])
 
         # 2. tp to HZ
         firstGoButton = Compendium.FIRST_GO.Get().GetCoords()

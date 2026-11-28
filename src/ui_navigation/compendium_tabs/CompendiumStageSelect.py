@@ -40,7 +40,7 @@ class CompendiumStageSelect:
         Logger.Log("---> ClickOnTrainingStageType Start", LogLevel.DEBUG)
 
         # 1. get into a position where scrolling is possible asap to save time
-        MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
+        MouseMove(GetGameCenter()[0], GetGameCenter()[1])
         firstGoButton = Compendium.FIRST_GO.Get().GetCoords()
         expectedName = cls.ExpectedRowName(selectedTypeID, selectedStageID)
 
@@ -67,7 +67,7 @@ class CompendiumStageSelect:
         Logger.Log("---> ClickOnNotoriousHuntStageType Start", LogLevel.DEBUG)
 
         # get into a position where scrolling is possible asap to save time
-        MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
+        MouseMove(GetGameCenter()[0], GetGameCenter()[1])
 
         firstGoButton = cls.FIRST_GO_NOTO.Get().GetCoords()
         expectedName = stageDB.GetOcrNameByID(StageType.NOTORIOUS_HUNT, selectedStageID)

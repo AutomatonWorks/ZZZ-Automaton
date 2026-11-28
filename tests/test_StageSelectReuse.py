@@ -85,3 +85,14 @@ def test_TheHostReusesThePreparedPickerUntilTheLayoutChanges(qapp):
     host.Handle(Message(type="show_stage_select", data=_Payload(preset=1)), Replies())
     assert host._stageSelect is not prepared
     host._stageSelect.close()
+
+
+def test_TheHostReportsTheWindowItIsShowing(qapp):
+    host = GuiHost(QApplication.instance(), lambda message: None)
+    assert host.ShownWindowHwnd() == 0
+
+    host.Handle(Message(type="show_stage_select", data=_Payload()), Replies())
+    assert host.ShownWindowHwnd() == int(host._stageSelect.winId())
+
+    host._stageSelect.close()
+    assert host.ShownWindowHwnd() == 0

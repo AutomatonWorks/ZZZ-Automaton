@@ -76,10 +76,10 @@ class CompendiumList:
             # The neighbour is out of view: scroll it in; the next press selects it.
             wheel = "WheelUp" if (direction < 0) else "WheelDown"
             Logger.Log(f"{self.name}: {wheel}, target y {targetY} outside the list", LogLevel.DEBUG)
-            MouseClick(wheel, columnX, (top[1] + bottom[1]) // 2, 1, 0)
+            MouseClick(wheel, columnX, (top[1] + bottom[1]) // 2, 1)
         else:
             Logger.Log(f"{self.name}: click {columnX},{targetY}", LogLevel.DEBUG)
-            MouseClick("left", columnX, targetY, 1, 0)
+            MouseClick("left", columnX, targetY, 1)
 
     # (first, last) row of the highlighted box along the probe line, or None. pixels: rows of B, G, R.
     @classmethod

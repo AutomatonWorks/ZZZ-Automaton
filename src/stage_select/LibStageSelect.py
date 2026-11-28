@@ -118,7 +118,7 @@ class LibStageSelect:
         baseSleep = 550
         extraSleep = ((scrolls - 2) * 100) if (scrolls >= 3) else 0
         if scrolls > 0:
-            MouseMove(GetGameCenter()[0], GetGameCenter()[1], 0)
+            MouseMove(GetGameCenter()[0], GetGameCenter()[1])
             Sleep(500)
             MouseWheel("WheelDown", scrolls)
             Sleep(baseSleep + extraSleep)
@@ -148,7 +148,7 @@ class LibStageSelect:
         expectedName = StageDatabase.GetInstance().GetOcrNameByID(selectedTypeID, selectedStageID)
 
         # hover the carousel so the wheel targets it
-        MouseMove(firstStage[0], firstStage[1], 0)
+        MouseMove(firstStage[0], firstStage[1])
         line = cls.FindCard(selectedTypeID, selectedStageID, expectedName)
 
         if not line:

@@ -94,7 +94,7 @@ class VRTraining:
         # Scrolling part (if needed)
         if scrolls:
             pos = AddOffset(pixel.Get(), Offset.NONE, Offset.SETTINGS_OPTION.Get()).GetCoords()
-            MouseMove(pos[0], pos[1], 0)  # Move mouse to the right of the setting to prevent misclicks
+            MouseMove(pos[0], pos[1])  # Move mouse to the right of the setting to prevent misclicks
             Sleep(300)
             MouseWheel("WheelDown", scrolls)
 
