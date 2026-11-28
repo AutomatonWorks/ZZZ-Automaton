@@ -1,7 +1,6 @@
 """Pytest bootstrap for the ZZZ tests: Qt headless, game registered."""
 
 import os
-import sys
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -9,25 +8,12 @@ import pytest  # noqa: E402
 
 import zzz_automaton  # noqa: E402,F401
 
-from automaton_gui.Testing import destroyLeftoverWindows, pytest_sessionfinish, qapp  # noqa: E402,F401
-
-_FAKE_DPAPI = b"fake-dpapi:"
-
-
-@pytest.fixture(autouse=True)
-def fakeDpapiOffWindows(monkeypatch):
-    """DPAPI only exists on Windows: elsewhere (the Linux CI) a reversible stand-in that also refuses foreign blobs."""
-    if sys.platform == "win32":
-        return
-    from automaton_gui import Secrets
-
-    def Decrypt(data: bytes):
-        if not data.startswith(_FAKE_DPAPI):
-            return None
-        return data[len(_FAKE_DPAPI):]
-
-    monkeypatch.setattr(Secrets, "_Encrypt", lambda data: _FAKE_DPAPI + data)
-    monkeypatch.setattr(Secrets, "_Decrypt", Decrypt)
+from automaton_gui.Testing import (  # noqa: E402,F401
+    destroyLeftoverWindows,
+    fakeDpapiOffWindows,
+    pytest_sessionfinish,
+    qapp,
+)
 
 
 @pytest.fixture
@@ -65,15 +51,6 @@ def stageDB(monkeypatch):
     monkeypatch.setattr(StageDatabase, "AdjustableUnits", lambda self: 5)
     monkeypatch.setattr(StageDatabase, "_instance", None)
     return StageDatabase.GetInstance()
-
-
-@pytest.fixture
-def utcLocal(monkeypatch):
-    """Local time is UTC, so the reset math does not depend on the machine's time zone."""
-    from automaton_commons.LibCommon import ServerTime
-
-    monkeypatch.setattr(ServerTime, "_LocalToUtc", staticmethod(lambda stamp: stamp))
-    monkeypatch.setattr(ServerTime, "_UtcToLocal", staticmethod(lambda stamp: stamp))
 
 
 @pytest.fixture

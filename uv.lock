@@ -13,8 +13,8 @@ wheels = [
 
 [[package]]
 name = "automaton-commons"
-version = "2.16.5"
-source = { git = "https://github.com/AutomatonWorks/commons?branch=main#dd746b4b377e5e7df8f2348982e79ecddc91fd02" }
+version = "2.16.6"
+source = { git = "https://github.com/AutomatonWorks/commons?branch=main#eb1560d11001f9da8851fdb5c28c3aa86f976817" }
 dependencies = [
     { name = "automaton-gui" },
     { name = "mss" },
@@ -34,8 +34,8 @@ dependencies = [
 
 [[package]]
 name = "automaton-gui"
-version = "0.1.5"
-source = { git = "https://github.com/AutomatonWorks/GUI?branch=main#009860e7946efab81a451b183646855321664f29" }
+version = "0.1.6"
+source = { git = "https://github.com/AutomatonWorks/GUI?branch=main#71f2d64293d9c0dae97ca4f6ae90a698f27fa903" }
 dependencies = [
     { name = "pyside6" },
 ]

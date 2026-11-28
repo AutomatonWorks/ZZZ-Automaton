@@ -3,9 +3,7 @@
 import pytest
 
 from automaton_commons.gui import ConfigPayloadCore
-from automaton_commons.utils import AppVersion, FileHelper, Manifest
 from automaton_gui.Energy import SPLIT_EVEN, SPLIT_FILL, RoundEnergy, SplitEnergy
-from zzz_automaton import Constants
 from zzz_automaton.gui.MacroMenu import MacroMenu
 from zzz_automaton.types import StageDatabase as StageDatabaseModule
 from zzz_automaton.types.LaunchOption import LaunchOption
@@ -27,25 +25,12 @@ def test_LaunchOptionTablesFollowTheMenuOrder():
         LaunchOption.PRESET_AUTO, LaunchOption.EVERYTHING]
 
 
-def test_ManifestListsModesMacrosAndLocks(monkeypatch):
-    monkeypatch.setattr(FileHelper, "App", Constants.App)
-    monkeypatch.setattr(AppVersion.AppVersion, "Get", classmethod(lambda cls: "3.3.62"))
-    monkeypatch.setattr(AppVersion.AppVersion, "Commons", classmethod(lambda cls: "1.91"))
-
-    class FakeLock:
-        @staticmethod
-        def CatalogJson():
-            return [{"id": "Dailies"}]
-
-    built = Manifest.Manifest.Build(LaunchOption, MacroMenu, FakeLock)
-
-    assert list(built) == ["manifest_version", "app", "app_version", "commons_version", "launch_modes", "macros", "locks"]
-    assert built["launch_modes"][0] == {"key": "open_game", "id": 1, "label": "Open the game",
-                                        "needs_stage": False, "ends_in_game": True}
-    farm = next(macro for macro in built["macros"] if macro["id"] == "farm_mats")
+def test_ManifestTablesListTheLaunchModesAndMacros():
+    assert LaunchOption.ManifestJson()[0] == {"key": "open_game", "id": 1, "label": "Open the game",
+                                              "needs_stage": False, "ends_in_game": True}
+    farm = next(macro for macro in MacroMenu.ManifestJson() if macro["id"] == "farm_mats")
     assert farm == {"id": "farm_mats", "label": "Farm Mats", "section": "Individual macros",
                     "needs_gui": True, "stage_picker": "combat"}
-    assert built["locks"] == [{"id": "Dailies"}]
 
 
 def test_ExpertChallengeListsBurnoutStagesFirstNewestFirst(stageDB):

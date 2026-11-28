@@ -1,15 +1,12 @@
-import struct
-
 import pytest
 
-from automaton_commons.screen.RingMarker import RingMarker
 from automaton_commons.utils.Logger import Logger
 from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.MazeIdentifier import MazeIdentifier
 from zzz_automaton.hollow_zero.MazeNavigation import MazeNavigation
 from zzz_automaton.hollow_zero.MazePlanner import MazePlanner
-from zzz_automaton.hollow_zero.MazeTravel import MazeTravel
 from zzz_automaton.hollow_zero.Mazes import Maze
+from zzz_automaton.hollow_zero.MazeTravel import MazeTravel
 from zzz_automaton.types.MazeDef import MazeDef
 
 
@@ -68,20 +65,6 @@ def test_TravelTargetIsTheFarthestTileWithAClearRun(monkeypatch):
     monkeypatch.setattr(MazeNavigation, "openedGates", {})
     monkeypatch.setattr(MazeNavigation, "collected", {})
     assert MazeTravel.TravelTarget([1, 1], ["d", "d", "d", "d"]) == [1, 4]
-
-
-def test_RingMarkerTemplateIsA24BitBmpWithItsCenter(tmp_path):
-    path = tmp_path / "marker.bmp"
-    half = RingMarker.WriteTemplate(str(path), 10, 0xDCDCDC, 0x1E1E1E, 1.4)
-    data = path.read_bytes()
-    size = (half * 2) + 1
-    assert data[:2] == b"BM"
-    assert struct.unpack_from("<iiHH", data, 18) == (size, size, 1, 24)
-    rowBytes = ((size * 3) + 3) & ~3
-    center = 54 + ((size - 1 - half) * rowBytes) + (half * 3)
-    assert tuple(data[center:center + 3]) == (0xDC, 0xDC, 0xDC)
-    corner = 54 + ((size - 1) * rowBytes)
-    assert tuple(data[corner:corner + 3]) == (0xFF, 0x00, 0xFF)
 
 
 def test_MazeTileAlphabetIsWhatTheRegistryUses():

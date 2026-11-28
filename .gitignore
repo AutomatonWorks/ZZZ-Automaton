@@ -15,7 +15,6 @@ Locks.json
 Calendar.json
 *.manifest.json
 !/tests/**/*.ini
-tests/_preview/
 # internal tools stay out of the repo
 .tools/
 # sprite_generator.py output, copied into src/.img by hand

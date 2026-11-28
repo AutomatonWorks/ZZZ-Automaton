@@ -1,4 +1,4 @@
-"""The x2/x3 badges and the pre-combat reminder, both built from the downloaded event calendar."""
+"""The x2/x3 badges and the bounty reminder texts, both built from the downloaded event calendar."""
 
 import json
 import time
@@ -8,7 +8,6 @@ import pytest
 from automaton_commons.i18n import Locale as LocaleModule
 from automaton_commons.utils import Reminder as ReminderModule
 from automaton_commons.utils.FileHelper import FileHelper
-from automaton_commons.utils.IniFile import IniWrite
 from automaton_commons.utils.Reminder import Reminder
 from zzz_automaton.i18n.Lang_en import Lang_en
 from zzz_automaton.types.StageTypeDatabase import StageType
@@ -71,19 +70,3 @@ def test_ReminderListsLiveBountiesWithTheirOwnTexts(reminders):
     assert "Data Bounty: Combat Simulation" in text
     assert text.index("Advanced Bounty") < text.index("Data Bounty")
     assert "Ignored title" not in text
-
-
-def test_ReminderWarnsTheDayAfterThePatchEnds(reminders):
-    WriteCalendar([], patchEndOffset=-(DAY + HOUR))
-    assert "New patch out" in Reminder.CheckReminders()
-
-
-def test_NothingToRemindIsAnEmptyText(reminders):
-    WriteCalendar([Event("DataBounty", -(2 * HOUR), -HOUR)])
-    assert Reminder.CheckReminders() == ""
-
-
-def test_ReminderOffShowsNothing(reminders):
-    IniWrite(0, FileHelper.GetConfFileLocation(), "EventReminders", "pre_combat_reminder")
-    WriteCalendar([Event("DataBounty", -HOUR, HOUR)])
-    assert Reminder.CheckReminders() == ""
