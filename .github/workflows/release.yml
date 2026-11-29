@@ -20,8 +20,27 @@ jobs:
     defaults:
       run:
         shell: pwsh
+        working-directory: ${{ github.event.repository.name }}
     steps:
+      # commons, GUI and Yorha are path dependencies (../commons, ../GUI, ../Yorha), so they are checked out beside the game
       - uses: actions/checkout@v5
+        with:
+          path: ${{ github.event.repository.name }}
+
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/commons
+          path: commons
+
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/GUI
+          path: GUI
+
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/Yorha
+          path: Yorha
 
       - name: Version
         id: version
@@ -36,8 +55,9 @@ jobs:
 
       - uses: astral-sh/setup-uv@v6
 
+      # --frozen, not --locked: the lock records the siblings' versions, and a bump there must not block a release
       - name: Install
-        run: uv sync --locked --python 3.14
+        run: uv sync --frozen --python 3.14
 
       - name: Test
         run: uv run pytest -q
