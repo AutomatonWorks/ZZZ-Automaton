@@ -91,8 +91,8 @@ class LoginManager(LoginCore):
         return cls.COGWHEEL.Wait(delay)
 
     @classmethod
-    def IsInGame(cls, delay):
-        return IsInScreen(Game.PHONE_CIRCLE, delay)
+    def InGameScreen(cls):
+        return Game.PHONE_CIRCLE
 
     @classmethod
     def LeaveToLoginScreen(cls):
