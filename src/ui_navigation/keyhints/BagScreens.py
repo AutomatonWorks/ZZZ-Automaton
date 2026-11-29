@@ -85,6 +85,8 @@ class BagScreens:
 
     # The highlight pulses from 0x92BC00 to 0xFFDE00.
     VARIATION = 60
+    # Measured 2026-11-29 at 3440x1440: one notch scrolls exactly one row (232-233 px).
+    WHEEL_NOTCHES = 1
 
     # Built after each settings save: the keys are QoL keys.
     @classmethod
@@ -94,7 +96,7 @@ class BagScreens:
         bagMarker = PixelMarker([Back.NORMAL, AnyOf(*[openPixel for openPixel, _ in tabs])], cls.VARIATION)
         viewMarker = PixelMarker([Back.NORMAL, AnyOf(cls.W_ENGINES_OPEN, cls.DRIVE_DISCS_OPEN)], cls.VARIATION)
         grid = ItemGrid("Bag", bagMarker, cls.FIRST_TILE, cls.LAST_TILE, 13, 4, KeyCaps.WasdHint(cls.KEY_HINT),
-                        ItemGrid.LEARN_WHEEL_NOTCHES)
+                        cls.WHEEL_NOTCHES)
         categories = TabKeys("Bag categories", bagMarker, tabs, QoLKey.Previous, QoLKey.Next,
                              {QoLKey.Previous: cls.PREVIOUS_HINT, QoLKey.Next: cls.NEXT_HINT}, KeyCaps.STYLE,
                              cls.VARIATION)
