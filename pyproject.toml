@@ -1,6 +1,6 @@
 [project]
 name = "zzz-automaton"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Zenless Zone Zero automaton"
 requires-python = ">=3.14"
 dependencies = ["automaton-commons>=2.16.6", "automaton-gui>=0.1.6", "yorha>=0.2.0"]
@@ -9,13 +9,16 @@ dependencies = ["automaton-commons>=2.16.6", "automaton-gui>=0.1.6", "yorha>=0.2
 zzz-automaton = "zzz_automaton.Main:Main"
 
 [tool.uv.sources]
-automaton-commons = { git = "https://github.com/AutomatonWorks/commons", branch = "main" }
-automaton-gui = { git = "https://github.com/AutomatonWorks/GUI", branch = "main" }
-yorha = { git = "https://github.com/AutomatonWorks/Yorha", branch = "main" }
+automaton-commons = { path = "../commons", editable = true }
+automaton-gui = { path = "../GUI", editable = true }
+yorha = { path = "../Yorha", editable = true }
 
 [build-system]
 requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { file = "src/VERSION" }
 
 [tool.setuptools.package-data]
 zzz_automaton = ["VERSION", ".img/*", ".img/characters/*"]

@@ -13,8 +13,7 @@ wheels = [
 
 [[package]]
 name = "automaton-commons"
-version = "2.16.6"
-source = { git = "https://github.com/AutomatonWorks/commons?branch=main#eb1560d11001f9da8851fdb5c28c3aa86f976817" }
+source = { editable = "../commons" }
 dependencies = [
     { name = "automaton-gui" },
     { name = "mss" },
@@ -32,12 +31,49 @@ dependencies = [
     { name = "yorha" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "automaton-gui", editable = "../GUI" },
+    { name = "mss", specifier = ">=10.2" },
+    { name = "numpy", specifier = ">=2.3" },
+    { name = "onnxruntime", marker = "sys_platform != 'win32'", specifier = ">=1.32.0" },
+    { name = "pyside6", specifier = ">=6.11.2" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=306" },
+    { name = "rapidocr", marker = "sys_platform != 'win32'", specifier = ">=3.10.0" },
+    { name = "winrt-runtime", marker = "sys_platform == 'win32'", specifier = ">=4.2.1" },
+    { name = "winrt-windows-foundation", marker = "sys_platform == 'win32'", specifier = ">=10.0.28000.2957" },
+    { name = "winrt-windows-globalization", marker = "sys_platform == 'win32'", specifier = ">=10.0.28000.2957" },
+    { name = "winrt-windows-graphics-imaging", marker = "sys_platform == 'win32'", specifier = ">=10.0.28000.2957" },
+    { name = "winrt-windows-media-ocr", marker = "sys_platform == 'win32'", specifier = ">=10.0.28000.2957" },
+    { name = "winrt-windows-storage-streams", marker = "sys_platform == 'win32'", specifier = ">=10.0.28000.2957" },
+    { name = "yorha", editable = "../Yorha" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "complexipy", specifier = ">=9.0.0" },
+    { name = "onnxruntime", specifier = ">=1.32.0" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "rapidocr", specifier = ">=3.10.0" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+
 [[package]]
 name = "automaton-gui"
-version = "0.1.6"
-source = { git = "https://github.com/AutomatonWorks/GUI?branch=main#71f2d64293d9c0dae97ca4f6ae90a698f27fa903" }
+version = "0.1.7"
+source = { editable = "../GUI" }
 dependencies = [
     { name = "pyside6" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pyside6", specifier = ">=6.11.2" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "complexipy", specifier = ">=9.0.0" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.8" },
 ]
 
 [[package]]
@@ -890,10 +926,23 @@ wheels = [
 [[package]]
 name = "yorha"
 version = "0.2.0"
-source = { git = "https://github.com/AutomatonWorks/Yorha?branch=main#27956bf45dbc8adb5e89952a3c1b6f4a4e5bbaa7" }
+source = { editable = "../Yorha" }
 dependencies = [
     { name = "pyside6" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pyside6", specifier = ">=6.11.2" },
+    { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=306" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "complexipy", specifier = ">=9.0.0" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.8" },
 ]
 
 [[package]]
@@ -916,9 +965,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "automaton-commons", git = "https://github.com/AutomatonWorks/commons?branch=main" },
-    { name = "automaton-gui", git = "https://github.com/AutomatonWorks/GUI?branch=main" },
-    { name = "yorha", git = "https://github.com/AutomatonWorks/Yorha?branch=main" },
+    { name = "automaton-commons", editable = "../commons" },
+    { name = "automaton-gui", editable = "../GUI" },
+    { name = "yorha", editable = "../Yorha" },
 ]
 
 [package.metadata.requires-dev]
