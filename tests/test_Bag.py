@@ -101,8 +101,38 @@ def test_DismantlingConfirmsBothDialogs(screen):
 
 
 def test_AnErrorEndsTheStepWithoutRaising(screen, monkeypatch):
-    monkeypatch.setattr(BagModule, "Click", lambda *args: (_ for _ in ()).throw(RuntimeError("no window")))
+    logged = []
+    attempts = []
+
+    def Broken(position, *args):
+        attempts.append(position.name)
+        raise RuntimeError("no window")
+
+    monkeypatch.setattr(BagModule, "Click", Broken)
+    monkeypatch.setattr(BagModule.Logger, "Log", classmethod(lambda cls, message, level: logged.append((message, level))))
+    assert Bag.RecycleWengine() is None
+    assert attempts == ["Bag.DESTROY"]
+    assert ("key", "Esc") not in screen.calls
+    assert ("no window", BagModule.LogLevel.ERROR) in logged
+    assert not any("RecycleWengine End" in message for message, _level in logged)
+
+
+def test_RecyclingClicksWithItsOwnDelays(screen, monkeypatch):
+    delays = []
+    monkeypatch.setattr(BagModule, "Click", lambda position, delay=0, speed=0: delays.append((position.name, delay)))
+    screen.on = {Bag.DISMANTLE}
+    screen.recycleRounds = 1
     Bag.RecycleWengine()
+    assert delays == [
+        ("Bag.DESTROY", 0),
+        ("Bag.QUICK_SELECT", 300),
+        ("Bag.QUICK_SELECT_B", 300),
+        ("Bag.CONFIRM", 300),
+        ("Bag.RECYCLE_WENGINE", 600),
+        ("Bag.QUICK_SELECT", 300),
+        ("Bag.QUICK_SELECT_B", 300),
+        ("Bag.CONFIRM", 300),
+    ]
 
 
 def test_AStopStillEndsTheMacro(screen, monkeypatch):

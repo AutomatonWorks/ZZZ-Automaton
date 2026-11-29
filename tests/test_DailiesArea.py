@@ -3,6 +3,7 @@ from zzz_automaton.types.DailiesArea import DailiesArea
 
 
 def test_MaxIsTheHighestAreaId():
+    assert DailiesArea.Max() == 3
     assert DailiesArea.Max() == DailiesArea.ROSCAELIFER
 
 

@@ -92,3 +92,55 @@ def test_SplitEnergyAgreesWithThePicker(stageDB, monkeypatch, total, split):
 
     assert stageDB.SplitEnergy(total, typeID) == SplitEnergy(
         total, stageDB.GetEnergyStepByType(typeID), stageDB.UnitsPerRun(typeID), split)
+
+
+# Hand-computed from the game's rules: Area Patrol costs 60 per run and bonuses land on 40s, Expert Challenge
+# costs 40 with bonuses on 20s, everything else 20 and 20; the amount is capped under 10000.
+@pytest.mark.parametrize("typeID, amount, bonus, expected", [
+    (StageType.AREA_PATROL, 19, 0, 60),
+    (StageType.AREA_PATROL, 75, 0, 60),
+    (StageType.AREA_PATROL, 161, 0, 120),
+    (StageType.AREA_PATROL, 240, 0, 240),
+    (StageType.AREA_PATROL, 10000, 0, 9960),
+    (StageType.AREA_PATROL, 161, 60, 140),
+    (StageType.AREA_PATROL, 240, 60, 220),
+    (StageType.AREA_PATROL, 0, 60, 0),
+    (StageType.AREA_PATROL, 19, 60, 0),
+    (StageType.BASIC_MATERIAL, 19, 0, 20),
+    (StageType.BASIC_MATERIAL, 75, 0, 60),
+    (StageType.BASIC_MATERIAL, 161, 0, 160),
+    (StageType.BASIC_MATERIAL, 10000, 0, 9980),
+    (StageType.BASIC_MATERIAL, 161, 80, 160),
+    (StageType.BASIC_MATERIAL, 75, 60, 60),
+    (StageType.EXPERT_CHALLENGE, 75, 0, 40),
+    (StageType.EXPERT_CHALLENGE, 161, 0, 160),
+    (StageType.EXPERT_CHALLENGE, 10000, 0, 9960),
+    (StageType.EXPERT_CHALLENGE, 161, 80, 160),
+    (StageType.EXPERT_CHALLENGE, 75, 60, 60),
+])
+def test_RoundEnergyKnownAmounts(stageDB, typeID, amount, bonus, expected):
+    step = stageDB.GetEnergyStepByType(typeID)
+    maxAmount = stageDB.GetEnergyRange(typeID)[1]
+
+    assert stageDB.RoundEnergy(amount, typeID, bonus) == expected
+    assert RoundEnergy(amount, step, maxAmount, bonus, stageDB.BonusStep(typeID)) == expected
+
+
+# Agent Skill: 20 per card, up to five cards (100) per run.
+@pytest.mark.parametrize("total, even, fill", [
+    (0, [], []),
+    (20, [20], [20]),
+    (60, [60], [60]),
+    (100, [100], [100]),
+    (160, [80, 80], [100, 60]),
+    (180, [100, 80], [100, 80]),
+    (240, [80, 80, 80], [100, 100, 40]),
+    (1000, [100] * 10, [100] * 10),
+])
+def test_SplitEnergyKnownTotals(stageDB, monkeypatch, total, even, fill):
+    typeID = StageType.AGENT_SKILL
+    step = stageDB.GetEnergyStepByType(typeID)
+    for split, expected in ((SPLIT_EVEN, even), (SPLIT_FILL, fill)):
+        monkeypatch.setattr(StageDatabase, "RunSplit", split)
+        assert stageDB.SplitEnergy(total, typeID) == expected
+        assert SplitEnergy(total, step, 5, split) == expected

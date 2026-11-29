@@ -23,6 +23,11 @@ REST_START = [7, 5]
 # rects.json and the reader both round half away from zero, so they agree to the pixel
 RECT_TOLERANCE = 1
 
+# the LED colors as they look on the TV, written out so a wrong constant in the reader fails
+GREEN_LED = "2BF53F"
+RED_LED = "F02A30"
+WHITE_LED = "E0E0E0"
+
 FLOORS = [Maze.FLOOR_1_A, Maze.FLOOR_1_B, Maze.FLOOR_1_C, Maze.FLOOR_2_A, Maze.FLOOR_2_B]
 
 
@@ -56,11 +61,11 @@ def BoardScreen(maze):
         row, col = (index // maze.colCount) + 1, (index % maze.colCount) + 1
         seen = MazeIdentifier.Observable(tile)
         if seen == MazeTile.OPEN:
-            Paint(pixels, Entry("board", row, col)["led"], MazeBoard.GREEN_LED[2:])
+            Paint(pixels, Entry("board", row, col)["led"], GREEN_LED)
         elif seen == MazeTile.PLAYER:
-            Paint(pixels, Entry("board", row, col)["dot"], MazeBoard.WHITE_LED[2:])
+            Paint(pixels, Entry("board", row, col)["dot"], WHITE_LED)
         elif (seen == MazeTile.BLOCK) and IsBlockCorner(maze, row, col):
-            Paint(pixels, Entry("board", row, col)["block_led"], MazeBoard.RED_LED[2:])
+            Paint(pixels, Entry("board", row, col)["block_led"], RED_LED)
     return pixels
 
 
@@ -73,9 +78,9 @@ def RestScreen(dots, edges=True):
     pixels = BlankScreen()
     if edges:
         for row, col in MazeBoard.REST_EDGE_TILES:
-            Paint(pixels, Entry("rest", row, col)["led"], MazeBoard.GREEN_LED[2:])
+            Paint(pixels, Entry("rest", row, col)["led"], GREEN_LED)
     for row, col in dots:
-        Paint(pixels, Entry("rest", row, col)["dot"], MazeBoard.WHITE_LED[2:])
+        Paint(pixels, Entry("rest", row, col)["dot"], WHITE_LED)
     return pixels
 
 

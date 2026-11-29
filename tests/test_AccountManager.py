@@ -30,10 +30,13 @@ def test_EveryAccountSettingHasAShortTooltip(qapp, tmp_path):
         assert editor._controls[name].toolTip() == setting.help
 
 
-def test_TrainingTargetRowGrowsWithTheRoster(qapp, tmp_path):
+def test_TrainingTargetColumnStopsAtSixButRowHasNoCap(qapp, tmp_path):
     editor = AccountManagerEditor(tmp_path / "Accounts.ini")
+    column = editor._controls["Account0.trainingTarget_column"]
     row = editor._controls["Account0.trainingTarget_row"]
+    column.setValue(25)
     row.setValue(25)
+    assert column.value() == 6
     assert row.value() == 25
 
 
