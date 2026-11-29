@@ -263,7 +263,7 @@ def HotkeyDefs() -> list[dict]:
         {"name": "MacroMenuHK", "default": "Home", "opt": "P0 T2", "func": _ShowMacroMenu},
 
         {"name": "PauseHK", "default": "Pause", "opt": "P10 T1 S", "func": lambda *_: AppBootstrap.ToggleManualPause()},
-        {"name": "ReloadHK", "default": "Insert", "opt": "P10 T1", "func": lambda *_: AppBootstrap.Reload()},
+        {"name": "ReloadHK", "default": "Insert", "opt": "P10 T1 Panic", "func": lambda *_: AppBootstrap.Reload()},
         {"name": "ExitHK", "default": "Delete", "opt": "P10 T1", "func": lambda *_: AppBootstrap.ExitApp()},
 
         {"name": "ExitGameHK", "default": "~Tab & 5", "opt": "P10 T1", "func": _Run("Exit game", lambda: LoginManager.ExitGame())},
