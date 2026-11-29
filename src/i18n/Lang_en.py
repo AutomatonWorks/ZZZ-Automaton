@@ -147,7 +147,7 @@ class Lang_en:
         "gui.about.dependencies": "Dependencies",
         "gui.about.copy": "Copy",
         "gui.about.close": "Close",
-        "gui.about.copied": "Versions copied",
+        "gui.about.copied": "Copied",
 
         "gui.ini_editor.placeholder": "Select an option",
         "gui.ini_editor.save": "Save",
