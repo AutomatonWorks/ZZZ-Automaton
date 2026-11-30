@@ -110,7 +110,9 @@ class Outposts:
         CAP_TEXT_WIDTH_RATIO = 1.45
         CAP_TEXT_HEIGHT_RATIO = 0.056
         CAP_POPUP_WAIT_MS = 800
-        EXPIRE_POPUP_OCR_MS = 500
+        ACCEPT_POPUP_WAIT_MS = 400
+        EXPIRE_POPUP_WAIT_MS = 800
+        EXPIRE_POPUP_OCR_MS = 1200
 
     @classmethod
     def GetFilterStateByColor(cls, color):
@@ -290,6 +292,9 @@ class Outposts:
         h = int((size[1] * cls.Commission.NAME_OCR_HEIGHT_RATIO) + 0.5)
 
         ocrText = LibOCR.ReadText(x, y, w, h, [3.0])
+        # "Commission is about to expire" pops up on open and blurs the name until dismissed
+        if (ocrText == "") and Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS):
+            ocrText = LibOCR.ReadText(x, y, w, h, [3.0])
         Logger.Log(f"-- Time taken to OCR: {TickCount() - startTime}ms", LogLevel.VERBOSE)
         Logger.Log(f"-- Taking OCR capture at [{pos[0]},{pos[1]}]", LogLevel.DEBUG)
 
@@ -309,7 +314,7 @@ class Outposts:
     @classmethod
     def AcceptFailed(cls):
         Logger.Log("+=+=+ AcceptFailed +=+=+", LogLevel.DEBUG)
-        if not Confirm.DEFAULT.Wait(400, 0, LoggerModule.LOG_WAIT):
+        if not Confirm.DEFAULT.Wait(cls.Commission.ACCEPT_POPUP_WAIT_MS, 0, LoggerModule.LOG_WAIT):
             return False
         # "Commission is about to expire" also has a green Confirm, but the accept went through
         return not Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS)
@@ -322,6 +327,9 @@ class Outposts:
         Logger.Log(str(stageDB.ToString(stage)), LogLevel.DEBUG)
 
         Click(cls.Commission.ACCEPT_COMMISSION)
+        # "Commission is about to expire" pops up after Accept; a Go click outside it would close it unticked
+        if Confirm.DEFAULT.Wait(cls.Commission.EXPIRE_POPUP_WAIT_MS, 0, LoggerModule.LOG_WAIT):
+            Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS)
         Click(cls.Commission.ACCEPT_COMMISSION, 500)  # Go
 
     @classmethod

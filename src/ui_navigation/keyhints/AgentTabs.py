@@ -12,7 +12,8 @@ from zzz_automaton.ui_navigation.Navigation import Back
 # Left/Right walk the agent screen's Base Stats / Skills / Equipment tabs.
 # The open tab is the one whose highlight shows. The highlight pulses from 0x92BC00 to 0xFFDE00 about once a second,
 # so the check takes the middle of that range with a wide variation. The back button plus one highlight is the agent
-# screen.
+# screen. The check row sits below the tab label: higher up, the yellow "Delegated Commission in Progress" toast on the
+# stage screens reaches the Equipment pixel.
 class AgentTabs:
 
     BASE_STATS = PixelDef("", Position.R, AspectRatio.U, "AgentTabs.BASE_STATS", {
@@ -29,16 +30,16 @@ class AgentTabs:
     })
 
     BASE_STATS_OPEN = PixelDef("0xC8CD00", Position.R, AspectRatio.U, "AgentTabs.BASE_STATS_OPEN", {
-        Resolution.FHD: [1748, 989, Offset.NONE],
-        Resolution.QHD: [2357, 1318, Offset.NONE],
+        Resolution.FHD: [1748, 1018, Offset.NONE],
+        Resolution.QHD: [2357, 1358, Offset.NONE],
     })
     SKILLS_OPEN = PixelDef("0xC8CD00", Position.R, AspectRatio.U, "AgentTabs.SKILLS_OPEN", {
-        Resolution.FHD: [2001, 989, Offset.NONE],
-        Resolution.QHD: [2692, 1318, Offset.NONE],
+        Resolution.FHD: [2001, 1018, Offset.NONE],
+        Resolution.QHD: [2692, 1358, Offset.NONE],
     })
     EQUIPMENT_OPEN = PixelDef("0xC8CD00", Position.R, AspectRatio.U, "AgentTabs.EQUIPMENT_OPEN", {
-        Resolution.FHD: [2250, 989, Offset.NONE],
-        Resolution.QHD: [3027, 1318, Offset.NONE],
+        Resolution.FHD: [2250, 1018, Offset.NONE],
+        Resolution.QHD: [3027, 1358, Offset.NONE],
     })
 
     LEFT_HINT = PixelDef("", Position.R, AspectRatio.U, "AgentTabs.LEFT_HINT", {
