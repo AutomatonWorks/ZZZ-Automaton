@@ -1,7 +1,7 @@
 from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep, TickCount
+from yorha import Checkpoint, Sleep, TickCount
 from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.MazeBoard import MazeBoard
 from zzz_automaton.hollow_zero.MazeEvents import MazeEvents
@@ -112,6 +112,7 @@ class MazeTravel:
             Click([point[0] + offset[0], point[1] + offset[1]])
             start = TickCount()
             while (TickCount() - start) < MazeNavigation.MOVE_TIMEOUT:
+                Checkpoint()
                 nextBoard = MazeNavigation.WaitForBoard(player, MazeNavigation.STEP_TIMEOUT)
                 if nextBoard:
                     return nextBoard

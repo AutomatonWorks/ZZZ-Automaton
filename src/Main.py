@@ -172,9 +172,11 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
         Logger.Log("Launch Mode selected: Launch", LogLevel.INFO)
         # the game process may not exist yet (XXMI, slow start), so the exit timer stays off until it does
         AppBootstrap.PauseExitTimer()
-        LauncherSuites.LaunchGame()
-        WaitForGameProcess()
-        AppBootstrap.ResumeExitTimer()
+        try:
+            LauncherSuites.LaunchGame()
+            WaitForGameProcess()
+        finally:
+            AppBootstrap.ResumeExitTimer()
     elif launchMode == LaunchOption.LAUNCH_LOGIN:
         Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
         StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.EnterGame())
@@ -209,8 +211,10 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
 # The picker can stay open longer than WAIT_CLOSE before the game exists
 def PickPresetStage(alreadyChosen) -> bool:
     AppBootstrap.PauseExitTimer()
-    chosen = PresetStageChosen(alreadyChosen)
-    AppBootstrap.ResumeExitTimer()
+    try:
+        chosen = PresetStageChosen(alreadyChosen)
+    finally:
+        AppBootstrap.ResumeExitTimer()
     return chosen
 
 
