@@ -22,6 +22,7 @@ from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.i18n import Locale as LocaleModule
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import WaitForGameProcess
+from automaton_commons.remote import RemoteCli, RemoteSchema
 from automaton_commons.types import StageDatabaseCore
 from automaton_commons.utils import (
     AppBootstrap as AppBootstrapModule,
@@ -60,7 +61,8 @@ from yorha import SetTimerOnOwnThread
 from zzz_automaton import Constants
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.NewTeamPrompt import NewTeamPrompt
-from zzz_automaton.gui.ConfigPayload import ConfigBlock
+from zzz_automaton.battle.StageTeams import StageTeams
+from zzz_automaton.gui.ConfigPayload import AccountForm, ConfigBlock
 from zzz_automaton.gui.MacroMenu import MacroMenu
 from zzz_automaton.gui.StageSelectLogic import StageSelectHooks
 from zzz_automaton.i18n.Lang_en import Lang_en
@@ -121,6 +123,8 @@ def AssignHosts() -> None:
     StageSelectCore.StageDatabase = StageDatabase
     StageSelectCore.StageTypeDatabase = StageTypeDatabase
     StageSelectCore.configBlock = ConfigBlock
+    RemoteSchema.AccountGroups = AccountForm
+    RemoteSchema.StageTeams = StageTeams.PayloadJson
 
 
 def _StripBurnoutFromOcrNames() -> None:
@@ -355,6 +359,9 @@ def Main() -> int:
     from automaton_gui.App import BuildApp, GuiHost
 
     AssignHosts()
+    # the manager's agent changing settings while the app is closed: answer and exit, before anything else starts
+    if RemoteCli.IsRun():
+        return RemoteCli.Run()
     app = BuildApp()
     app.setQuitOnLastWindowClosed(False)
     # a reload's new copy got here while the old one exited; from here on the two would share things

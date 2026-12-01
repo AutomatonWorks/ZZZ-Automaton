@@ -2,9 +2,9 @@ from automaton_commons.gui.ConfigPayloadCore import ConfigBlockCore, StageTables
 from automaton_commons.utils.ImageLoader import ImageLoader
 from automaton_commons.utils.PerfTimer import PerfTimer
 from zzz_automaton.battle.StageTeams import StageTeams
+from zzz_automaton.gui import GameConf
 from zzz_automaton.types.DailiesArea import DailiesArea
 from zzz_automaton.utils.Bounty import Bounty
-
 
 # ConfigPayload: the shared config block for show_launch/show_macro.
 
@@ -47,3 +47,8 @@ def ConfigBlock() -> dict:
 
 def _ConfigDailiesAreasJson() -> list[list]:
     return [[pair[0], pair[1]] for pair in DailiesArea.Choices()]
+
+
+# The account form with the choices the config block sends, for the settings the manager may change.
+def AccountForm(strings: dict | None) -> list:
+    return GameConf.AccountSchema(_ConfigDailiesAreasJson(), DailiesArea.SIXTH_STREET, strings=strings)
