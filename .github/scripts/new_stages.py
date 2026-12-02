@@ -7,6 +7,8 @@ ocrName are guesses, so the result is meant for a pull request a human checks. P
 Expert Challenge and Notorious Hunt images come from the nanoka spritesheets, which usually show up some
 days after the patch, so --images fetches the ones still missing and prints their names.
 
+A new Notorious Hunt also gets its NotoriousHuntID constant and a GoToArena case on the default walk.
+
     python .github/scripts/new_stages.py calendar.json src/types/StageDatabase.py
     python .github/scripts/new_stages.py --images src/types/StageDatabase.py
 """
@@ -27,6 +29,8 @@ sys.path.insert(0, str(REPO / "tools"))
 import sprite_generator
 
 IMG_DIR = REPO / "src" / ".img"
+STAGE_TYPES = REPO / "src" / "types" / "StageTypeDatabase.py"
+HUNT_WALKS = REPO / "src" / "battle" / "NotoriousHunt.py"
 # The image is a random one of the sheet's first frames, the ones that show the boss whole
 FIRST_FRAMES = 5
 # Image prefix -> spritesheet file on nanoka; Area Patrol images pair two disc icons and have no sheet
@@ -107,6 +111,35 @@ def add_stages(source, stages):
     return source, added
 
 
+def hunt_constant(name):
+    """The NotoriousHuntID constant of a hunt: its short name in UPPER_SNAKE ("Corrupted Overlord - Pompey" -> POMPEY)."""
+    return re.sub(r"[^A-Z0-9]+", "_", name.split(" - ")[-1].upper()).strip("_")
+
+
+def add_hunt_walks(id_source, hunt_source, hunts):
+    """Adds each (name, id) to NotoriousHuntID and gives it a GoToArena case on the default walk.
+
+    Returns (new StageTypeDatabase.py source, new NotoriousHunt.py source).
+    """
+    for name, stage_id in hunts:
+        constant = hunt_constant(name)
+        if re.search(rf"^\s+{constant} = ", id_source, re.MULTILINE):
+            continue
+        id_lines = id_source.splitlines(keepends=True)
+        start = id_lines.index("class NotoriousHuntID:\n")
+        last = start
+        while re.match(r"\s+\w+ = \d+$", id_lines[last + 1]):
+            last += 1
+        id_lines.insert(last + 1, f"    {constant} = {stage_id}\n")
+        id_source = "".join(id_lines)
+        default_case = "            case _:\n"
+        hunt_source = hunt_source.replace(
+            default_case,
+            f"            case NotoriousHuntID.{constant}:\n"
+            "                cls.WalkByDefault()\n" + default_case, 1)
+    return id_source, hunt_source
+
+
 def _sheet_image(data, pick):
     """One of the sheet's first frames, as the 360x152 stage image."""
     sheet = Image.open(io.BytesIO(data)).convert("RGBA")
@@ -148,6 +181,8 @@ def pr_body(version, added, fetched):
             "Expert Challenge and Notorious Hunt images come from nanoka's spritesheets. While this PR is open, "
             "the workflow checks every day for the missing ones and adds them here. Area Patrol images are "
             "never fetched.\n\n"
+            "Each new Notorious Hunt gets a `NotoriousHuntID` constant and a `GoToArena` case that uses the default "
+            "walk until someone writes its steps.\n\n"
             "Before merging:\n"
             "- [ ] Names match the game (the notes sometimes shorten them)\n"
             "- [ ] Each ocrName is a word OCR reads on that stage's card\n"
@@ -160,6 +195,11 @@ def _read(path):
         return handle.read()
 
 
+def _write(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
 def main():
     if sys.argv[1] == "--images":
         print("\n".join(fetch_images(_read(sys.argv[2]), IMG_DIR)))
@@ -170,8 +210,12 @@ def main():
     source, added = add_stages(_read(database_path), calendar.get("new_stages", []))
     if not added:
         return 0
-    with open(database_path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(source)
+    _write(database_path, source)
+    hunts = [(stage["name"], stage_id) for stage, stage_id, _ in added if stage["type"] == "notorious_hunt"]
+    if hunts:
+        id_source, hunt_source = add_hunt_walks(_read(STAGE_TYPES), _read(HUNT_WALKS), hunts)
+        _write(STAGE_TYPES, id_source)
+        _write(HUNT_WALKS, hunt_source)
     fetched = fetch_images(source, IMG_DIR)
     print(pr_body(calendar["version"], added, fetched))
     return 0

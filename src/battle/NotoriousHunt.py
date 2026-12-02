@@ -171,9 +171,20 @@ class NotoriousHunt(LibBattle):
                 Sleep(500)
                 cls.RunToArena(250, 400)
                 Sleep(200)
+            case NotoriousHuntID.NEWBORN_CHAIN:
+                SendKey("a", 550)
+                SendKey("w", 600)
+                cls.PickNHResonia(3)
+                Sleep(500)
+                cls.RunToArena(250, 400)
+                Sleep(200)
             case _:
-                Logger.Log("No walk for this Notorious Hunt. Starting battle via default method.", LogLevel.INFO)
-                cls.RunToArena(0, 2300)
+                cls.WalkByDefault()
+
+    @classmethod
+    def WalkByDefault(cls):
+        Logger.Log("No walk for this Notorious Hunt. Starting battle via default method.", LogLevel.INFO)
+        cls.RunToArena(0, 2300)
 
     @staticmethod
     def WaitForYeShiyuanToLand():

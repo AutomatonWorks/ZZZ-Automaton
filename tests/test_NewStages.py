@@ -73,6 +73,32 @@ def test_OtherTypesAreIgnored(newStages, source):
     assert newStages.add_stages(source, [Stage("combat_simulation", "Light Tuning Test")]) == (source, [])
 
 
+STAGE_TYPES = os.path.join(os.path.dirname(__file__), "..", "src", "types", "StageTypeDatabase.py")
+HUNT_WALKS = os.path.join(os.path.dirname(__file__), "..", "src", "battle", "NotoriousHunt.py")
+
+
+def Read(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def test_NewHuntGetsAnIdAndADefaultWalk(newStages):
+    idSource, huntSource = newStages.add_hunt_walks(
+        Read(STAGE_TYPES), Read(HUNT_WALKS), [("Corrupted Overlord - Gilded Lantern", 99)])
+    namespace = {}
+    exec(compile(idSource, STAGE_TYPES, "exec"), namespace)
+    assert namespace["NotoriousHuntID"].GILDED_LANTERN == 99
+    compile(huntSource, HUNT_WALKS, "exec")
+    assert ("            case NotoriousHuntID.GILDED_LANTERN:\n"
+            "                cls.WalkByDefault()\n"
+            "            case _:\n") in huntSource
+
+
+def test_KnownHuntIdIsLeftAlone(newStages):
+    sources = (Read(STAGE_TYPES), Read(HUNT_WALKS))
+    assert newStages.add_hunt_walks(*sources, [("Kusarikku", 11)]) == sources
+
+
 SHEET_TILE = 8
 SHEET_IMAGES = 'image="ExpCh-017" image="NotoH-012" image="Discs-016" image="ExpCh-001"'
 
