@@ -12,6 +12,8 @@ from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.PostBattle import PostBattle
 from zzz_automaton.Constants import CombatStatus, TrainingOptions
 from zzz_automaton.screen.Offset import Offset
+from zzz_automaton.types.StageDatabase import StageDatabase
+from zzz_automaton.types.StageTypeDatabase import NotoriousHuntID, StageType
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back
@@ -94,120 +96,102 @@ class NotoriousHunt(LibBattle):
 
     @classmethod
     def GoToArena(cls, notoriousHuntID):
-        Logger.Log(f"--- Walk to the battle arena. NotoHunt ID: {notoriousHuntID}", LogLevel.INFO)
-        if notoriousHuntID == 1:
-            Logger.Log("--- Dead End Butcher", LogLevel.INFO)
-            MoveCamera(-200)
-            SendKey("w", 700)
-            cls.PickNHResonia(1)
-            Sleep(1500)
-            cls.RunToArena(200, 2000)
-        elif notoriousHuntID == 2:
-            Logger.Log("--- Unknown Corruption Complex", LogLevel.INFO)
-            MoveCamera(150)
-            SendKey("w", 1000)
-            cls.PickNHResonia(2)
-            Sleep(200)
-            cls.RunToArena(0, 1800)
-        elif notoriousHuntID == 3:
-            Logger.Log("--- Twin Marionettes", LogLevel.INFO)
-            SendKey("a", 200)
-            MoveCamera(-50)
-            SendKey("w", 600)
-            cls.PickNHResonia(2)
-            Sleep(1500)
-            cls.RunToArena(200, 1400)
-        elif notoriousHuntID == 4:
-            Logger.Log("--- Pompey", LogLevel.INFO)
-            MoveCamera(200)
-            SendKey("w", 1200)
+        bossName = StageDatabase.GetInstance().GetNameByID(StageType.NOTORIOUS_HUNT, notoriousHuntID)
+        Logger.Log(f"--- Walk to the battle arena: {bossName} (ID {notoriousHuntID})", LogLevel.INFO)
+        match notoriousHuntID:
+            case NotoriousHuntID.DEAD_END_BUTCHER:
+                MoveCamera(-200)
+                SendKey("w", 700)
+                cls.PickNHResonia(1)
+                Sleep(1500)
+                cls.RunToArena(200, 2000)
+            case NotoriousHuntID.CORRUPTION_COMPLEX:
+                MoveCamera(150)
+                SendKey("w", 1000)
+                cls.PickNHResonia(2)
+                Sleep(200)
+                cls.RunToArena(0, 1800)
+            case NotoriousHuntID.TWIN_MARIONETTES:
+                SendKey("a", 200)
+                MoveCamera(-50)
+                SendKey("w", 600)
+                cls.PickNHResonia(2)
+                Sleep(1500)
+                cls.RunToArena(200, 1400)
+            case NotoriousHuntID.POMPEY:
+                MoveCamera(200)
+                SendKey("w", 1200)
+                cls.PickNHResonia(2)
+                cls.RunToArena(-150, 1500)
+            case NotoriousHuntID.BRINGER:
+                SendKey("a", 400)
+                # MoveCamera(-200)
+                SendKey("w", 500)
+                cls.PickNHResonia(1)
+                Sleep(500)
+                cls.RunToArena(100, 700)
+            case NotoriousHuntID.MIASMA_PRIEST:
+                SendKey("a", 400)
+                # MoveCamera(-200)
+                SendKey("w", 500)
+                cls.PickNHResonia(2)
+                Sleep(500)
+                cls.RunToArena(105, 2300)
+            case NotoriousHuntID.WANDERING_HUNTER:
+                SendKey("a", 600)
+                # MoveCamera(-200)
+                SendKey("w", 500)
+                cls.PickNHResonia(2)
+                Sleep(500)
+                cls.RunToArena(135, 1000)
+            case NotoriousHuntID.YE_SHIYUAN:
+                SendKey("w", 1000)
+                SendKey("a", 1200)
+                cls.PickNHResonia(2)
+                Sleep(800)
+                cls.RunToArena(450, 1500)
+                cls.WaitForYeShiyuanToLand()
+            case NotoriousHuntID.SANGUINE_SWEEPER:
+                SendKey("a", 400)
+                SendKey("w", 600)
+                cls.PickNHResonia(2)
+                Sleep(500)
+                cls.RunToArena(100, 1500)
+            case NotoriousHuntID.GIRTABLULLU:
+                SendKey("a", 400)
+                SendKey("w", 600)
+                cls.PickNHResonia(3)
+                Sleep(500)
+                cls.RunToArena(100, 500)
+                Sleep(4000)
+            case NotoriousHuntID.KUSARIKKU:
+                SendKey("a", 550)
+                SendKey("w", 600)
+                cls.PickNHResonia(3)
+                Sleep(500)
+                cls.RunToArena(250, 400)
+                Sleep(200)
+            case _:
+                Logger.Log("No walk for this Notorious Hunt. Starting battle via default method.", LogLevel.INFO)
+                cls.RunToArena(0, 2300)
 
-            cls.PickNHResonia(2)
-            cls.RunToArena(-150, 1500)
-        elif notoriousHuntID == 5:
-            Logger.Log("--- Bringer", LogLevel.INFO)
-            SendKey("a", 400)
-            # MoveCamera(-200)
-            SendKey("w", 500)
-
-            cls.PickNHResonia(1)
-            Sleep(500)
-            cls.RunToArena(100, 700)
-        elif notoriousHuntID == 6:
-            Logger.Log("--- Miasma Priest", LogLevel.INFO)
-            SendKey("a", 400)
-            # MoveCamera(-200)
-            SendKey("w", 500)
-
-            cls.PickNHResonia(2)
-            Sleep(500)
-            cls.RunToArena(105, 2300)
-        elif notoriousHuntID == 7:
-            Logger.Log("--- Wandering Hunter", LogLevel.INFO)
-            SendKey("a", 600)
-            # MoveCamera(-200)
-            SendKey("w", 500)
-
-            cls.PickNHResonia(2)
-            Sleep(500)
-            cls.RunToArena(135, 1000)
-        elif notoriousHuntID == 8:
-            Logger.Log("--- Ye Shiyuan the Thrall", LogLevel.INFO)
-            SendKey("w", 1000)
-            SendKey("a", 1200)
-
-            cls.PickNHResonia(2)
-            Sleep(800)
-            cls.RunToArena(450, 1500)
-            Logger.Log("Waiting for the boss to land.", LogLevel.DEBUG)
-            Sleep(5700)
-            SendKey("LShift")
-            Sleep(1850)
-            SendKey(Key.SwitchPrevious, 50)
-            Sleep(1800)
-            SendKey(Key.SwitchNext, 50)
-            Logger.Log("Boss landed!", LogLevel.DEBUG)
-        elif notoriousHuntID == 9:
-            Logger.Log("--- Sanguine Sweeper", LogLevel.INFO)
-            SendKey("a", 400)
-            SendKey("w", 600)
-
-            cls.PickNHResonia(2)
-            Sleep(500)
-            cls.RunToArena(100, 1500)
-        elif notoriousHuntID == 10:
-            Logger.Log("--- Girtablullu", LogLevel.INFO)
-            SendKey("a", 400)
-            SendKey("w", 600)
-
-            cls.PickNHResonia(3)
-            Sleep(500)
-            cls.RunToArena(100, 500)
-            Sleep(4000)
-        elif notoriousHuntID == 11:
-            Logger.Log("--- Kusarikku", LogLevel.INFO)
-            SendKey("a", 550)
-            SendKey("w", 600)
-
-            cls.PickNHResonia(3)
-            Sleep(500)
-            cls.RunToArena(250, 400)
-            Sleep(200)
-        else:
-            Logger.Log("Unknown Notorious Hunt ID. Starting battle via default method.", LogLevel.INFO)
-            cls.RunToArena(0, 2300)
+    @staticmethod
+    def WaitForYeShiyuanToLand():
+        Logger.Log("Waiting for the boss to land.", LogLevel.DEBUG)
+        Sleep(5700)
+        SendKey("LShift")
+        Sleep(1850)
+        SendKey(Key.SwitchPrevious, 50)
+        Sleep(1800)
+        SendKey(Key.SwitchNext, 50)
+        Logger.Log("Boss landed!", LogLevel.DEBUG)
 
     @classmethod
     def PickNHResonia(cls, resonia):
         SendKey(Key.Interact)
         Sleep(1300)
         if NotoriousHunt.RESONIA_SCREEN.Wait(2000):
-            if resonia == 1:
-                SendKey("1")
-            elif resonia == 2:
-                SendKey("2")
-            elif resonia == 3:
-                SendKey("3")
+            SendKey(str(resonia))
 
     @classmethod
     def RunToArena(cls, xCameraMovement, time):

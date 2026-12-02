@@ -19,6 +19,21 @@ class StageType:
     EXPERT_CHALLENGE = 7
 
 
+class NotoriousHuntID:
+    DEAD_END_BUTCHER = 1
+    CORRUPTION_COMPLEX = 2
+    TWIN_MARIONETTES = 3
+    POMPEY = 4
+    BRINGER = 5
+    MIASMA_PRIEST = 6
+    WANDERING_HUNTER = 7
+    YE_SHIYUAN = 8
+    SANGUINE_SWEEPER = 9
+    GIRTABLULLU = 10
+    KUSARIKKU = 11
+    NEWBORN_CHAIN = 12
+
+
 class StageTypeDatabase(StageTypeDatabaseCore):
     # =========================
     # Data load
