@@ -1,3 +1,4 @@
+from automaton_commons.screen.AllMarkers import AllMarkers
 from automaton_commons.screen.ButtonKeys import ButtonKeys
 from automaton_commons.screen.ItemGrid import ItemGrid
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
@@ -82,10 +83,17 @@ class BagScreens:
         Resolution.FHD: [2442, 169, Offset.NONE],
         Resolution.QHD: [3282, 225, Offset.NONE],
     })
+    DETAIL_STROKE = PixelDef("0x2E2E2E", Position.R, AspectRatio.U, "BagScreens.DETAIL_STROKE", {
+        Resolution.FHD: [1995, 245, Offset.NONE],
+        Resolution.QHD: [2687, 326, Offset.NONE],
+    })
+    DETAIL_HOLE = PixelDef("0x000000", Position.R, AspectRatio.U, "BagScreens.DETAIL_HOLE", {
+        Resolution.FHD: [1998, 245, Offset.NONE],
+        Resolution.QHD: [2691, 327, Offset.NONE],
+    })
 
-    # The highlight pulses from 0x92BC00 to 0xFFDE00.
-    VARIATION = 60
-    # Measured 2026-11-29 at 3440x1440: one notch scrolls exactly one row (232-233 px).
+    VARIATION = 70
+    DETAIL_VARIATION = 10
     WHEEL_NOTCHES = 1
 
     # Built after each settings save: the keys are QoL keys.
@@ -93,8 +101,11 @@ class BagScreens:
     def All(cls) -> list:
         tabs = [(cls.W_ENGINES_OPEN, cls.W_ENGINES), (cls.DRIVE_DISCS_OPEN, cls.DRIVE_DISCS),
                 (cls.MATERIALS_OPEN, cls.MATERIALS), (cls.KEY_ITEMS_OPEN, cls.KEY_ITEMS)]
-        bagMarker = PixelMarker([Back.NORMAL, AnyOf(*[openPixel for openPixel, _ in tabs])], cls.VARIATION)
-        viewMarker = PixelMarker([Back.NORMAL, AnyOf(cls.W_ENGINES_OPEN, cls.DRIVE_DISCS_OPEN)], cls.VARIATION)
+        detailMarker = PixelMarker([cls.DETAIL_STROKE, cls.DETAIL_HOLE], cls.DETAIL_VARIATION)
+        bagMarker = AllMarkers(PixelMarker([Back.NORMAL, AnyOf(*[openPixel for openPixel, _ in tabs])], cls.VARIATION),
+                               detailMarker)
+        viewMarker = AllMarkers(PixelMarker([Back.NORMAL, AnyOf(cls.W_ENGINES_OPEN, cls.DRIVE_DISCS_OPEN)],
+                                            cls.VARIATION), detailMarker)
         grid = ItemGrid("Bag", bagMarker, cls.FIRST_TILE, cls.LAST_TILE, 13, 4, KeyCaps.WasdHint(cls.KEY_HINT),
                         cls.WHEEL_NOTCHES)
         categories = TabKeys("Bag categories", bagMarker, tabs, QoLKey.Previous, QoLKey.Next,

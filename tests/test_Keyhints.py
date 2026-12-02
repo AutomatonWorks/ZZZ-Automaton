@@ -119,6 +119,11 @@ def OpenOn(monkeypatch, openPixel) -> None:
         monkeypatch.setattr(pixel, "Wait", lambda timeout, variation, log, shown=(pixel is openPixel): shown)
 
 
+def ShowAgentBar(monkeypatch, shown: bool) -> None:
+    for pixel in (AgentScreen.BAR_CHEVRON, AgentScreen.BAR):
+        monkeypatch.setattr(pixel, "Wait", lambda timeout, variation, log: shown)
+
+
 def test_AgentTabsUseTheConfiguredLeftAndRightKeys(qolKeys):
     _, _, tabs = AgentScreen.All()
     assert sorted(tabs.Keys()) == ["j", "l"]
@@ -131,6 +136,7 @@ def test_AgentScreenIsRecognizedOnEveryTabByPixels(qolKeys, monkeypatch, openInd
     switch, slots, tabs = AgentScreen.All()
     opens = (AgentTabs.BASE_STATS_OPEN, AgentTabs.SKILLS_OPEN, AgentTabs.EQUIPMENT_OPEN)
     monkeypatch.setattr(Back.NORMAL, "Wait", lambda timeout, variation, log: True)
+    ShowAgentBar(monkeypatch, True)
     OpenOn(monkeypatch, opens[openIndex])
     assert switch.IsOnScreen() and tabs.IsOnScreen()
     assert switch.marker is tabs.marker
@@ -140,8 +146,18 @@ def test_AgentScreenIsRecognizedOnEveryTabByPixels(qolKeys, monkeypatch, openInd
 def test_AgentScreenNeedsAnOpenTab(qolKeys, monkeypatch):
     switch, _, _ = AgentScreen.All()
     monkeypatch.setattr(Back.NORMAL, "Wait", lambda timeout, variation, log: True)
+    ShowAgentBar(monkeypatch, True)
     OpenOn(monkeypatch, None)
     assert not switch.IsOnScreen()
+
+
+# A yellow spot under a tab highlight (the battle pass "Claim All") is not the agent screen without its agent bar.
+def test_AgentScreenNeedsTheAgentBar(qolKeys, monkeypatch):
+    switch, slots, tabs = AgentScreen.All()
+    monkeypatch.setattr(Back.NORMAL, "Wait", lambda timeout, variation, log: True)
+    ShowAgentBar(monkeypatch, False)
+    OpenOn(monkeypatch, AgentTabs.EQUIPMENT_OPEN)
+    assert not (switch.IsOnScreen() or slots.IsOnScreen() or tabs.IsOnScreen())
 
 
 def test_AgentTabsStepToTheNeighbourTabAndWrap(qolKeys, tabClicks, monkeypatch):

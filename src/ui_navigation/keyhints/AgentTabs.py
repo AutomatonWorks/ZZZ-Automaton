@@ -51,7 +51,7 @@ class AgentTabs:
         Resolution.QHD: [3315, 1330, Offset.NONE],
     })
 
-    VARIATION = 60
+    VARIATION = 70
 
     @classmethod
     def Tabs(cls) -> list:

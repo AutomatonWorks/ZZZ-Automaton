@@ -1,3 +1,4 @@
+from automaton_commons.screen.AllMarkers import AllMarkers
 from automaton_commons.screen.ButtonKeys import ButtonKeys
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.PixelMarker import PixelMarker
@@ -20,6 +21,16 @@ class AgentScreen:
         Resolution.FHD: [2422, 51, Offset.NONE],
         Resolution.QHD: [3258, 67, Offset.NONE],
     })
+    BAR_CHEVRON = PixelDef("0x161616", Position.R, AspectRatio.U, "AgentScreen.BAR_CHEVRON", {
+        Resolution.FHD: [1655, 51, Offset.NONE],
+        Resolution.QHD: [2234, 68, Offset.NONE],
+    })
+    BAR = PixelDef("0x2C2C2C", Position.R, AspectRatio.U, "AgentScreen.BAR", {
+        Resolution.FHD: [1644, 51, Offset.NONE],
+        Resolution.QHD: [2218, 68, Offset.NONE],
+    })
+    # The chevron and the bar are only 22 shades apart.
+    BAR_VARIATION = 10
 
     # AHK built SWITCH_KEYS once at load; it reads the QoL keys, so all() builds it after each settings save.
     # AHK told the screen apart by OCR of the Base Stats tab, which misreads while that tab is open (dark on
@@ -32,11 +43,15 @@ class AgentScreen:
         }, KeyCaps.STYLE)
 
     @classmethod
+    def BarMarker(cls) -> PixelMarker:
+        return PixelMarker([cls.BAR_CHEVRON, cls.BAR], cls.BAR_VARIATION)
+
+    @classmethod
     def DiscSlotKeys(cls) -> ButtonKeys:
-        marker = PixelMarker([Back.NORMAL, AgentTabs.EQUIPMENT_OPEN], AgentTabs.VARIATION)
+        marker = AllMarkers(PixelMarker([Back.NORMAL, AgentTabs.EQUIPMENT_OPEN], AgentTabs.VARIATION), cls.BarMarker())
         return ButtonKeys("Equipment disc slots", marker, DiscSlots.Buttons(), KeyCaps.STYLE, DiscSlots.HintPositions())
 
     @classmethod
     def All(cls) -> list:
-        marker = AgentTabs.Marker()
+        marker = AllMarkers(AgentTabs.Marker(), cls.BarMarker())
         return [cls.SwitchKeys(marker), cls.DiscSlotKeys(), AgentTabs.Keys(marker)]
