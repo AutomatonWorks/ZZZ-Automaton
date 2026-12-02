@@ -165,42 +165,43 @@ def RegisterScreenKeys() -> None:
 # =======================================
 def RunLaunchMode(launchMode, stageChosen) -> None:
     buttons = LaunchOption.BUTTONS
-    if launchMode == LaunchOption.LAUNCH_GUI:
-        Logger.Log("Launch Mode selected: Launch menu", LogLevel.INFO)
-        LaunchFlow.ShowMenu()
-    elif launchMode == LaunchOption.LAUNCH:
-        Logger.Log("Launch Mode selected: Launch", LogLevel.INFO)
-        LauncherSuites.LaunchGame()
-        WaitForGameProcess()
-    elif launchMode == LaunchOption.LAUNCH_LOGIN:
-        Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
-        StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.EnterGame())
-    elif launchMode == LaunchOption.BASIC_AUTO:
-        Logger.Log("Launch Mode selected: Launch + Enter + BasicAutomaton", LogLevel.INFO)
-        StatusOverlay.RunMacro(buttons[LaunchOption.BASIC_AUTO]["label"], lambda: LauncherSuites.PlayGameBasic())
-    elif launchMode == LaunchOption.PRESET_AUTO:
-        Logger.Log("Launch Mode selected: Launch + Enter + PresetAutomaton", LogLevel.INFO)
-        if not PresetStageChosen(stageChosen):
-            # Cancelling the picker must not leave the user with no window
-            # at all - fall back to the launch menu rather than a dead end.
+    match launchMode:
+        case LaunchOption.LAUNCH_GUI:
+            Logger.Log("Launch Mode selected: Launch menu", LogLevel.INFO)
             LaunchFlow.ShowMenu()
-            return
-        StatusOverlay.RunMacro(buttons[LaunchOption.PRESET_AUTO]["label"], lambda: LauncherSuites.PlayGamePreset())
-    elif launchMode == LaunchOption.OUTPOST:
-        Logger.Log("Launch Mode selected: Launch + Enter + Outposts", LogLevel.INFO)
-        StatusOverlay.RunMacro(buttons[LaunchOption.OUTPOST]["label"], lambda: LauncherSuites.PlayGameOutpost())
-    elif launchMode == LaunchOption.HOLLOW_ZERO:
-        Logger.Log("Launch Mode selected: Launch + Enter + Hollow Zero", LogLevel.INFO)
-        StatusOverlay.RunMacro(buttons[LaunchOption.HOLLOW_ZERO]["label"], lambda: LauncherSuites.PlayGameHollowZero())
-    elif launchMode == LaunchOption.EVERYTHING:
-        Logger.Log("Launch Mode selected: Launch + Enter + PresetAuto + Hollow Zero + Outposts", LogLevel.INFO)
-        if not PresetStageChosen(stageChosen):
+        case LaunchOption.LAUNCH:
+            Logger.Log("Launch Mode selected: Launch", LogLevel.INFO)
+            LauncherSuites.LaunchGame()
+            WaitForGameProcess()
+        case LaunchOption.LAUNCH_LOGIN:
+            Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
+            StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.EnterGame())
+        case LaunchOption.BASIC_AUTO:
+            Logger.Log("Launch Mode selected: Launch + Enter + BasicAutomaton", LogLevel.INFO)
+            StatusOverlay.RunMacro(buttons[LaunchOption.BASIC_AUTO]["label"], lambda: LauncherSuites.PlayGameBasic())
+        case LaunchOption.PRESET_AUTO:
+            Logger.Log("Launch Mode selected: Launch + Enter + PresetAutomaton", LogLevel.INFO)
+            if not PresetStageChosen(stageChosen):
+                # Cancelling the picker must not leave the user with no window
+                # at all - fall back to the launch menu rather than a dead end.
+                LaunchFlow.ShowMenu()
+                return
+            StatusOverlay.RunMacro(buttons[LaunchOption.PRESET_AUTO]["label"], lambda: LauncherSuites.PlayGamePreset())
+        case LaunchOption.OUTPOST:
+            Logger.Log("Launch Mode selected: Launch + Enter + Outposts", LogLevel.INFO)
+            StatusOverlay.RunMacro(buttons[LaunchOption.OUTPOST]["label"], lambda: LauncherSuites.PlayGameOutpost())
+        case LaunchOption.HOLLOW_ZERO:
+            Logger.Log("Launch Mode selected: Launch + Enter + Hollow Zero", LogLevel.INFO)
+            StatusOverlay.RunMacro(buttons[LaunchOption.HOLLOW_ZERO]["label"], lambda: LauncherSuites.PlayGameHollowZero())
+        case LaunchOption.EVERYTHING:
+            Logger.Log("Launch Mode selected: Launch + Enter + PresetAuto + Hollow Zero + Outposts", LogLevel.INFO)
+            if not PresetStageChosen(stageChosen):
+                LaunchFlow.ShowMenu()
+                return
+            StatusOverlay.RunMacro(buttons[LaunchOption.EVERYTHING]["label"], lambda: LauncherSuites.PlayGameEverything())
+        case _:
+            Logger.Log("No valid mode found, opening the launch menu.", LogLevel.INFO)
             LaunchFlow.ShowMenu()
-            return
-        StatusOverlay.RunMacro(buttons[LaunchOption.EVERYTHING]["label"], lambda: LauncherSuites.PlayGameEverything())
-    else:
-        Logger.Log("No valid mode found, opening the launch menu.", LogLevel.INFO)
-        LaunchFlow.ShowMenu()
 
 
 # Labels from the config block's team list, already built for this payload

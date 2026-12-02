@@ -120,19 +120,20 @@ class CompendiumStageSelect:
 
         Logger.Log("+=+=+ GetButtonIndex +=+=+", LogLevel.DEBUG)
         # Stage Types with normal ascending order
-        if selectedTypeID == StageType.BASIC_MATERIAL:
-            index = CombatSimIndex.BASIC_MATERIAL
-        elif selectedTypeID == StageType.AGENT_PROMOTION:
-            index = CombatSimIndex.AGENT_PROMOTION
-        elif selectedTypeID == StageType.WENGINE_MODIFICATION:
-            index = CombatSimIndex.WENGINE_MODIFICATION
-        elif selectedTypeID == StageType.AGENT_SKILL:
-            index = CombatSimIndex.AGENT_SKILL
-        # Stage Types with burnout-first then desc ordering -- walk the list to get real position
-        elif selectedTypeID in (StageType.AREA_PATROL, StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE):
-            index = stageDB.GetOrderedIndexByID(selectedTypeID, selectedStageID)
-        else:
-            index = selectedStageID
+        match selectedTypeID:
+            case StageType.BASIC_MATERIAL:
+                index = CombatSimIndex.BASIC_MATERIAL
+            case StageType.AGENT_PROMOTION:
+                index = CombatSimIndex.AGENT_PROMOTION
+            case StageType.WENGINE_MODIFICATION:
+                index = CombatSimIndex.WENGINE_MODIFICATION
+            case StageType.AGENT_SKILL:
+                index = CombatSimIndex.AGENT_SKILL
+            # Stage Types with burnout-first then desc ordering -- walk the list to get real position
+            case StageType.AREA_PATROL | StageType.NOTORIOUS_HUNT | StageType.EXPERT_CHALLENGE:
+                index = stageDB.GetOrderedIndexByID(selectedTypeID, selectedStageID)
+            case _:
+                index = selectedStageID
         return index
 
     # Backs out to the game, alerts the user, and raises. A locate miss means we don't

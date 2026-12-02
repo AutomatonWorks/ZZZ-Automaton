@@ -109,22 +109,23 @@ class Battle(LibBattle):
                 continue
 
             endStatus = PostBattle.EndBattleTrialBattle(index)
-            if endStatus == CombatStatus.BATTLE_CONTINUE:
-                battling = False
-                CURRENTLY_LOCKED = False
-                index += 1
-                # Continue in a new battle
-                return index
-            elif endStatus == CombatStatus.BATTLE_TRIAL_RESTART:
-                battling = False
-                CURRENTLY_LOCKED = False
-                # Repeat same battle - propagate the recursion's index / -1 result
-                return cls.DoBattleTrial(index)
-            elif endStatus == CombatStatus.BATTLE_TRIAL_PAUSE:
-                battling = False
-                CURRENTLY_LOCKED = False
-                # stop after completing the battle
-                return -1
+            match endStatus:
+                case CombatStatus.BATTLE_CONTINUE:
+                    battling = False
+                    CURRENTLY_LOCKED = False
+                    index += 1
+                    # Continue in a new battle
+                    return index
+                case CombatStatus.BATTLE_TRIAL_RESTART:
+                    battling = False
+                    CURRENTLY_LOCKED = False
+                    # Repeat same battle - propagate the recursion's index / -1 result
+                    return cls.DoBattleTrial(index)
+                case CombatStatus.BATTLE_TRIAL_PAUSE:
+                    battling = False
+                    CURRENTLY_LOCKED = False
+                    # stop after completing the battle
+                    return -1
             # TODO figure out what happens when you die in the tower
             # kiaStatus = PostBattle.killed_in_action()
             # if kiaStatus == CombatStatus.KIA_RETRY:

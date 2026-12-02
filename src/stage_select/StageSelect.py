@@ -131,14 +131,15 @@ class StageSelect(StageLoadout):
         preset = BattleMaster.LoadPreset(StageTeams.TeamFor(selectedTypeID, selectedStageID))
 
         try:
-            if selectedTypeID == StageType.EXPERT_CHALLENGE:
-                farmed = cls.RunExpertChallenge(selectedTypeID, selectedBatteryRuns, preset)
-            elif selectedTypeID == StageType.NOTORIOUS_HUNT:
-                farmed = cls.RunNotoriousHunt(selectedStageID, selectedNHRuns, preset)
-            elif selectedTypeID == StageType.AREA_PATROL:
-                farmed = cls.RunAreaPatrol(selectedTypeID, selectedBatteryRuns, preset)
-            else:
-                farmed = cls.RunCombatSim(selectedTypeID, selectedBatteryRuns, preset)
+            match selectedTypeID:
+                case StageType.EXPERT_CHALLENGE:
+                    farmed = cls.RunExpertChallenge(selectedTypeID, selectedBatteryRuns, preset)
+                case StageType.NOTORIOUS_HUNT:
+                    farmed = cls.RunNotoriousHunt(selectedStageID, selectedNHRuns, preset)
+                case StageType.AREA_PATROL:
+                    farmed = cls.RunAreaPatrol(selectedTypeID, selectedBatteryRuns, preset)
+                case _:
+                    farmed = cls.RunCombatSim(selectedTypeID, selectedBatteryRuns, preset)
         finally:
             GlobalReport.EndCombat()
 
@@ -335,36 +336,37 @@ class StageSelect(StageLoadout):
     @classmethod
     def SelectStage(cls, selectedTypeID, selectedStageID):
         Logger.Log("--> SelectStage Start", LogLevel.INFO)
-        if selectedTypeID == StageType.AREA_PATROL:
-            Logger.Log("++++ Selecting Area Patrol", LogLevel.INFO)
-            Compendium.ClickOnCompendiumOption(TrainingOptions.AREA_PATROL)
+        match selectedTypeID:
+            case StageType.AREA_PATROL:
+                Logger.Log("++++ Selecting Area Patrol", LogLevel.INFO)
+                Compendium.ClickOnCompendiumOption(TrainingOptions.AREA_PATROL)
 
-            Logger.Log("++++ Selecting Area Patrol - StageType and Stage", LogLevel.INFO)
-            CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
-        elif selectedTypeID in (StageType.BASIC_MATERIAL,
-                                  StageType.AGENT_PROMOTION,
-                                  StageType.WENGINE_MODIFICATION,
-                                  StageType.AGENT_SKILL):
-            Logger.Log("++++ Selecting Combat Simulation", LogLevel.INFO)
-            Compendium.ClickOnCompendiumOption(TrainingOptions.COMBAT_SIMULATION)
+                Logger.Log("++++ Selecting Area Patrol - StageType and Stage", LogLevel.INFO)
+                CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
+            case (StageType.BASIC_MATERIAL
+                  | StageType.AGENT_PROMOTION
+                  | StageType.WENGINE_MODIFICATION
+                  | StageType.AGENT_SKILL):
+                Logger.Log("++++ Selecting Combat Simulation", LogLevel.INFO)
+                Compendium.ClickOnCompendiumOption(TrainingOptions.COMBAT_SIMULATION)
 
-            Logger.Log("++++ Selecting Combat Simulation - StageType", LogLevel.INFO)
-            CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
+                Logger.Log("++++ Selecting Combat Simulation - StageType", LogLevel.INFO)
+                CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
 
-            Logger.Log("++++ Selecting Combat Simulation - Stage", LogLevel.INFO)
-            cls.NavCombatSimulationStage(selectedTypeID, selectedStageID)
-        elif selectedTypeID == StageType.NOTORIOUS_HUNT:
-            Logger.Log("++++ Selecting Notorious Hunt", LogLevel.INFO)
-            Compendium.ClickOnCompendiumOption(TrainingOptions.NOTORIOUS_HUNT)
+                Logger.Log("++++ Selecting Combat Simulation - Stage", LogLevel.INFO)
+                cls.NavCombatSimulationStage(selectedTypeID, selectedStageID)
+            case StageType.NOTORIOUS_HUNT:
+                Logger.Log("++++ Selecting Notorious Hunt", LogLevel.INFO)
+                Compendium.ClickOnCompendiumOption(TrainingOptions.NOTORIOUS_HUNT)
 
-            Logger.Log("++++ Selecting Notorious Hunt - StageType and Stage", LogLevel.INFO)
-            CompendiumStageSelect.ClickOnNotoriousHuntStageType(selectedStageID)
-        elif selectedTypeID == StageType.EXPERT_CHALLENGE:
-            Logger.Log("++++ Selecting Expert Challenge", LogLevel.INFO)
-            Compendium.ClickOnCompendiumOption(TrainingOptions.EXPERT_CHALLENGE)
+                Logger.Log("++++ Selecting Notorious Hunt - StageType and Stage", LogLevel.INFO)
+                CompendiumStageSelect.ClickOnNotoriousHuntStageType(selectedStageID)
+            case StageType.EXPERT_CHALLENGE:
+                Logger.Log("++++ Selecting Expert Challenge", LogLevel.INFO)
+                Compendium.ClickOnCompendiumOption(TrainingOptions.EXPERT_CHALLENGE)
 
-            Logger.Log("++++ Selecting Expert Challenge - StageType and Stage", LogLevel.INFO)
-            CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
-        else:
-            raise RuntimeError(f"StageTypeSelect selectedTypeID: {selectedTypeID} wasn't found")
+                Logger.Log("++++ Selecting Expert Challenge - StageType and Stage", LogLevel.INFO)
+                CompendiumStageSelect.ClickOnTrainingStageType(selectedTypeID, selectedStageID)
+            case _:
+                raise RuntimeError(f"StageTypeSelect selectedTypeID: {selectedTypeID} wasn't found")
         Logger.Log("<-- SelectStage End", LogLevel.DEBUG)
