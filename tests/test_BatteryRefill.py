@@ -50,14 +50,14 @@ def Budget(bbc, eb):
 
 
 def test_AnEmptyBudgetCancelsTheRestore(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "38")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "Quantity 38")
     Budget(0, 0)
     assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
     assert screen.clicks == [BatteryRefill.RESTORE_CANCEL]
 
 
 def test_TheGamesQuantityIsConfirmedWhenTheBudgetCoversIt(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "38")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "Quantity 38")
     budget = Budget(79, 0)
     assert BatteryRefill.Restore() == BatteryRefill.RESTORED
     assert screen.keys == []
@@ -65,12 +65,20 @@ def test_TheGamesQuantityIsConfirmedWhenTheBudgetCoversIt(monkeypatch):
     assert (budget.bbc, budget.eb) == (41, 0)
 
 
+def test_TheRewardScreenAfterARestoreIsDismissed(monkeypatch):
+    # before combat the stage screen stayed covered by the reward screen and Next never showed
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Ether Battery x 318", "Quantity 1")
+    Budget(0, 6)
+    assert BatteryRefill.Restore() == BatteryRefill.RESTORED
+    assert screen.clicks[-2:] == [BatteryRefill.QUICK_USE_CONFIRM, BatteryRefill.QUICK_USE_CONFIRM]
+
+
 def test_ASmallerBudgetTypesItsQuantity(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "38")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "Quantity 38")
 
     def Typed(key):
         screen.keys.append(key)
-        screen.quantity = "4"
+        screen.quantity = "Quantity 4"
 
     monkeypatch.setattr(BatteryRefill, "SendKey", Typed)
     budget = Budget(4, 0)
@@ -80,7 +88,7 @@ def test_ASmallerBudgetTypesItsQuantity(monkeypatch):
 
 
 def test_EtherBatteriesAreUsedOnceTheBackupChargeBudgetIsSpent(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Ether Battery x 321", "1")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Ether Battery x 321", "Quantity 1")
     budget = Budget(0, 3)
     assert BatteryRefill.Restore() == BatteryRefill.RESTORED
     assert BatteryRefill.EB_SLOT in screen.clicks
@@ -89,7 +97,7 @@ def test_EtherBatteriesAreUsedOnceTheBackupChargeBudgetIsSpent(monkeypatch):
 
 def test_APolychromeSelectionIsNeverConfirmed(monkeypatch):
     subtitles = {"bbc": "Spend 30 Polychromes to restore 60 Battery Charge.", "eb": SUBTITLES["eb"]}
-    screen = FakeScreen(monkeypatch, subtitles, "Backup Battery Charge x 79", "38")
+    screen = FakeScreen(monkeypatch, subtitles, "Backup Battery Charge x 79", "Quantity 38")
     budget = Budget(10, 0)
     assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
     assert BatteryRefill.RESTORE_CONFIRM not in screen.clicks
@@ -97,7 +105,7 @@ def test_APolychromeSelectionIsNeverConfirmed(monkeypatch):
 
 
 def test_AQuickUseForTheWrongItemIsClosed(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Polychrome x 20", "1")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Polychrome x 20", "Quantity 1")
     budget = Budget(0, 2)
     assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
     assert BatteryRefill.QUICK_USE_CLOSE in screen.clicks
@@ -106,8 +114,18 @@ def test_AQuickUseForTheWrongItemIsClosed(monkeypatch):
 
 
 def test_AQuantityThatDidNotTakeIsRefunded(monkeypatch):
-    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "38")
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "Quantity 38")
     budget = Budget(4, 0)
     assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
     assert BatteryRefill.QUICK_USE_CONFIRM not in screen.clicks
     assert budget.bbc == 4
+
+
+def test_AQuantityReadWithoutItsLabelIsNotTrusted(monkeypatch):
+    # the value pill alone came back empty in game; a bare number could be any text on screen
+    for read in ["", "Quantity", "38"]:
+        screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", read)
+        budget = Budget(79, 0)
+        assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
+        assert BatteryRefill.QUICK_USE_CONFIRM not in screen.clicks
+        assert budget.bbc == 79

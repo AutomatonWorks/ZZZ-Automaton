@@ -52,9 +52,10 @@ QUICK_USE_TITLE = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.QUICK_U
     Resolution.FHD: [1112, 435, 1600, 470, Offset.NONE],
     Resolution.QHD: [1495, 578, 2150, 628, Offset.NONE],
 })
+# label and value together: Windows OCR reads nothing from the value pill alone ("2", "79")
 QUANTITY = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.QUANTITY", {
-    Resolution.FHD: [1242, 608, 1423, 642, Offset.NONE],
-    Resolution.QHD: [1668, 808, 1912, 857, Offset.NONE],
+    Resolution.FHD: [1078, 608, 1423, 642, Offset.NONE],
+    Resolution.QHD: [1450, 808, 1912, 857, Offset.NONE],
 })
 QUANTITY_FIELD = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.QUANTITY_FIELD", {
     Resolution.FHD: [1331, 625, Offset.NONE],
@@ -90,6 +91,12 @@ def ReadText(area: PixelDef, pattern: str = "") -> str:
 def ReadNumber(area: PixelDef) -> int | None:
     match = re.search(r"\d+", ReadText(area, r"\d"))
     return int(match.group(0)) if match else None
+
+
+def ReadQuantity() -> int | None:
+    """The Quick Use quantity, only when read next to its "Quantity" label."""
+    match = re.search(r"quantity\D*(\d+)", ReadText(QUANTITY, r"\d"), re.IGNORECASE)
+    return int(match.group(1)) if match else None
 
 
 def Cancel(reason: str) -> int:
@@ -138,21 +145,22 @@ def QuickUse(item: str, budget) -> int:
     if (TITLE_WORDS[item] not in title) or ("polychrome" in title):
         return CloseQuickUse(f"Quick Use is for '{title}', not {item}")
 
-    proposed = ReadNumber(QUANTITY)
+    proposed = ReadQuantity()
     if proposed is None:
         return CloseQuickUse("the quantity could not be read")
     use = budget.Take(item, proposed)
     if use != proposed:
         TypeQuantity(use)
-        if ReadNumber(QUANTITY) != use:
+        if ReadQuantity() != use:
             budget.Refund(item, use)
             return CloseQuickUse(f"the quantity did not take {use}")
 
     Logger.Log(f"Battery refill: using {use} {item} (the game proposed {proposed}), left {budget}", LogLevel.WARN)
     GlobalReport.CombatBatteryRestored()
-    Click(QUICK_USE_CONFIRM, 300)
+    Click(QUICK_USE_CONFIRM, 500)
+    # the same spot again dismisses the reward screen the restore shows, as the AHK did; then
     # back on the screen that asked (results or stage), where the caller clicks again
-    Sleep(800)
+    Click(QUICK_USE_CONFIRM, 1000)
     return RESTORED
 
 
