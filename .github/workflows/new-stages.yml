@@ -1,0 +1,49 @@
+name: New stages
+
+on:
+  schedule:
+    # After the API's daily publish at 23:05 UTC
+    - cron: "40 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Propose the stages the current patch adds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sfL https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json -o "$RUNNER_TEMP/calendar.json"
+          version=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['version'])" "$RUNNER_TEMP/calendar.json")
+          branch="new-stages-$version"
+          # One PR per version: once proposed (open, merged or closed), a version is never proposed again
+          if [ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]; then
+            echo "Stages of $version were already proposed"
+            exit 0
+          fi
+          python .github/scripts/new_stages.py "$RUNNER_TEMP/calendar.json" src/types/StageDatabase.py > "$RUNNER_TEMP/body.md"
+          if git diff --quiet; then
+            echo "No new stages in $version"
+            exit 0
+          fi
+          old=$(tr -d '\r\n' < src/VERSION)
+          new="${old%.*}.$(( ${old##*.} + 1 ))"
+          printf '%s\n' "$new" > src/VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qam "$new: Stages added in $version"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "Stages added in $version" --body-file "$RUNNER_TEMP/body.md"
