@@ -4,12 +4,34 @@
 The names come from the patch notes, which do not always match the in-game name, and the stage image and
 ocrName are guesses, so the result is meant for a pull request a human checks. Prints that PR's body.
 
+Expert Challenge and Notorious Hunt images come from the nanoka spritesheets, which usually show up some
+days after the patch, so --images fetches the ones still missing and prints their names.
+
     python .github/scripts/new_stages.py calendar.json src/types/StageDatabase.py
+    python .github/scripts/new_stages.py --images src/types/StageDatabase.py
 """
 
+import io
+import itertools
 import json
+import random
 import re
 import sys
+import urllib.error
+from pathlib import Path
+
+from PIL import Image
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tools"))
+import sprite_generator
+
+IMG_DIR = REPO / "src" / ".img"
+# The image is a random one of the sheet's first frames, the ones that show the boss whole
+FIRST_FRAMES = 5
+# Image prefix -> spritesheet file on nanoka; Area Patrol images pair two disc icons and have no sheet
+SHEETS = {name.split("-")[0]: url for url, name, _, _ in sprite_generator.PATTERNS}
+IMAGE = re.compile(r'image="((\w+)-(\d+))"')
 
 # Published stage type -> (section comment in StageDatabase.py, image prefix)
 SECTIONS = {
@@ -53,13 +75,16 @@ def _ocr_name(name, source):
     return max(unique or words, key=len)
 
 
+def _image_name(stage_type, stage_id):
+    return f"{SECTIONS[stage_type][1]}-{stage_id:03d}"
+
+
 def _entry_line(stage_type, stage_id, name, ocr_name):
-    prefix = SECTIONS[stage_type][1]
     fields = [f"id={stage_id}", "type=sType", f'name="{name}"']
     if stage_type != "area_patrol":
         short = name.split(" - ")[-1]
         fields.append(f'shortName="{short}"')
-    fields += [f'ocrName="{ocr_name}"', f'image="{prefix}-{stage_id:03d}"']
+    fields += [f'ocrName="{ocr_name}"', f'image="{_image_name(stage_type, stage_id)}"']
     if stage_type == "expert_challenge":
         fields.append("burnout=False")
     return f"        self._Add(StageEntry({', '.join(fields)}))\n"
@@ -84,35 +109,74 @@ def add_stages(source, stages):
     return source, added
 
 
-def pr_body(version, added):
-    rows = "\n".join(
-        f"| {SECTIONS[stage['type']][0].title()} | {stage_id} | {stage['name']} | `{ocr_name}` | "
-        f"`{SECTIONS[stage['type']][1]}-{stage_id:03d}.png` |"
-        for stage, stage_id, ocr_name in added)
+def _sheet_image(data, pick):
+    """One of the sheet's first frames, as the 360x152 stage image."""
+    sheet = Image.open(io.BytesIO(data)).convert("RGBA")
+    return next(itertools.islice(sprite_generator.sheet_frames(sheet), pick(FIRST_FRAMES), None))
+
+
+def fetch_images(source, img_dir, fetch=sprite_generator.fetch_bytes, pick=random.randrange):
+    """Saves the missing images of the stages in source whose sheet nanoka has published, returns their names."""
+    fetched = []
+    for match in IMAGE.finditer(source):
+        name, prefix, number = match.groups()
+        target = img_dir / f"{name}.png"
+        if (prefix not in SHEETS) or target.exists():
+            continue
+        try:
+            data = fetch(sprite_generator.BASE_URL + SHEETS[prefix].format(n=int(number)))
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        _sheet_image(data, pick).save(target, "PNG")
+        fetched.append(name)
+    return fetched
+
+
+def _image_row(stage, stage_id, ocr_name, fetched):
+    image = _image_name(stage["type"], stage_id)
+    state = "added" if (image in fetched) else "missing"
+    return (f"| {SECTIONS[stage['type']][0].title()} | {stage_id} | {stage['name']} | `{ocr_name}` | "
+            f"`{image}.png` {state} |")
+
+
+def pr_body(version, added, fetched):
+    rows = "\n".join(_image_row(stage, stage_id, ocr_name, fetched) for stage, stage_id, ocr_name in added)
     notes = "\n".join(f"> {stage['text']}" for stage, _, _ in added)
     return (f"Stages added in version {version}, from the patch notes via the published calendar.\n\n"
             "| Type | id | Name | ocrName | Image |\n|---|---|---|---|---|\n"
             f"{rows}\n\n"
+            "Expert Challenge and Notorious Hunt images come from nanoka's spritesheets. While this PR is open, "
+            "the workflow checks every day for the missing ones and adds them here. Area Patrol images are "
+            "never fetched.\n\n"
             "Before merging:\n"
             "- [ ] Names match the game (the notes sometimes shorten them)\n"
             "- [ ] Each ocrName is a word OCR reads on that stage's card\n"
-            "- [ ] Images added to `src/.img`\n"
+            "- [ ] Every image is in `src/.img`\n"
             "- [ ] Expert Challenge `burnout` set right (defaults to False)\n\n"
             f"From the notes:\n\n{notes}\n")
 
 
+def _read(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
 def main():
+    if sys.argv[1] == "--images":
+        print("\n".join(fetch_images(_read(sys.argv[2]), IMG_DIR)))
+        return 0
     calendar_path, database_path = sys.argv[1], sys.argv[2]
     with open(calendar_path, encoding="utf-8") as handle:
         calendar = json.load(handle)
-    with open(database_path, encoding="utf-8", newline="") as handle:
-        source = handle.read()
-    source, added = add_stages(source, calendar.get("new_stages", []))
+    source, added = add_stages(_read(database_path), calendar.get("new_stages", []))
     if not added:
         return 0
     with open(database_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(source)
-    print(pr_body(calendar["version"], added))
+    fetched = fetch_images(source, IMG_DIR)
+    print(pr_body(calendar["version"], added, fetched))
     return 0
 
 

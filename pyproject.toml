@@ -27,6 +27,8 @@ zzz_automaton = ["VERSION", ".img/*", ".img/characters/*"]
 dev = [
     "complexipy>=9.0.0",
     "pytest>=8",
+    # new_stages.py and tools/sprite_generator.py slice the nanoka spritesheets
+    "pillow>=11",
     "ruff>=0.8",
     # builds the exe: python -m automaton_commons.tools.Compiler
     "pyinstaller>=6.11",

@@ -84,7 +84,6 @@ DUOS = [
 # -- Paths ---------------------------------------------------------------------
 
 out_dir = Path(__file__).parent / "downloads"
-out_dir.mkdir(exist_ok=True)
 
 img_dir = Path(__file__).parent.parent / "src" / ".img"
 
@@ -126,6 +125,17 @@ def compose(tiles, size):
     return canvas
 
 
+def sheet_frames(sheet):
+    """Yields each square tile of the sheet, left to right and top to bottom, centered on CANVAS."""
+    w, h = sheet.size
+    tile = w // SHEET_COLS
+    for row in range(h // tile):
+        for col in range(SHEET_COLS):
+            box = (col * tile, row * tile,
+                   (col + 1) * tile, (row + 1) * tile)
+            yield compose([sheet.crop(box)], FRAME_SIZE)
+
+
 def slice_spritesheet(data, frames_dir):
     """Slices a spritesheet into centered frame PNGs, returns the frame count."""
     sheet = Image.open(io.BytesIO(data)).convert("RGBA")
@@ -137,13 +147,9 @@ def slice_spritesheet(data, frames_dir):
     frames_dir.mkdir(exist_ok=True)
     n = 0
     try:
-        for row in range(rows):
-            for col in range(cols):
-                box = (col * tile, row * tile,
-                       (col + 1) * tile, (row + 1) * tile)
-                frame = compose([sheet.crop(box)], FRAME_SIZE)
-                frame.save(frames_dir / f"{frames_dir.name}_frame_{n:03d}.png", "PNG")
-                n += 1
+        for frame in sheet_frames(sheet):
+            frame.save(frames_dir / f"{frames_dir.name}_frame_{n:03d}.png", "PNG")
+            n += 1
     except BaseException:
         # a half-filled folder would be skipped as "already sliced" on the next run
         shutil.rmtree(frames_dir, ignore_errors=True)
@@ -225,6 +231,7 @@ def build_duos(counts):
 # -- Main ----------------------------------------------------------------------
 
 def main():
+    out_dir.mkdir(exist_ok=True)
     counts = {"built": 0, "skipped": 0, "failed": 0}
     build_series(counts)
     build_duos(counts)

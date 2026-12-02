@@ -21,29 +21,75 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Propose the stages the current patch adds
+      - run: pip install pillow
+
+      - name: Propose the stages the current patch adds, and their images once nanoka publishes them
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bump_version() {
+            old=$(tr -d '\r\n' < src/VERSION)
+            new="${old%.*}.$(( ${old##*.} + 1 ))"
+            printf '%s\n' "$new" > src/VERSION
+          }
+          pr_state() {
+            gh pr list --state all --head "$1" --json state --jq '.[0].state // ""'
+          }
+
           curl -sfL https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json -o "$RUNNER_TEMP/calendar.json"
           version=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['version'])" "$RUNNER_TEMP/calendar.json")
           branch="new-stages-$version"
-          # One PR per version: once proposed (open, merged or closed), a version is never proposed again
-          if [ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]; then
-            echo "Stages of $version were already proposed"
+          state=$(pr_state "$branch")
+
+          # One stage PR per version: once proposed (open, merged or closed), a version is never proposed again
+          if [ -z "$state" ]; then
+            python .github/scripts/new_stages.py "$RUNNER_TEMP/calendar.json" src/types/StageDatabase.py > "$RUNNER_TEMP/body.md"
+            if git diff --quiet; then
+              echo "No new stages in $version"
+              exit 0
+            fi
+            bump_version
+            git switch -c "$branch"
+            git add -A src
+            git commit -qm "$new: Stages added in $version"
+            git push -q origin "$branch"
+            gh pr create --base main --head "$branch" --title "Stages added in $version" --body-file "$RUNNER_TEMP/body.md"
             exit 0
           fi
-          python .github/scripts/new_stages.py "$RUNNER_TEMP/calendar.json" src/types/StageDatabase.py > "$RUNNER_TEMP/body.md"
-          if git diff --quiet; then
-            echo "No new stages in $version"
+
+          # While the stage PR is open, the images nanoka publishes later go into it
+          if [ "$state" = "OPEN" ]; then
+            git fetch -q origin "$branch:$branch"
+            git switch -q "$branch"
+            fetched=$(python .github/scripts/new_stages.py --images src/types/StageDatabase.py)
+            if [ -z "$fetched" ]; then
+              echo "No new images for $version"
+              exit 0
+            fi
+            git add -A src/.img
+            git commit -qm "Stage images: $(echo $fetched)"
+            git push -q origin "$branch"
+            gh pr comment "$branch" --body "Images nanoka published since: $(echo $fetched)"
             exit 0
           fi
-          old=$(tr -d '\r\n' < src/VERSION)
-          new="${old%.*}.$(( ${old##*.} + 1 ))"
-          printf '%s\n' "$new" > src/VERSION
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
-          git commit -qam "$new: Stages added in $version"
-          git push -q origin "$branch"
-          gh pr create --base main --head "$branch" --title "Stages added in $version" --body-file "$RUNNER_TEMP/body.md"
+
+          # Stages already merged without images get a PR of their own, once per set of images
+          fetched=$(python .github/scripts/new_stages.py --images src/types/StageDatabase.py)
+          if [ -z "$fetched" ]; then
+            echo "No missing images nanoka has published"
+            exit 0
+          fi
+          images_branch="stage-images-$(echo $fetched | tr ' ' '-')"
+          if [ -n "$(pr_state "$images_branch")" ]; then
+            echo "$images_branch was already proposed"
+            exit 0
+          fi
+          bump_version
+          git switch -c "$images_branch"
+          git add -A src
+          git commit -qm "$new: Stage images $(echo $fetched)"
+          git push -q origin "$images_branch"
+          gh pr create --base main --head "$images_branch" --title "Stage images: $(echo $fetched)" \
+            --body "Images for stages already in StageDatabase.py, taken from nanoka's spritesheets (a random one of the first five frames). Check they look right before merging."
