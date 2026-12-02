@@ -96,13 +96,17 @@ class BatteryCheck:
         return default, None, None
 
     @classmethod
+    def IsRestoreDialogShown(cls):
+        return (cls.RESTORE_BATTERY.Wait(500)
+                and cls.LIGHTNING.Wait(500)
+                and cls.BOTTOM_RIM.Wait(500)
+                and cls.LETTERS.Wait(500))
+
+    @classmethod
     def CheckRestoreBatteryScreen(cls):
         """0 with no restore dialog, 1 after restoring from the run's refill budget, 2 when it was cancelled."""
         Logger.Log("----> CheckRestoreBatteryScreen Start", LogLevel.DEBUG)
-        if not (cls.RESTORE_BATTERY.Wait(500)
-                and cls.LIGHTNING.Wait(500)
-                and cls.BOTTOM_RIM.Wait(500)
-                and cls.LETTERS.Wait(500)):
+        if not cls.IsRestoreDialogShown():
             Logger.Log("<---- CheckRestoreBatteryScreen End with value 0", LogLevel.DEBUG)
             return 0
         Logger.Log("------------------ Not enough Battery! ------------------", LogLevel.WARN)

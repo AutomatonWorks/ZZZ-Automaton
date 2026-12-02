@@ -89,7 +89,6 @@ class PostBattle:
     @classmethod
     def EndBattle(cls, totalRuns, currentRun):
         global deathCounter
-        gameState = State.GetInstance()
 
         Logger.Log("+=+=+ EndBattle +=+=+", LogLevel.DEBUG)
         # Check if we are in the result screen
@@ -103,16 +102,10 @@ class PostBattle:
             Sleep(250)
             if totalRuns > currentRun:
                 Logger.Log("--- Continuing to next battle", LogLevel.INFO)
-                Click(cls.CONTINUE, cls.CLICK_WAIT)
-                # Refill battery if setting is enabled and click again the button
-                if gameState.GetStageTypeID() == StageType.NOTORIOUS_HUNT:
-                    # When there are free tries left it will click to confirm
-                    Confirm.OPTIONS_2.Click(300)
-                    # When there are no more free tries left, it will change to pursuit
-                    cls.ClickOnPursuit()
+                cls.ContinueToNextRun()
 
                 GlobalReport.AddCombatRun()
-                restoreBattery = BatteryCheck.ResolveRestore(lambda: Click(cls.CONTINUE, cls.CLICK_WAIT))
+                restoreBattery = BatteryCheck.ResolveRestore(cls.ContinueToNextRun)
                 if restoreBattery == 2:
                     Click(cls.COMPLETED, cls.CLICK_WAIT)
                     return CombatStatus.BATTLE_COMPLETED
@@ -159,6 +152,20 @@ class PostBattle:
                     Click(cls.PAUSE, cls.CLICK_WAIT)
                     restartCounter = 0
                     return CombatStatus.BATTLE_TRIAL_PAUSE
+
+    @classmethod
+    def ContinueToNextRun(cls):
+        Click(cls.CONTINUE, cls.CLICK_WAIT)
+        if State.GetInstance().GetStageTypeID() != StageType.NOTORIOUS_HUNT:
+            return
+        # the restore dialog's Confirm sits inside the 2-options search strip: clicking it blind
+        # restores from the game's preselected Backup Battery Charge instead of the refill budget
+        if BatteryCheck.IsRestoreDialogShown():
+            return
+        # When there are free tries left it will click to confirm
+        Confirm.OPTIONS_2.Click(300)
+        # When there are no more free tries left, it will change to pursuit
+        cls.ClickOnPursuit()
 
     @staticmethod
     def ClickOnPursuit():
