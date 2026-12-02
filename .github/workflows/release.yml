@@ -17,6 +17,7 @@ jobs:
     # only the org owner releases; a run started or re-run by anyone else is skipped
     if: github.triggering_actor == 'Gekko-Go'
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: pwsh
@@ -62,8 +63,9 @@ jobs:
       - name: Test
         run: uv run pytest -q
 
+      # --no-prompt: the after-build dialog would wait forever on the headless runner
       - name: Build
-        run: .venv/Scripts/python.exe build.py
+        run: .venv/Scripts/python.exe build.py --no-prompt
 
       - name: Publish
         env:
