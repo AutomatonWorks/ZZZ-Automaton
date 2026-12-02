@@ -30,5 +30,5 @@ class StageTypeDatabase(StageTypeDatabaseCore):
         self._Add(StageEntry(id=3, name="Agent Promotion"))
         self._Add(StageEntry(id=4, name="W-Engine Modification"))
         self._Add(StageEntry(id=5, name="Agent Skill"))
-        self._Add(StageEntry(id=6, name="Notorious Hunt"))
         self._Add(StageEntry(id=7, name="Expert Challenge"))
+        self._Add(StageEntry(id=6, name="Notorious Hunt"))
