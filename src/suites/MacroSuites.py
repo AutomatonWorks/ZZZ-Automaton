@@ -18,7 +18,7 @@ from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
 from zzz_automaton.battle.VRTraining import VRTraining
-from zzz_automaton.Constants import Coffee, asciiArtAutoCombat, asciiArtPreset
+from zzz_automaton.Constants import BatteryDefaults, Coffee, asciiArtAutoCombat, asciiArtPreset
 from zzz_automaton.dailies.BattlePass import BattlePass
 from zzz_automaton.dailies.Dailies import Dailies
 from zzz_automaton.dailies.Mail import Mail
@@ -35,6 +35,7 @@ from zzz_automaton.utils.BatteryCheck import BatteryCheck
 from zzz_automaton.utils.GameIni import GameIni
 from zzz_automaton.utils.Key import Key
 from zzz_automaton.utils.Lock import Lock
+from zzz_automaton.utils.RefillPlan import RefillBudget
 from zzz_automaton.utils.Report import GlobalReport, Report
 
 # =======================================
@@ -261,7 +262,8 @@ class MacroSuites:
             GuiBridge.Alert(Locale.Get("preset.not_configured"))
             return False
 
-        # Selected Combat
+        # Selected Combat; the battery is never read here, so nothing is restored
+        gameState.SetRefillBudget(RefillBudget())
         gameState.SetStageTypeID(sTypeID)
         gameState.SetStageID(stageID)
 
@@ -270,20 +272,17 @@ class MacroSuites:
         # Snapshot before overwriting
         showReportPre = IniValidator.ValidateBool(SettingsCache.Read(confFile, general, "show_report", 1))
         coffeePre = GameIni.ValidateCoffee(AccountSettings.Read("coffee", Coffee.SPECIAL))
-        battBackupPre = IniValidator.ValidateBool(AccountSettings.Read("use_battery_backup", 1))
         presetCoffee = GameIni.ValidateCoffee(AccountSettings.Read("PresetModeCoffee", Coffee.SPECIAL))
 
         def RestoreSettings(*_) -> None:
             SettingsCache.Write(int(showReportPre), confFile, general, "show_report")
             AccountSettings.Write(coffeePre, "coffee")
-            AccountSettings.Write(int(battBackupPre), "use_battery_backup")
 
         # Reload, Exit and the game closing end the app without running the finally below
         atexit.register(RestoreSettings)
 
         SettingsCache.Write(1, confFile, general, "show_report")
         AccountSettings.Write(presetCoffee, "coffee")
-        AccountSettings.Write(0, "use_battery_backup")
 
         try:
             # Pre Combat
@@ -339,8 +338,10 @@ class MacroSuites:
             Logger.PrintAscii(asciiArtAutoCombat)
             StatusOverlay.Step("Reading battery")
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
-            readBatt = BatteryCheck.ReadBattery()
-            gameState.SetBattery(readBatt)
+            readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
+            gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
+            gameState.SetOwnedStock(ownedBbc, ownedEb)
+            gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
 
             # Block until the user confirms the stage picker or closes it.
             StatusOverlay.Step("Picking stage")
@@ -391,8 +392,10 @@ class MacroSuites:
             Logger.PrintAscii(asciiArtAutoCombat)
 
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
-            readBatt = BatteryCheck.ReadBattery()
-            gameState.SetBattery(readBatt)
+            readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
+            gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
+            gameState.SetOwnedStock(ownedBbc, ownedEb)
+            gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
 
             # Block until the user confirms the stage picker or closes it.
             StatusOverlay.Step("Picking stage")

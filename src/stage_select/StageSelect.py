@@ -238,12 +238,7 @@ class StageSelect(StageLoadout):
     # Clicks through the restore-battery screen when it shows up; False when the run must be aborted
     @classmethod
     def ResolveRestoreBattery(cls):
-        result = BatteryCheck.CheckRestoreBatteryScreen()
-        if result == 1:
-            cls.ClickOnNextHIA()
-        elif result == 2:
-            return False
-        return True
+        return BatteryCheck.ResolveRestore(cls.ClickOnNextHIA) != 2
 
     @classmethod
     def PrepareAndDeploy(cls, preset):

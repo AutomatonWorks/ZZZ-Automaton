@@ -3,6 +3,7 @@ from automaton_commons.utils.IniFile import IniRead
 from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.Constants import Ini
 from zzz_automaton.utils.GameIni import GameIni
+from zzz_automaton.utils.RefillPlan import RefillBudget
 
 
 class State(StateCore):
@@ -12,10 +13,29 @@ class State(StateCore):
         self.espresso = False
         self.notoriousRuns = 0
         self.notoriousRunsValid = False
+        # the battery OCR read before the picker, None when the read failed
+        self.detectedBattery = None
+        # backup charge and ether batteries from the same bar, None when unread
+        self.ownedStock = (None, None)
+        # what the run may restore; empty unless the picker's refill modal planned one
+        self.refillBudget = RefillBudget()
 
     # =========
     # Setters
     # =========
+
+    def SetDetectedBattery(self, battery):
+        """battery: int read from the HUD, or None when the OCR failed"""
+        self.detectedBattery = battery
+        Logger.Log(f">> STATE - Detected battery set to: {battery}", LogLevel.DEBUG)
+
+    def SetOwnedStock(self, bbc, eb):
+        self.ownedStock = (bbc, eb)
+        Logger.Log(f">> STATE - Owned stock set to: BBC {bbc}, EB {eb}", LogLevel.DEBUG)
+
+    def SetRefillBudget(self, budget: RefillBudget):
+        self.refillBudget = budget
+        Logger.Log(f">> STATE - Refill budget set to: {budget}", LogLevel.DEBUG)
 
     def SetBattery(self, batt):
         """batt: int, battery amount"""
@@ -64,6 +84,16 @@ class State(StateCore):
 
     def GetNotoriousRuns(self):
         return self.notoriousRuns
+
+    def GetDetectedBattery(self):
+        return self.detectedBattery
+
+    def GetOwnedStock(self):
+        """(backup charge, ether batteries), each None when unread"""
+        return self.ownedStock
+
+    def GetRefillBudget(self) -> RefillBudget:
+        return self.refillBudget
 
     def IsNotoriousRunsValid(self):
         return self.notoriousRunsValid

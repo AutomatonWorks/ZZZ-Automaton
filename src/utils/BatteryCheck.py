@@ -1,22 +1,20 @@
 import re
 
-from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.LibOCR import SCAN_TRANSFORMS, LibOCR
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep
-from zzz_automaton.Constants import Ini
 from zzz_automaton.screen.Offset import Offset
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils import BatteryRefill
 
 
 class BatteryCheck:
+    # a refill short of a run asks again; more rounds than this means the restore is not taking
+    MAX_RESTORES = 5
+
     # The HUD digits read at their own size, in under half the time of scale 3; the usual sweep is the fallback.
     # Reading the band without text detection was faster but merged the gap before the slash: 136/240 -> 1361/240.
-    BATTERY_TRANSFORMS = ({"scale": 1},) + SCAN_TRANSFORMS
+    BATTERY_TRANSFORMS =({"scale": 1},) + SCAN_TRANSFORMS
 
     # OCR band covering the top-right battery readout "<current> / <max>". Color is unused
     # (OCR, not PixelSearch). X spans screen-center to the right edge so the readout is always inside.
@@ -27,10 +25,6 @@ class BatteryCheck:
     RESTORE_BATTERY = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "BatteryCheck.RESTORE_BATTERY", {
         Resolution.FHD: [1322, 766, Offset.NONE],
         Resolution.QHD: [1776, 1021, Offset.NONE]
-    })
-    CONFIRM_USAGE = PixelDef("",         Position.C, AspectRatio.U, "BatteryCheck.CONFIRM_USAGE", {
-        Resolution.FHD: [1276, 750, Offset.NONE],
-        Resolution.QHD: [1715, 1000, Offset.NONE]
     })
     LIGHTNING = PixelDef("0xFFB900", Position.C, AspectRatio.U, "BatteryCheck.LIGHTNING", {
         Resolution.FHD: [1132, 532, Offset.NONE],
@@ -55,11 +49,17 @@ class BatteryCheck:
 
     @classmethod
     def ReadBattery(cls, default="80"):
+        return cls.ReadBatteryBar(default)[0]
+
+    @classmethod
+    def ReadBatteryBar(cls, default="80"):
+        """(battery, backup charge, ether batteries) from the bar "<current> / <max> | <BBC> | <EB>":
+        battery is `default` when unread, the two stocks None when unread."""
         Logger.Log("+=+=+ ReadBattery +=+=+", LogLevel.DEBUG)
         area = cls.BATTERY_AREA.Get()
         if not area:
             Logger.Log(">>> Battery: game window unavailable. Defaulting to 80", LogLevel.ERROR)
-            return default
+            return default, None, None
 
         c1 = area.GetTopLeftCoords()
         c2 = area.GetBottomRightCoords()
@@ -70,65 +70,56 @@ class BatteryCheck:
         Logger.Log(f">>> Battery OCR band: [{x},{y}] {w}x{h}", LogLevel.DEBUG)
         # LibOCR.highlight(x, y, w, h, 250, "Red", 1)
 
-        # The "<current> / <max>" fraction is the only slash-delimited pair in the band,
-        # so we OCR the whole strip and pull the number sitting left of the slash.
-        result = LibOCR.Scan(x, y, w, h, r"\d+\s*/\s*\d+", cls.BATTERY_TRANSFORMS)
+        # The "<current> / <max>" fraction is the only slash-delimited pair in the band, followed by the
+        # backup charge and ether battery counts. A pass that drops a count is not taken while another
+        # pass may read all three; the first one with the fraction is still the fallback.
+        result = LibOCR.Scan(x, y, w, h, r"\d+\s*/\s*\d+\D+\d+\D+\d+", cls.BATTERY_TRANSFORMS)
         if result:
             Logger.Log(f">>> Battery OCR raw: '{result.text}'", LogLevel.DEBUG)
             m = re.search(r"(\d+)\s*/\s*\d+", result.text)
             if m:
                 battery = cls._BatteryFilter(m.group(1))
                 Logger.Log(">>> Battery parsed: " + battery, LogLevel.DEBUG)
-                return battery
+                # the backup charge and ether battery counts follow the fraction
+                stock = re.findall(r"\d+", result.text[m.end():])
+                if len(stock) >= 2:
+                    Logger.Log(f">>> Stock parsed: BBC {stock[0]}, EB {stock[1]}", LogLevel.DEBUG)
+                    return battery, int(stock[0]), int(stock[1])
+                return battery, None, None
             # No slash recovered: the leftmost number in the band is the current battery.
             m = re.search(r"\d+", result.text)
             if m:
                 battery = cls._BatteryFilter(m.group(0))
                 Logger.Log(">>> Battery parsed (no slash, leftmost): " + battery, LogLevel.DEBUG)
-                return battery
+                return battery, None, None
         Logger.Log(">>> OCR Read Battery error!!! Defaulting to 80", LogLevel.ERROR)
-        return default
+        return default, None, None
 
     @classmethod
     def CheckRestoreBatteryScreen(cls):
+        """0 with no restore dialog, 1 after restoring from the run's refill budget, 2 when it was cancelled."""
         Logger.Log("----> CheckRestoreBatteryScreen Start", LogLevel.DEBUG)
-
-        battBackup = IniValidator.ValidateBool(AccountSettings.Read("use_battery_backup", True))
-
-        # Let's check if we are trying to restore Battery and that battery backup is in that position to avoid using Ether Batteries or Polychromes
-        if (cls.RESTORE_BATTERY.Wait(500)
+        if not (cls.RESTORE_BATTERY.Wait(500)
                 and cls.LIGHTNING.Wait(500)
                 and cls.BOTTOM_RIM.Wait(500)
                 and cls.LETTERS.Wait(500)):
-            if battBackup:
-                Logger.Log("------------------ Not enough Battery! ------------------", LogLevel.WARN)
-                Logger.Log(f"You set 'use_battery_backup' to 1 in '{Ini.Config.NAME}'", LogLevel.WARN)
-                Logger.Log("and you'll use some Battery Backup to do this run", LogLevel.WARN)
-                Logger.Log("", LogLevel.WARN)  # empty line
-                Logger.Log("Set 'use_battery_backup' to 0 to disable this behavior.", LogLevel.WARN)
-                Logger.Log("---------------------------------------------------------", LogLevel.WARN)
+            Logger.Log("<---- CheckRestoreBatteryScreen End with value 0", LogLevel.DEBUG)
+            return 0
+        Logger.Log("------------------ Not enough Battery! ------------------", LogLevel.WARN)
+        result = BatteryRefill.Restore()
+        Logger.Log(f"<---- CheckRestoreBatteryScreen End with value {result}", LogLevel.DEBUG)
+        return result
 
-                GlobalReport.CombatBatteryRestored()
-                Click(cls.RESTORE_BATTERY)
-                Click(cls.CONFIRM_USAGE, 500)
-                Click(cls.CONFIRM_USAGE, 1000)
-
-                Logger.Log("<---- CheckRestoreBatteryScreen End with value 1", LogLevel.DEBUG)
-                return 1
-            else:
-                Logger.Log("------------------ Not enough Battery! ------------------", LogLevel.WARN)
-                Logger.Log(f"You set 'use_battery_backup' to 0 in '{Ini.Config.NAME}'", LogLevel.WARN)
-                Logger.Log("so you wont use your Battery Backup to do this run", LogLevel.WARN)
-                Logger.Log("", LogLevel.WARN)  # empty line
-                Logger.Log("Set 'use_battery_backup' to 1 to enable using it.", LogLevel.WARN)
-                Logger.Log("---------------------------------------------------------", LogLevel.WARN)
-
-                Sleep(500)
-                SendKey("Esc")
-                Sleep(1000)
-
-                Logger.Log("<---- CheckRestoreBatteryScreen End with value 2", LogLevel.DEBUG)
-                return 2
-        # No restore screen detected
-        Logger.Log("<---- CheckRestoreBatteryScreen End with value 0", LogLevel.DEBUG)
-        return 0
+    @classmethod
+    def ResolveRestore(cls, retry):
+        """Restores until the run has its battery: `retry` clicks the button that asked again (Next,
+        Continue). 0 when no dialog showed, 1 when restored, 2 when cancelled."""
+        result = cls.CheckRestoreBatteryScreen()
+        restored = 0
+        while (result == BatteryRefill.RESTORED) and (restored < cls.MAX_RESTORES):
+            restored += 1
+            retry()
+            result = cls.CheckRestoreBatteryScreen()
+        if result == 0:
+            return BatteryRefill.RESTORED if restored else 0
+        return result

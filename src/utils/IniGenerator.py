@@ -171,7 +171,7 @@ CONF = IniFile(
 
 
 ACCOUNTS = IniFile(
-    version=2,
+    version=3,
     header=r"""
         List of accounts that you want to use in the account switcher
 
@@ -184,7 +184,6 @@ ACCOUNTS = IniFile(
             Key("Server", "europe"),
             Key("coffee", 80),
             Key("DailiesArea", 1),
-            Key("use_battery_backup", 0),
             Key("trainingTarget_column", 0),
             Key("trainingTarget_row", 0),
             Key("promoter_column", 1),
@@ -219,6 +218,8 @@ ACCOUNTS = IniFile(
     migrations={
         # "I have this team" used to be a squad slot above 0
         2: [EnableTeamsWithASlot],
+        # refills are planned per run in the stage picker now
+        3: [DeleteKey("Account*", "use_battery_backup")],
     },
 )
 

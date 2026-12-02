@@ -38,3 +38,18 @@ def test_BatteryFallsBackToTheUsualSweep(monkeypatch):
     optionsSeen = HudBand(monkeypatch, lambda options: "" if (options["scale"] == 1) else "129/240 77 311")
     assert BatteryCheck.ReadBattery() == "129"
     assert optionsSeen == [{"scale": 1}, {"scale": 3}]
+
+
+def test_TheBarAlsoReadsBackupChargeAndEtherBatteries(monkeypatch):
+    HudBand(monkeypatch, lambda options: "095/240 77 311")
+    assert BatteryCheck.ReadBatteryBar() == ("95", 77, 311)
+
+
+def test_AnUnreadStockIsNone(monkeypatch):
+    HudBand(monkeypatch, lambda options: "095/240")
+    assert BatteryCheck.ReadBatteryBar() == ("95", None, None)
+
+
+def test_APassThatDropsACountGivesWayToOneThatReadsAll(monkeypatch):
+    HudBand(monkeypatch, lambda options: "055/240 321" if (options["scale"] == 1) else "055/240 79 321")
+    assert BatteryCheck.ReadBatteryBar() == ("55", 79, 321)

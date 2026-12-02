@@ -286,12 +286,6 @@ def _DailiesGroup(At, dailiesAreas: list, dailiesDefault: object) -> SettingGrou
         help=At("coffee.help", "Coffee to drink daily."),
         width=COFFEE_FIELD_WIDTH,
     )
-    batteryBackup = BoolSetting(
-        "use_battery_backup",
-        At("use_battery_backup.label", "Use battery backup"),
-        default=ACCOUNTS.Default("Account", "use_battery_backup"),
-        help=At("use_battery_backup.help", "Use backup when short."),
-    )
     promoterColumn = NumberSetting(
         "promoter_column", At("promoter_column.label", "Promoter column \u2194"),
         default=ACCOUNTS.Default("Account", "promoter_column"), min=1, max=8,
@@ -305,7 +299,7 @@ def _DailiesGroup(At, dailiesAreas: list, dailiesDefault: object) -> SettingGrou
     return Group(
         At("group.dailies", "Dailies"),
         [dailiesArea, autoTemple],
-        [coffee, batteryBackup],
+        [coffee],
         [promoterColumn, promoterRow],
     )
 

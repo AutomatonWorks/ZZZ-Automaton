@@ -21,7 +21,7 @@ build-backend = "setuptools.build_meta"
 version = { file = "src/VERSION" }
 
 [tool.setuptools.package-data]
-zzz_automaton = ["VERSION", ".img/*", ".img/characters/*"]
+zzz_automaton = ["VERSION", ".img/*", ".img/characters/*", ".img/refill/*"]
 
 [dependency-groups]
 dev = [

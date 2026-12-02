@@ -112,11 +112,8 @@ class PostBattle:
                     cls.ClickOnPursuit()
 
                 GlobalReport.AddCombatRun()
-                restoreBattery = BatteryCheck.CheckRestoreBatteryScreen()
-                if restoreBattery == 1:
-                    Click(cls.CONTINUE, cls.CLICK_WAIT)
-                    return CombatStatus.BATTLE_CONTINUE
-                elif restoreBattery == 2:
+                restoreBattery = BatteryCheck.ResolveRestore(lambda: Click(cls.CONTINUE, cls.CLICK_WAIT))
+                if restoreBattery == 2:
                     Click(cls.COMPLETED, cls.CLICK_WAIT)
                     return CombatStatus.BATTLE_COMPLETED
                 return CombatStatus.BATTLE_CONTINUE

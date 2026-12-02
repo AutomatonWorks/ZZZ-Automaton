@@ -10,11 +10,13 @@ from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.Reminder import Reminder
 from yorha import TargetError
 from zzz_automaton.Constants import BatteryDefaults, Coffee
+from zzz_automaton.gui.RefillModal import AskRefill
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.utils.GameIni import GameIni
 from zzz_automaton.utils.Lock import Lock
+from zzz_automaton.utils.RefillPlan import RefillBudget
 
 
 def _IsInteger(value) -> bool:
@@ -99,9 +101,14 @@ class StageSelectHooks(StageSelectHooksCore):
 
         gameState.SetStageTypeID(typeID)
         gameState.SetStageID(stageID)
+        gameState.SetRefillBudget(RefillBudget())
 
         if typeID != StageType.NOTORIOUS_HUNT:
             gameState.SetBattery(RoundBattery(amount))
+            # the remote pick (preview off) never refills: Ultra cannot see the stock
+            if preview and not AskRefill(RoundBattery):
+                Logger.Log("<---- ProcessStageSelection End (refill cancelled)", LogLevel.DEBUG)
+                return False
         else:
             gameState.SetNotoriousRuns(ClampNotoriousRuns(amount))
 
@@ -196,7 +203,6 @@ def ShowConfirmMsgBox(originalBattery) -> bool:
     def AddRow(label: str, value) -> None:
         rows.append({"label": label, "value": str(value)})
 
-    note = ""
     if stageTypeID == StageType.NOTORIOUS_HUNT:
         AddRow("Runs", nhruns)
     else:
@@ -213,8 +219,6 @@ def ShowConfirmMsgBox(originalBattery) -> bool:
         # the same fact rather than a second format
         runsList = ", ".join(str(run) for run in batteryRuns)
         AddRow("Runs", f"{len(batteryRuns)} ({runsList})")
-        if _IsInteger(battery) and (int(battery) > 500):
-            note = f"That is a lot of battery to spend in one go ({battery})."
 
     image = ""
     try:
@@ -223,9 +227,6 @@ def ShowConfirmMsgBox(originalBattery) -> bool:
         pass
 
     details = {"image": image, "heading": stageName, "subheading": stageTypeName, "rows": rows}
-    if note != "":
-        details["note"] = note
-
     return GuiBridge.Confirm("", "", 0, "", details)
 
 
