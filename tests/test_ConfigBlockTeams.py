@@ -26,7 +26,7 @@ print(json.dumps({"data_dir": FileHelper.dataDir, "stage_teams": block["stage_te
 def test_ConfigBlockBuildsTheStageTeams(tmp_path):
     env = {**os.environ, "AUTOMATON_DATA_DIR": str(tmp_path), "QT_QPA_PLATFORM": "offscreen"}
     result = subprocess.run([sys.executable, "-c", BUILD_CONFIG_BLOCK], env=env, capture_output=True,
-                            text=True, timeout=120)
+                            text=True, timeout=120, check=False)
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload["data_dir"] == str(tmp_path)

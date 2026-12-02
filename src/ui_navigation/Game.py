@@ -161,9 +161,7 @@ class Game:
             Logger.Log("Found comp EX in the 3th position (from the right)", LogLevel.DEBUG)
             compExPos = cls.Compendium.EX_ICON_3
 
-        if compExPos.Wait(53, 0, LoggerModule.LOG_WAIT):
-            return True
-        return False
+        return bool(compExPos.Wait(53, 0, LoggerModule.LOG_WAIT))
 
     @classmethod
     def EndScreen(cls, status="completed"):

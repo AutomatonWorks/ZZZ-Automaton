@@ -270,10 +270,7 @@ class Outposts:
     def ClickOnFirstCommission(cls):
         Logger.Log("+=+=+ ClickOnFirstCommission +=+=+", LogLevel.DEBUG)
         Click(cls.Commission.FIRST_COMMISSION)
-        if cls.Commission.CLOSE_COMMISSION.Wait(300, 0, LoggerModule.LOG_WAIT):
-            return True
-        else:
-            return False
+        return bool(cls.Commission.CLOSE_COMMISSION.Wait(300, 0, LoggerModule.LOG_WAIT))
 
     # Use OCR text from the commission name area and fuzzily match it against known enemy names.
     # This helps tolerate OCR mistakes by comparing normalized strings and picking the nearest candidate.

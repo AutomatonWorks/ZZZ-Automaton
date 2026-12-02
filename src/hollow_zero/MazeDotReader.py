@@ -52,7 +52,7 @@ class MazeDotReader:
         if (TickCount() - cls.lastDotCheck) < cls.DOT_CHECK_MS:
             return False
         cls.lastDotCheck = TickCount()
-        return True if cls.ReadDistance() else False
+        return bool(cls.ReadDistance())
 
     # Returns {distance, x, y, w, text} of the "16.0m" label (x is the label's center, client coordinates), or False.
     # OCR reads it with noise around it ("416.0m", "h16.om").

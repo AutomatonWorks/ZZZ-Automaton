@@ -22,11 +22,7 @@ class DailiesArea:
 
     @staticmethod
     def Max():
-        highest = 0
-        for areaID in DailiesArea.AREAS:
-            if areaID > highest:
-                highest = areaID
-        return highest
+        return max(DailiesArea.AREAS, default=0)
 
     @staticmethod
     def Choices():

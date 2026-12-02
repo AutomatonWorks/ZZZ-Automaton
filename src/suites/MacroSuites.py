@@ -52,10 +52,9 @@ class MacroSuites:
         if Battle.IsInBattle(25):
             Battle.DoBattle(BattleMaster.PRESET)
             return
-        elif Back.NORMAL.Wait(25):
-            if VRTraining.SWITCH_CHARACTER.Wait(25):
-                VRTraining.ResetTeamRessources()
-                return
+        elif Back.NORMAL.Wait(25) and VRTraining.SWITCH_CHARACTER.Wait(25):
+            VRTraining.ResetTeamRessources()
+            return
         Game.SkipDialogue()
 
     # This function decides what to do, depending on which screen it is in
