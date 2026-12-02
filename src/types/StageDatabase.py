@@ -122,6 +122,7 @@ class StageDatabase(StageDatabaseCore):
         self._Add(StageEntry(id=13, type=sType, name="Dragon Taming Chariot", ocrName="Dragon", image="Discs-013"))
         self._Add(StageEntry(id=14, type=sType, name="Pilot and the Rebel Mech", ocrName="Pilot", image="Discs-014"))
         self._Add(StageEntry(id=15, type=sType, name="Swiftspine and Splitclaw", ocrName="Swiftspine", image="Discs-015"))
+        self._Add(StageEntry(id=16, type=sType, name="Attendant and Bodyguard", ocrName="Attendant", image="Discs-016"))
 
         # -------------------------
         # BASIC MATERIAL
@@ -183,6 +184,7 @@ class StageDatabase(StageDatabaseCore):
         self._Add(StageEntry(id=9, type=sType, name="Sanguine Sweeper", shortName="Sanguine Sweeper", ocrName="Sweeper", image="NotoH-009"))
         self._Add(StageEntry(id=10, type=sType, name="Girtablullu", shortName="Girtablullu", ocrName="Girtablullu", image="NotoH-010"))
         self._Add(StageEntry(id=11, type=sType, name="Kusarikku", shortName="Kusarikku", ocrName="Kusarikku", image="NotoH-011"))
+        self._Add(StageEntry(id=12, type=sType, name="Newborn Chain", shortName="Newborn Chain", ocrName="Chain", image="NotoH-012"))
 
         # -------------------------
         # EXPERT CHALLENGE
@@ -204,6 +206,7 @@ class StageDatabase(StageDatabaseCore):
         self._Add(StageEntry(id=14, type=sType, name="Sacrifice - Covenant Guardian", shortName="Covenant Guardian", ocrName="Covenant", image="ExpCh-014", burnout=True))
         self._Add(StageEntry(id=15, type=sType, name="Airspace Sentinel", shortName="Airspace Sentinel", ocrName="Airspace", image="ExpCh-015", burnout=True))
         self._Add(StageEntry(id=16, type=sType, name="Conqueror", shortName="Conqueror", ocrName="Conqueror", image="ExpCh-016", burnout=False))
+        self._Add(StageEntry(id=17, type=sType, name="Rewritten - Truvia", shortName="Truvia", ocrName="Rewritten", image="ExpCh-017", burnout=False))
 
         # -------------------------
         # EXPERT CHALLENGE
