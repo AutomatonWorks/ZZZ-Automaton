@@ -9,6 +9,12 @@ from zzz_automaton.types import StageDatabase as StageDatabaseModule
 from zzz_automaton.types.LaunchOption import LaunchOption
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
+from zzz_automaton.utils.Burnout import Burnout
+
+
+@pytest.fixture
+def burnoutOn14And15(monkeypatch):
+    monkeypatch.setattr(Burnout, "LiveStages", staticmethod(lambda: {14, 15}))
 
 
 def test_LaunchOptionsResolveByKeyOrNumber():
@@ -33,22 +39,22 @@ def test_ManifestTablesListTheLaunchModesAndMacros():
                     "needs_gui": True, "stage_picker": "combat"}
 
 
-def test_ExpertChallengeListsBurnoutStagesFirstNewestFirst(stageDB):
+def test_ExpertChallengeListsBurnoutStagesFirstNewestFirst(stageDB, burnoutOn14And15):
     names = stageDB.GetAllNamesByTypeID(StageType.EXPERT_CHALLENGE)
 
-    assert names[:3] == ["[Burnout] Airspace Sentinel", "[Burnout] Sacrifice - Covenant Guardian", "Conqueror"]
+    assert names[:3] == ["[Burnout] Airspace Sentinel", "[Burnout] Sacrifice - Covenant Guardian", "Rewritten - Truvia"]
     assert stageDB.GetByNameAndType(names[0], StageType.EXPERT_CHALLENGE).id == 15
 
 
-def test_StageLookups(stageDB):
-    assert stageDB.CountByTypeID(StageType.AREA_PATROL) == 15
+def test_StageLookups(stageDB, burnoutOn14And15):
+    assert stageDB.CountByTypeID(StageType.AREA_PATROL) == 16
     assert stageDB.GetOcrNameByID(StageType.BASIC_MATERIAL, 1) == "Investigation"
     assert stageDB.GetImageByIDs(StageType.NOTORIOUS_HUNT, 4) == "NotoH-004"
     assert stageDB.GetNotFound().type.id == -1
     assert stageDB.GetMaxUnitsPerRun(StageType.EXPERT_CHALLENGE, 14) == 2
 
 
-def test_StageTablesCarryTheEnergyNumbers(stageDB, monkeypatch):
+def test_StageTablesCarryTheEnergyNumbers(stageDB, burnoutOn14And15, monkeypatch):
     monkeypatch.setattr(ConfigPayloadCore, "StageTypeDatabase", StageTypeDatabase)
     monkeypatch.setattr(ConfigPayloadCore, "StageDatabase", StageDatabase)
     monkeypatch.setattr(ConfigPayloadCore, "StageIcon", lambda image: "")

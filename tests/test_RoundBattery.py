@@ -3,9 +3,15 @@
 import pytest
 
 from zzz_automaton.types.StageTypeDatabase import StageType
+from zzz_automaton.utils.Burnout import Burnout
 
 BURNOUT_STAGE = 15
 PLAIN_STAGE = 1
+
+
+@pytest.fixture(autouse=True)
+def burnoutStage(monkeypatch):
+    monkeypatch.setattr(Burnout, "LiveStages", staticmethod(lambda: {BURNOUT_STAGE}))
 
 
 @pytest.mark.parametrize("value", [0, 40, 120, 400])

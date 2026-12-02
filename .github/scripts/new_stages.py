@@ -85,8 +85,6 @@ def _entry_line(stage_type, stage_id, name, ocr_name):
         short = name.split(" - ")[-1]
         fields.append(f'shortName="{short}"')
     fields += [f'ocrName="{ocr_name}"', f'image="{_image_name(stage_type, stage_id)}"']
-    if stage_type == "expert_challenge":
-        fields.append("burnout=False")
     return f"        self._Add(StageEntry({', '.join(fields)}))\n"
 
 
@@ -153,8 +151,7 @@ def pr_body(version, added, fetched):
             "Before merging:\n"
             "- [ ] Names match the game (the notes sometimes shorten them)\n"
             "- [ ] Each ocrName is a word OCR reads on that stage's card\n"
-            "- [ ] Every image is in `src/.img`\n"
-            "- [ ] Expert Challenge `burnout` set right (defaults to False)\n\n"
+            "- [ ] Every image is in `src/.img`\n\n"
             f"From the notes:\n\n{notes}\n")
 
 

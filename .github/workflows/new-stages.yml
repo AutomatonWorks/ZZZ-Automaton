@@ -29,9 +29,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # A game version ahead of the automaton's starts its x.y.0 (3.3.89 -> 3.4.0), otherwise the last number goes up
           bump_version() {
             old=$(tr -d '\r\n' < src/VERSION)
-            new="${old%.*}.$(( ${old##*.} + 1 ))"
+            current="${old%.*}"
+            newest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)
+            if [ "$current" != "$version" ] && [ "$newest" = "$version" ]; then
+              new="$version.0"
+            else
+              new="$current.$(( ${old##*.} + 1 ))"
+            fi
             printf '%s\n' "$new" > src/VERSION
           }
           pr_state() {

@@ -50,7 +50,7 @@ def test_NewStagesGetTheNextIdInTheirSection(newStages, source):
         ("Fractured - Ophira", expertID),
         ("Lanterns and Ledgers", LastID(source, "Discs") + 1)]
     assert 'name="Fractured - Ophira", shortName="Ophira"' in updated
-    assert f'image="ExpCh-{expertID:03d}", burnout=False' in updated
+    assert f'image="ExpCh-{expertID:03d}"))' in updated
 
 
 def test_StagesTheNotesShortenAreAlreadyKnown(newStages, source):

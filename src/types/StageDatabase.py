@@ -3,6 +3,7 @@ from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.IniValidator import IniValidator
 from zzz_automaton.types.StageTypeDatabase import StageEntry, StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
+from zzz_automaton.utils.Burnout import Burnout
 
 
 class StageDatabase(StageDatabaseCore):
@@ -27,8 +28,7 @@ class StageDatabase(StageDatabaseCore):
         stage = self.GetByTypeAndID(stageTypeDB.GetById(StageType.EXPERT_CHALLENGE), stageID)
         if stage == "":
             raise RuntimeError(f"No stage found for StageID: {stageID}")
-        burnout = stage.burnout
-        return burnout
+        return self._IsBurnout(stage)
 
     # =========================
     # Energy hooks (StageEnergyCore)
@@ -86,13 +86,18 @@ class StageDatabase(StageDatabaseCore):
         return typeID in (StageType.AREA_PATROL, StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE)
 
     def _ListLabel(self, stage) -> str:
-        if (stage.type.id == StageType.EXPERT_CHALLENGE) and getattr(stage, "burnout", False):
+        if self._IsBurnout(stage):
             return self.BURNOUT + stage.name
         return stage.name
 
     # Burnout stages are listed ahead of the normal ones.
     def _ListsFirst(self, stage) -> bool:
-        return bool(getattr(stage, "burnout", False))
+        return self._IsBurnout(stage)
+
+    # Stage ids repeat across types, so the type is checked first
+    @staticmethod
+    def _IsBurnout(stage) -> bool:
+        return (stage.type.id == StageType.EXPERT_CHALLENGE) and (stage.id in Burnout.LiveStages())
 
     # =========================
     # Data load
@@ -190,23 +195,23 @@ class StageDatabase(StageDatabaseCore):
         # EXPERT CHALLENGE
         # -------------------------
         sType = stageTypeDB.GetById(StageType.EXPERT_CHALLENGE)
-        self._Add(StageEntry(id=1, type=sType, name="Notorious - Dullahan", shortName="Dullahan", ocrName="Dullahan", image="ExpCh-001", burnout=False))
-        self._Add(StageEntry(id=2, type=sType, name="Troublemaker - Wanted Enforcer", shortName="Wanted Enforcer", ocrName="Troublemaker", image="ExpCh-002", burnout=False))
-        self._Add(StageEntry(id=3, type=sType, name="Notorious - Armored Hati", shortName="Hati", ocrName="Armored", image="ExpCh-003", burnout=False))
-        self._Add(StageEntry(id=4, type=sType, name="Hans - Energized", shortName="Hans", ocrName="Hans", image="ExpCh-004", burnout=False))
-        self._Add(StageEntry(id=5, type=sType, name="Typhon Slugger", shortName="Slugger", ocrName="Typhon", image="ExpCh-005", burnout=False))
-        self._Add(StageEntry(id=6, type=sType, name="Rampant Brute", shortName="Brute", ocrName="Rampant", image="ExpCh-006", burnout=False))
-        self._Add(StageEntry(id=7, type=sType, name="Doppelganger - Jane", shortName="Jane", ocrName="Doppelganger", image="ExpCh-007", burnout=False))
-        self._Add(StageEntry(id=8, type=sType, name="Thracian", shortName="Thracian", ocrName="Thracian", image="ExpCh-008", burnout=False))
-        self._Add(StageEntry(id=9, type=sType, name="Lumberjack", shortName="Lumberjack", ocrName="Lumberjack", image="ExpCh-009", burnout=False))
-        self._Add(StageEntry(id=10, type=sType, name="Miasma Ravager - Avarus", shortName="Avarus", ocrName="Ravager", image="ExpCh-010", burnout=False))
-        self._Add(StageEntry(id=11, type=sType, name="Sacrifice - Heretic Jester", shortName="Heretic Jester", ocrName="Heretic", image="ExpCh-011", burnout=False))
-        self._Add(StageEntry(id=12, type=sType, name="Miasmic Komano Manato", shortName="Manato", ocrName="Komano", image="ExpCh-012", burnout=False))
-        self._Add(StageEntry(id=13, type=sType, name="Miasma Walker Scorpse", shortName="Scorpse", ocrName="Walker", image="ExpCh-013", burnout=False))
-        self._Add(StageEntry(id=14, type=sType, name="Sacrifice - Covenant Guardian", shortName="Covenant Guardian", ocrName="Covenant", image="ExpCh-014", burnout=True))
-        self._Add(StageEntry(id=15, type=sType, name="Airspace Sentinel", shortName="Airspace Sentinel", ocrName="Airspace", image="ExpCh-015", burnout=True))
-        self._Add(StageEntry(id=16, type=sType, name="Conqueror", shortName="Conqueror", ocrName="Conqueror", image="ExpCh-016", burnout=False))
-        self._Add(StageEntry(id=17, type=sType, name="Rewritten - Truvia", shortName="Truvia", ocrName="Rewritten", image="ExpCh-017", burnout=False))
+        self._Add(StageEntry(id=1, type=sType, name="Notorious - Dullahan", shortName="Dullahan", ocrName="Dullahan", image="ExpCh-001"))
+        self._Add(StageEntry(id=2, type=sType, name="Troublemaker - Wanted Enforcer", shortName="Wanted Enforcer", ocrName="Troublemaker", image="ExpCh-002"))
+        self._Add(StageEntry(id=3, type=sType, name="Notorious - Armored Hati", shortName="Hati", ocrName="Armored", image="ExpCh-003"))
+        self._Add(StageEntry(id=4, type=sType, name="Hans - Energized", shortName="Hans", ocrName="Hans", image="ExpCh-004"))
+        self._Add(StageEntry(id=5, type=sType, name="Typhon Slugger", shortName="Slugger", ocrName="Typhon", image="ExpCh-005"))
+        self._Add(StageEntry(id=6, type=sType, name="Rampant Brute", shortName="Brute", ocrName="Rampant", image="ExpCh-006"))
+        self._Add(StageEntry(id=7, type=sType, name="Doppelganger - Jane", shortName="Jane", ocrName="Doppelganger", image="ExpCh-007"))
+        self._Add(StageEntry(id=8, type=sType, name="Thracian", shortName="Thracian", ocrName="Thracian", image="ExpCh-008"))
+        self._Add(StageEntry(id=9, type=sType, name="Lumberjack", shortName="Lumberjack", ocrName="Lumberjack", image="ExpCh-009"))
+        self._Add(StageEntry(id=10, type=sType, name="Miasma Ravager - Avarus", shortName="Avarus", ocrName="Ravager", image="ExpCh-010"))
+        self._Add(StageEntry(id=11, type=sType, name="Sacrifice - Heretic Jester", shortName="Heretic Jester", ocrName="Heretic", image="ExpCh-011"))
+        self._Add(StageEntry(id=12, type=sType, name="Miasmic Komano Manato", shortName="Manato", ocrName="Komano", image="ExpCh-012"))
+        self._Add(StageEntry(id=13, type=sType, name="Miasma Walker Scorpse", shortName="Scorpse", ocrName="Walker", image="ExpCh-013"))
+        self._Add(StageEntry(id=14, type=sType, name="Sacrifice - Covenant Guardian", shortName="Covenant Guardian", ocrName="Covenant", image="ExpCh-014"))
+        self._Add(StageEntry(id=15, type=sType, name="Airspace Sentinel", shortName="Airspace Sentinel", ocrName="Airspace", image="ExpCh-015"))
+        self._Add(StageEntry(id=16, type=sType, name="Conqueror", shortName="Conqueror", ocrName="Conqueror", image="ExpCh-016"))
+        self._Add(StageEntry(id=17, type=sType, name="Rewritten - Truvia", shortName="Truvia", ocrName="Rewritten", image="ExpCh-017"))
 
         # -------------------------
         # EXPERT CHALLENGE
