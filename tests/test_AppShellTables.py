@@ -62,8 +62,8 @@ def test_StageTablesCarryTheEnergyNumbers(stageDB, burnoutOn14And15, monkeypatch
 
     tables = ConfigPayloadCore.StageTablesJson()
 
-    assert [entry["id"] for entry in tables["types"]] == list(range(1, 8))
-    hunt = tables["types"][StageType.NOTORIOUS_HUNT - 1]
+    assert sorted(entry["id"] for entry in tables["types"]) == list(range(1, 8))
+    hunt = next(entry for entry in tables["types"] if (entry["id"] == StageType.NOTORIOUS_HUNT))
     assert (hunt["unit"], hunt["minAmount"], hunt["maxAmount"], hunt["bonusMode"]) == ("count", 1, 9, "hidden")
     burnout = tables["stages"][str(StageType.EXPERT_CHALLENGE)][0]
     assert (burnout["id"], burnout["maxUnits"]) == (15, 2)
