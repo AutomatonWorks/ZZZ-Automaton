@@ -1,8 +1,19 @@
 import traceback
 
-from automaton_commons.LibCommon import Click, FindExclamation, MoveCamera, SendKey, SendModKey
+from automaton_commons.LibCommon import (
+    Click,
+    FindExclamation,
+    MoveCamera,
+    SendKey,
+    SendModKey,
+)
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
+from automaton_commons.screen.ScreenNav import (
+    BackToScreen,
+    IsInScreen,
+    OpenByKey,
+    ScreenNavError,
+)
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import SetTimer, Sleep
@@ -172,11 +183,11 @@ class NotoriousHunt(LibBattle):
                 cls.RunToArena(250, 400)
                 Sleep(200)
             case NotoriousHuntID.NEWBORN_CHAIN:
-                SendKey("a", 550)
-                SendKey("w", 600)
+                SendKey("a", 350)
+                SendKey("w", 200)
                 cls.PickNHResonia(3)
-                Sleep(500)
-                cls.RunToArena(250, 400)
+                Sleep(1000)
+                cls.RunToArena(300, 1000)
                 Sleep(200)
             case _:
                 cls.WalkByDefault()
@@ -200,8 +211,9 @@ class NotoriousHunt(LibBattle):
     @classmethod
     def PickNHResonia(cls, resonia):
         SendKey(Key.Interact)
-        Sleep(1300)
-        if NotoriousHunt.RESONIA_SCREEN.Wait(2000):
+        Sleep(1000)
+        if NotoriousHunt.RESONIA_SCREEN.Wait(5000):
+            Sleep(200)
             SendKey(str(resonia))
 
     @classmethod
