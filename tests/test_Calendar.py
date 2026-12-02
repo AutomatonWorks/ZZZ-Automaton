@@ -30,7 +30,7 @@ def WriteCalendar(events, patchEndOffset=30 * DAY):
     now = int(time.time())
     root = {"schema": 2, "game": "zzz", "version": "3.3", "revision": 1,
             "patch": {"start": now - (10 * DAY), "end": now + patchEndOffset}, "upcoming": None,
-            "events": [], "banners": [], "store": [], "bounties": [], "battlepasses": []}
+            "events": [], "banners": [], "store": [], "bounties": [], "battlepass": []}
     for group, event in events:
         root[group].append(event)
     with open(FileHelper.GetCalendarFileLocation(), "w", encoding="utf-8") as file:
