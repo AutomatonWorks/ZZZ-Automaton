@@ -79,6 +79,7 @@ DUOS = [
     ("SuitBunnyinWonderland",     "SuitNotesFromtheChained",    "Discs-013.png"),
     ("SuitWutheringSalon",        "SuitTheSkyAblaze",           "Discs-014.png"),
     ("SuitFeatheredFate",         "SuitThornedRose",            "Discs-015.png"),
+    ("SuitMonumentoftheStar",     "SuitBloodwingNocturne",      "Discs-016.png"),
 ]
 
 # -- Paths ---------------------------------------------------------------------
