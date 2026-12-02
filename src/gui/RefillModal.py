@@ -2,8 +2,9 @@ from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.utils.ImageLoader import ImageLoader
 from automaton_commons.utils.Logger import Logger, LogLevel
+from zzz_automaton.Constants import PURSUIT_OF_THE_DEPTHS_COST
 from zzz_automaton.types.StageDatabase import StageDatabase
-from zzz_automaton.types.StageTypeDatabase import StageTypeDatabase
+from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.utils.RefillPlan import ETHER_BATTERY_CHARGE, RefillBudget
 
@@ -64,5 +65,7 @@ def StageLine() -> str:
 def RunCost(target: int) -> int:
     """Battery of the biggest run the amount splits into, 0 when it splits into none."""
     gameState = State.GetInstance()
+    if gameState.GetStageTypeID() == StageType.NOTORIOUS_HUNT:
+        return PURSUIT_OF_THE_DEPTHS_COST if (target > 0) else 0
     runs = StageDatabase.GetInstance().SplitEnergy(target, gameState.GetStageTypeID(), gameState.GetStageID())
     return max(runs, default=0)

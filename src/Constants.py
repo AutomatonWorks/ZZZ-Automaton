@@ -89,6 +89,10 @@ class Coffee:
     SPECIAL = 80
 
 
+# Battery of one Notorious Hunt run with Pursuit of the Depths on (no free weekly attempts left)
+PURSUIT_OF_THE_DEPTHS_COST = 60
+
+
 # Battery amount assumed when a saved or remote value is missing or invalid
 class BatteryDefaults:
     AMOUNT = 80

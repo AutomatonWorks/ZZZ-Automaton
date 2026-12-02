@@ -9,7 +9,7 @@ from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.Reminder import Reminder
 from yorha import TargetError
-from zzz_automaton.Constants import BatteryDefaults, Coffee
+from zzz_automaton.Constants import PURSUIT_OF_THE_DEPTHS_COST, BatteryDefaults, Coffee
 from zzz_automaton.gui.RefillModal import AskRefill
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
@@ -110,7 +110,11 @@ class StageSelectHooks(StageSelectHooksCore):
                 Logger.Log("<---- ProcessStageSelection End (refill cancelled)", LogLevel.DEBUG)
                 return False
         else:
-            gameState.SetNotoriousRuns(ClampNotoriousRuns(amount))
+            runs = ClampNotoriousRuns(amount)
+            gameState.SetNotoriousRuns(runs)
+            if preview and not AskPursuitRefill(runs):
+                Logger.Log("<---- ProcessStageSelection End (refill cancelled)", LogLevel.DEBUG)
+                return False
 
         originalBattery = gameState.GetBattery()
         if typeID != StageType.NOTORIOUS_HUNT:
@@ -163,6 +167,19 @@ def RunRemoteStageSelect(savIniFile: str) -> bool:
         pass
     Logger.Log("<---- RunRemoteStageSelect End", LogLevel.DEBUG)
     return True
+
+
+# Notorious Hunt plans every run as a Pursuit of the Depths run: free weekly attempts left just
+# leave part of the budget unspent, since the restore dialog only shows when the battery falls short.
+# The picker's battery is put back afterwards so the NH plan never becomes the saved battery.
+def AskPursuitRefill(runs) -> bool:
+    gameState = State.GetInstance()
+    pickerBattery = gameState.GetBattery()
+    gameState.SetBattery((runs * PURSUIT_OF_THE_DEPTHS_COST) if (runs != "") else 0)
+    try:
+        return AskRefill(lambda chosen: chosen)
+    finally:
+        gameState.SetBattery(pickerBattery)
 
 
 # The coffee battery boost in InteractiveAuto: espresso adds 60, special adds 80.
