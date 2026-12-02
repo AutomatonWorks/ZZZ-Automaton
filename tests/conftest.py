@@ -16,6 +16,17 @@ from automaton_gui.Testing import (  # noqa: E402,F401
 )
 
 
+@pytest.fixture(autouse=True)
+def forgetBurnoutStages(tmp_path, monkeypatch):
+    """Burnout comes from the data folder's calendar: every test gets an empty folder (not the developer's real
+    Calendar.json) and forgets the burnout stages an earlier test read."""
+    from automaton_commons.utils.FileHelper import FileHelper
+    from zzz_automaton.utils.Burnout import Burnout
+
+    monkeypatch.setattr(FileHelper, "dataDir", str(tmp_path))
+    Burnout.ForgetCached()
+
+
 @pytest.fixture
 def host(tmp_path, monkeypatch):
     """The ZZZ constants assigned like Main.AssignHosts does, the data folder in tmp_path and the log silenced."""
