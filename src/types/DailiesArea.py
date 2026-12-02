@@ -1,6 +1,5 @@
 from automaton_commons.i18n.Locale import Locale
 
-
 # ==============================================
 # DailiesArea: the daily locales plus their display names.
 #

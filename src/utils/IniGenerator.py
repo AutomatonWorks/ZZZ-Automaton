@@ -3,8 +3,33 @@ their defaults are defined. automaton_gui/inischema.py keeps every user's files
 in step with this at startup. A file's version goes up only for a change that
 needs migrations, which are listed under that version."""
 
-from automaton_gui.Inischema import DeleteKey, DeleteSection, IniData, IniFile, Key, MapValue, MoveKey, RenameKey, Section, SetKey
-from automaton_gui.SharedKeys import SETUP_DONE_KEY, BackupKeys, SetupKeys, DevKeys, ContextActionKeys, HoldClickKeys, ModsToggleKey, OverlayHotkeyKeys, LaunchDisplayKeys, OverlayKeys, QoLKeys, RemoteKeys, XxmiKeys
+from automaton_gui.Inischema import (
+    DeleteKey,
+    DeleteSection,
+    IniData,
+    IniFile,
+    Key,
+    MapValue,
+    MoveKey,
+    RenameKey,
+    Section,
+    SetKey,
+)
+from automaton_gui.SharedKeys import (
+    SETUP_DONE_KEY,
+    BackupKeys,
+    ContextActionKeys,
+    DevKeys,
+    HoldClickKeys,
+    LaunchDisplayKeys,
+    ModsToggleKey,
+    OverlayHotkeyKeys,
+    OverlayKeys,
+    QoLKeys,
+    RemoteKeys,
+    SetupKeys,
+    XxmiKeys,
+)
 
 TEAM_SLOT_KEYS = ("MiyabiTeam", "YsgTeam", "YsgTeam2", "RemielleTeam")
 

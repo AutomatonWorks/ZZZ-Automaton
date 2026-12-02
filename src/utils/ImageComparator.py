@@ -2,7 +2,8 @@ import glob
 import os
 
 import numpy as np
-from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot, LoadImageBgr
+
+from automaton_commons.screen.ScreenSnapshot import LoadImageBgr, ScreenSnapshot
 from automaton_commons.utils.ImageLoader import ImageLoader
 from automaton_commons.utils.Logger import Logger, LogLevel
 

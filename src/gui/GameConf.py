@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from automaton_gui.I18n import T
+from automaton_gui.Inischema import FindSchema, LoadSchema
+from automaton_gui.screens.GeneralTabs import GeneralTabs, LaunchDisplaySettings
+from automaton_gui.screens.QolSettings import QolButtonsTab
 from automaton_gui.screens.SettingsSchema import (
     BoolSetting,
     ChoiceSetting,
@@ -16,9 +19,6 @@ from automaton_gui.screens.SettingsSchema import (
     SettingTab,
     TextSetting,
 )
-from automaton_gui.Inischema import FindSchema, LoadSchema
-from automaton_gui.screens.GeneralTabs import GeneralTabs, LaunchDisplaySettings
-from automaton_gui.screens.QolSettings import QolButtonsTab
 from automaton_gui.screens.SharedSettings import (
     AccountSwitcherSection,
     AutomatonControlsTab,

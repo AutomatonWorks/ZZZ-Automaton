@@ -1,4 +1,4 @@
-from automaton_commons.screen.LibScreen import Resolution, IsUltrawide
+from automaton_commons.screen.LibScreen import IsUltrawide, Resolution
 from automaton_commons.screen.OffsetDef import OffsetDef
 
 

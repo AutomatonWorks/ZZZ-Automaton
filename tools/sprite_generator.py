@@ -16,9 +16,10 @@ Usage: python sprite_generator.py
 
 import io
 import shutil
-import urllib.request
 import urllib.error
+import urllib.request
 from pathlib import Path
+
 from PIL import Image
 
 # -- Config --------------------------------------------------------------------

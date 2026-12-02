@@ -1,6 +1,5 @@
 from zzz_automaton.Constants import MazeTile
 
-
 # =====================================================
 # Plans the keys from the player tile to the goal. Enemies and blocks cost a lot but are used
 # when there is no better path.

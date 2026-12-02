@@ -2,7 +2,6 @@ from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.Mazes import Maze
 
-
 # =======================================================================================
 # Finds out which registered maze a board pattern belongs to.
 # =======================================================================================

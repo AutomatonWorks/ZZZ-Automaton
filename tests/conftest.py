@@ -7,7 +7,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest  # noqa: E402
 
 import zzz_automaton  # noqa: E402,F401
-
 from automaton_gui.Testing import (  # noqa: E402,F401
     destroyLeftoverWindows,
     fakeDpapiOffWindows,
@@ -31,7 +30,9 @@ def forgetBurnoutStages(tmp_path, monkeypatch):
 def host(tmp_path, monkeypatch):
     """The ZZZ constants assigned like Main.AssignHosts does, the data folder in tmp_path and the log silenced."""
     from automaton_commons import LibCommon
-    from automaton_commons.utils import DevMode, FileHelper as FileHelperModule, IniValidator as IniValidatorModule
+    from automaton_commons.utils import DevMode
+    from automaton_commons.utils import FileHelper as FileHelperModule
+    from automaton_commons.utils import IniValidator as IniValidatorModule
     from automaton_commons.utils.FileHelper import FileHelper
     from automaton_commons.utils.Logger import Logger
     from automaton_commons.utils.SettingsCache import SettingsCache

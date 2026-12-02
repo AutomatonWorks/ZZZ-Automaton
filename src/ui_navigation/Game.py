@@ -1,10 +1,10 @@
 from automaton_commons.LibCommon import ClickWhile, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.FileHelper import FileHelper
 from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.Constants import CharacterIconPosition
 from zzz_automaton.screen.Offset import Offset

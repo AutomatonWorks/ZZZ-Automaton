@@ -2,7 +2,7 @@ import traceback
 
 from automaton_commons.gui.OverlayNotice import OverlayNotice
 from automaton_commons.gui.StageSelectCore import PresetStageIDs
-from automaton_commons.screen.ScreenNav import ScreenNavError, BackToScreen
+from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.utils import FileHelper as FileHelperModule
 from automaton_commons.utils.FileHelper import FileHelper
 from automaton_commons.utils.IniValidator import IniValidator
@@ -17,7 +17,6 @@ from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.Report import GlobalReport, Report
-
 
 # =======================================
 # Launcher core functions

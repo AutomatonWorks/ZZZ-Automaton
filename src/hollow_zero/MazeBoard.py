@@ -6,7 +6,6 @@ from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.MazePlanner import MazePlanner
 from zzz_automaton.screen.Offset import Offset
 
-
 # =======================================================================================
 # Reads the TV boards (5x5 mazes and the 9x7 rest area) from the screen pixels
 # Rows and columns are 1-based like the AHK; grid[row - 1][col - 1] holds tile [row, col].
