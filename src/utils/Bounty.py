@@ -32,7 +32,7 @@ class Bounty:
         if calendar is None:
             return active
 
-        for event in EventCalendar.Events(calendar, "bounty"):
+        for event in EventCalendar.Events(calendar, "bounties"):
             key = event.get("id")
             if key not in cls.RULES:
                 continue

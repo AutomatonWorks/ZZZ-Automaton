@@ -17,19 +17,22 @@ HOUR = 3600
 DAY = 86400
 
 
-def Event(eventID, startOffset, endOffset, kind="bounty", multiplier=2):
+def Event(eventID, startOffset, endOffset, group="bounties", multiplier=2):
     now = int(time.time())
-    event = {"id": eventID, "kind": kind, "title": "Ignored title", "post_id": "1",
+    event = {"id": eventID, "title": "Ignored title", "post_id": "1",
              "start": {"utc": now + startOffset}, "end": {"utc": now + endOffset}}
-    if kind == "bounty":
+    if group == "bounties":
         event["multiplier"] = multiplier
-    return event
+    return group, event
 
 
 def WriteCalendar(events, patchEndOffset=30 * DAY):
     now = int(time.time())
-    root = {"schema": 1, "game": "zzz", "version": "3.3", "revision": 1,
-            "patch": {"start": now - (10 * DAY), "end": now + patchEndOffset}, "upcoming": None, "events": events}
+    root = {"schema": 2, "game": "zzz", "version": "3.3", "revision": 1,
+            "patch": {"start": now - (10 * DAY), "end": now + patchEndOffset}, "upcoming": None,
+            "events": [], "banners": [], "store": [], "bounties": [], "battlepasses": []}
+    for group, event in events:
+        root[group].append(event)
     with open(FileHelper.GetCalendarFileLocation(), "w", encoding="utf-8") as file:
         json.dump(root, file)
 
@@ -52,7 +55,7 @@ def test_LiveBountiesGiveTheirMultiplier(host):
         Event("AdvancedBounty", -HOUR, HOUR, multiplier=3),
         Event("DataBounty", -(2 * HOUR), -HOUR),
         Event("UnknownBounty", -HOUR, HOUR),
-        Event("AdvancedBounty-banner", -HOUR, HOUR, kind="banner"),
+        Event("AdvancedBounty-banner", -HOUR, HOUR, group="banners"),
     ])
     assert Bounty.ActiveMultipliers() == {"AdvancedBounty": 3}
 
