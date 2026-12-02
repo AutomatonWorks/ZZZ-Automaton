@@ -280,10 +280,10 @@ def HotkeyDefs() -> list[dict]:
 def RegisterHotkeys() -> None:
     from automaton_commons.screen.ScreenKeys import ScreenKeys
     from zzz_automaton.suites.ContextSuites import ContextSuite
+    from zzz_automaton.testing.Tests import TestFunction
 
     IniValidator.MakeHotkey(HotkeyDefs())
-    # The AHK source build registered app.testing's TestFunction here; that test code is not part of the port.
-    DevMode.RegisterHotkeys(lambda *_: "")
+    DevMode.RegisterHotkeys(_Run("Test function", TestFunction))
     # the context bindings and screen keys register their keys again on the next refresh
     ContextSuite.lastState.clear()
     with ScreenKeys._lock:
