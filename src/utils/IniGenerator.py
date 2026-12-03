@@ -268,7 +268,7 @@ ACCOUNTS = IniFile(
 
 
 SAV = IniFile(
-    version=3,
+    version=4,
     header="## Saved state for {app}",
     sections=[
         Section("State", [
@@ -278,8 +278,6 @@ SAV = IniFile(
             # teams the new-team prompt already asked about; the ones older than the prompt start known
             Key("KnownTeams", "1,2,3"),
         ]),
-        # one-shot stage pick from Ultra-Automaton, the automaton deletes it
-        Section("Remote", free=True),
     ],
     migrations={
         # both moved to Accounts.ini (PresetMode*) or dropped long ago
@@ -288,6 +286,8 @@ SAV = IniFile(
         2: [DeleteKey("State", "Battery")],
         # the default team is per account now (Accounts.ini DefaultTeam)
         3: [DeleteKey("State", "TeamPreset")],
+        # the manager's stage pick travels with the run now, no longer through this file
+        4: [DeleteSection("Remote")],
     },
 )
 

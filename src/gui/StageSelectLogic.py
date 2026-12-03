@@ -1,10 +1,9 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.gui.StageSelectCore import SaveState, StageSelectHooksCore
 from automaton_commons.LibCommon import ActivateGame
+from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.FileHelper import FileHelper
 from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.IniFile import IniDelete, IniRead
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.Reminder import Reminder
@@ -35,17 +34,24 @@ def _IsInteger(value) -> bool:
 # StageSelect: battery math and the ZZZ hooks of the shared picker flow in StageSelectCore.
 
 class StageSelectHooks(StageSelectHooksCore):
+    # The pick the manager sent with this run, taken from RemoteRuns once and kept until RunRemotePick uses it.
+    remotePick: dict | None = None
+
     @staticmethod
     def EnergyLabel() -> str:
         return "Battery"
 
-    @staticmethod
-    def HasRemotePick() -> bool:
-        return int(IniRead(FileHelper.GetSavFileLocation(), "Remote", "TypeID", 0)) > 0
+    @classmethod
+    def HasRemotePick(cls) -> bool:
+        if cls.remotePick is None:
+            cls.remotePick = RemoteRuns.TakePick()
+        return cls.remotePick is not None
 
-    @staticmethod
-    def RunRemotePick() -> bool:
-        return RunRemoteStageSelect(FileHelper.GetSavFileLocation())
+    @classmethod
+    def RunRemotePick(cls) -> bool:
+        pick = cls.remotePick
+        cls.remotePick = None
+        return RunRemoteStageSelect(pick)
 
     @staticmethod
     def BeforePick(preset: bool) -> None:
@@ -145,16 +151,15 @@ class StageSelectHooks(StageSelectHooksCore):
         AccountSettings.Write(GameIni.ValidateCoffee(AccountSettings.Read("coffee", Coffee.SPECIAL)), "PresetModeCoffee")
 
 
-def RunRemoteStageSelect(savIniFile: str) -> bool:
-    iniTypeId = IniRead(savIniFile, "Remote", "TypeID", 1)
-    iniStageID = IniRead(savIniFile, "Remote", "StageID", 1)
-    iniAmount = IniRead(savIniFile, "Remote", "Amount", BatteryDefaults.AMOUNT)
-    espresso = int(IniRead(savIniFile, "Remote", "Espresso", 0))
-    IniDelete(savIniFile, "Remote")  # one-shot: never leak into the next local run
+def RunRemoteStageSelect(pick: dict) -> bool:
+    remoteTypeId = pick.get("typeId", 1)
+    remoteStageId = pick.get("stageId", 1)
+    remoteAmount = pick.get("amount", BatteryDefaults.AMOUNT)
+    espresso = pick.get("espresso", 0)
 
-    typeID = IniValidator.ValidateSavedStageType(iniTypeId)
-    stageID = IniValidator.ValidateSavedStage(iniStageID, typeID)
-    amount = GameIni.ValidateSavedBattery(iniAmount)
+    typeID = IniValidator.ValidateSavedStageType(remoteTypeId)
+    stageID = IniValidator.ValidateSavedStage(remoteStageId, typeID)
+    amount = GameIni.ValidateSavedBattery(remoteAmount)
 
     Logger.Log(f"----> RunRemoteStageSelect Start (typeId={typeID}, stageId={stageID}"
                f", amount={amount}, espresso={espresso})", LogLevel.INFO)
