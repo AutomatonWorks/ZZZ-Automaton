@@ -9,7 +9,7 @@ from zzz_automaton.Constants import TrainingOptions
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.StageLoadout import StageLoadout
 from zzz_automaton.types.StageDatabase import StageDatabase
-from zzz_automaton.types.StageTypeDatabase import StageType
+from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect import CompendiumStageSelect
@@ -269,7 +269,7 @@ class StageSelect(StageLoadout):
         selectedTypeID = int(gameState.GetStageTypeID())
         selectedStageID = int(gameState.GetStageID())
 
-        if (selectedTypeID == StageType.EXPERT_CHALLENGE) or (selectedTypeID == StageType.NOTORIOUS_HUNT):
+        if not StageTypeDatabase.GetInstance().PresetAllowed(selectedTypeID):
             Logger.Log("EXPERT CHALLENGE or NOTORIOUS HUNT: Not possible.", LogLevel.INFO)
             return
 

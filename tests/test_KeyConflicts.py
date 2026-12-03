@@ -10,4 +10,4 @@ def test_ZzzGeneralBattleAndQolKeysMayShareKeys(qapp, tmp_path):
     # QoL Next and Special attack are both E
     assert editor._HotkeyConflict("QoLKeys.qol_next", "e") == ""
     assert editor._HotkeyConflict("GameKeySettings.bag_key", "c") != ""
-    assert editor._HotkeyConflict("HotkeySettings.DailiesHK", "c") != ""
+    assert editor._HotkeyConflict("HotkeySettings.DoErrandsHK", "c") != ""

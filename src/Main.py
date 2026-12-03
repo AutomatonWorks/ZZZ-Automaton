@@ -176,17 +176,17 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
         case LaunchOption.LAUNCH_LOGIN:
             Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
             StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.EnterGame())
-        case LaunchOption.BASIC_AUTO:
-            Logger.Log("Launch Mode selected: Launch + Enter + BasicAutomaton", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.BASIC_AUTO]["label"], lambda: LauncherSuites.PlayGameBasic())
-        case LaunchOption.PRESET_AUTO:
-            Logger.Log("Launch Mode selected: Launch + Enter + PresetAutomaton", LogLevel.INFO)
+        case LaunchOption.DAILIES:
+            Logger.Log("Launch Mode selected: Launch + Enter + DoDailies", LogLevel.INFO)
+            StatusOverlay.RunMacro(buttons[LaunchOption.DAILIES]["label"], lambda: LauncherSuites.PlayGameDailies())
+        case LaunchOption.DAILIES_ENERGY:
+            Logger.Log("Launch Mode selected: Launch + Enter + DoDailiesEnergyPreset", LogLevel.INFO)
             if not PresetStageChosen(stageChosen):
                 # Cancelling the picker must not leave the user with no window
                 # at all - fall back to the launch menu rather than a dead end.
                 LaunchFlow.ShowMenu()
                 return
-            StatusOverlay.RunMacro(buttons[LaunchOption.PRESET_AUTO]["label"], lambda: LauncherSuites.PlayGamePreset())
+            StatusOverlay.RunMacro(buttons[LaunchOption.DAILIES_ENERGY]["label"], lambda: LauncherSuites.PlayGameDailiesEnergyPreset())
         case LaunchOption.OUTPOST:
             Logger.Log("Launch Mode selected: Launch + Enter + Outposts", LogLevel.INFO)
             StatusOverlay.RunMacro(buttons[LaunchOption.OUTPOST]["label"], lambda: LauncherSuites.PlayGameOutpost())
@@ -194,7 +194,7 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
             Logger.Log("Launch Mode selected: Launch + Enter + Hollow Zero", LogLevel.INFO)
             StatusOverlay.RunMacro(buttons[LaunchOption.HOLLOW_ZERO]["label"], lambda: LauncherSuites.PlayGameHollowZero())
         case LaunchOption.EVERYTHING:
-            Logger.Log("Launch Mode selected: Launch + Enter + PresetAuto + Hollow Zero + Outposts", LogLevel.INFO)
+            Logger.Log("Launch Mode selected: Launch + Enter + DoDailiesEnergyPreset + Hollow Zero + Outposts", LogLevel.INFO)
             if not PresetStageChosen(stageChosen):
                 LaunchFlow.ShowMenu()
                 return
@@ -239,18 +239,18 @@ def HotkeyDefs() -> list[dict]:
     from zzz_automaton.ui_navigation.Bag import Bag
 
     defs = [
-        {"name": "DailiesHK", "default": "~Tab & 1", "opt": "P0 T1", "func": _Run("Do Errands", lambda: Dailies.DoDailies())},
+        {"name": "DoErrandsHK", "default": "~Tab & 1", "opt": "P0 T1", "func": _Run("Do Errands", lambda: Dailies.DoDailies())},
         {"name": "BattlePassHK", "default": "~Tab & 2", "opt": "P0 T1", "func": _Run("Claim BP", lambda: BattlePass.Claim())},
         {"name": "MailHK", "default": "~Tab & 3", "opt": "P0 T1", "func": _Run("Claim Mail", lambda: Mail.ClaimAllMail())},
         {"name": "CleanInventoryHK", "default": "~Tab & 4", "opt": "P0 T1", "func": _Run("Clean Inventory", lambda: Bag.CleanInventory())},
         {"name": "OutpostHK", "default": "~Tab & 7", "opt": "P0 T1", "func": _Run("Do Outposts", lambda: MacroSuites.OutpostMacro())},
 
-        {"name": "AutoCombatHK", "default": "~F5", "opt": "P0 T1", "func": _Run("Farm Mats", lambda: MacroSuites.AutoCombat())},
-        {"name": "BasicAutomatonHK", "default": "~F7", "opt": "P0 T1", "func": _Run("Do dailies", lambda: MacroSuites.BasicAutomaton())},
-        {"name": "InteractiveAutomatonHK", "default": "~F8", "opt": "P0 T1",
-         "func": _Run("Do dailies and battery", lambda: MacroSuites.InteractiveAutomaton())},
-        {"name": "PresetAutomatonHK", "default": "~Alt & F8", "opt": "P0 T1",
-         "func": _Run("Preset automaton", lambda: MacroSuites.PresetAutomaton())},
+        {"name": "FarmMatsHK", "default": "~F5", "opt": "P0 T1", "func": _Run("Farm Mats", lambda: MacroSuites.FarmMats())},
+        {"name": "DoDailiesHK", "default": "~F7", "opt": "P0 T1", "func": _Run("Do dailies", lambda: MacroSuites.DoDailies())},
+        {"name": "DoDailiesEnergyHK", "default": "~F8", "opt": "P0 T1",
+         "func": _Run("Do dailies and battery", lambda: MacroSuites.DoDailiesEnergy())},
+        {"name": "DoDailiesEnergyPresetHK", "default": "~Alt & F8", "opt": "P0 T1",
+         "func": _Run("Do dailies and battery (saved stage)", lambda: MacroSuites.DoDailiesEnergyPreset())},
         {"name": "HandleContextHK", "default": "unassigned", "opt": "P0 T2",
          "func": _Run("Handle context", lambda: MacroSuites.HandleCurrentContext())},
 

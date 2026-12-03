@@ -53,11 +53,11 @@ class MacroMenu(MacroMenuCore):
     def Sections(cls) -> list[dict]:
         return [
             {"title": "Individual macros", "cols": 3, "rows": [4, 3, 3], "items": [
-                {"id": "do_dailies", "label": "Do Errands", "run": _Dailies},
+                {"id": "do_errands", "label": "Do Errands", "run": _Dailies},
                 {"id": "claim_mail", "label": "Claim Mail", "run": _Mail},
                 {"id": "claim_bp", "label": "Claim BP", "run": _BattlePass},
                 {"id": "do_temple", "label": "Do Temple", "run": _Temple, "visible": GameIni.IsDailiesAreaWaifei},
-                {"id": "farm_mats", "label": "Farm Mats", "run": lambda: _Suites().AutoCombat(), "gui": True,
+                {"id": "farm_mats", "label": "Farm Mats", "run": lambda: _Suites().FarmMats(), "gui": True,
                  "stagePicker": "combat"},
                 {"id": "recycle_w_engines", "label": "Recycle W-Engines", "run": lambda: _CleanInventory(InventoryTab.WENGINES)},
                 {"id": "dismantle_discs", "label": "Dismantle Discs", "run": lambda: _CleanInventory(InventoryTab.DISCS)},
@@ -66,12 +66,12 @@ class MacroMenu(MacroMenuCore):
                 {"id": "enter_vr_training", "label": "Enter VR Training", "run": lambda: _Suites().EnterVrTraining()},
             ]},
             {"title": "Combination macros", "cols": 4, "items": [
-                {"id": "base_auto", "label": "Do dailies", "run": lambda: _Suites().BasicAutomaton()},
-                {"id": "preset_auto", "label": "Do dailies and battery", "run": lambda: _Suites().InteractiveAutomaton(),
-                 "menuRun": lambda: _Suites().RunPreset() if PresetSkipReady() else _Suites().InteractiveAutomaton(),
+                {"id": "do_dailies", "label": "Do dailies", "run": lambda: _Suites().DoDailies()},
+                {"id": "do_dailies_energy", "label": "Do dailies and battery", "run": lambda: _Suites().DoDailiesEnergy(),
+                 "menuRun": lambda: _Suites().RunDailiesEnergyPreset() if PresetSkipReady() else _Suites().DoDailiesEnergy(),
                  "gui": True, "stagePicker": "interactive"},
-                {"id": "do_everything", "label": "Do everything", "run": lambda: _Suites().EverythingAutomaton(),
-                 "menuRun": lambda: _Suites().EverythingAutomaton(PresetSkipReady()), "gui": True,
+                {"id": "do_everything", "label": "Do everything", "run": lambda: _Suites().DoEverything(),
+                 "menuRun": lambda: _Suites().DoEverything(PresetSkipReady()), "gui": True,
                  "stagePicker": "interactive"},
                 {"id": "clean_inventory", "label": "Clean Inventory", "run": lambda: _CleanInventory(InventoryTab.ALL)},
             ]},

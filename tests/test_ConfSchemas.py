@@ -68,10 +68,26 @@ def test_OldConfGetsThePresetHotkeyRenamedAndTheBattleHotkeyDropped(tmp_path):
         encoding="utf-8",
     )
     Update(game_conf.CONF, conf, "ZZZ-Automaton")
-    assert IniRead(conf, "HotkeySettings", "PresetAutomatonHK") == "F10"
+    assert IniRead(conf, "HotkeySettings", "DoDailiesEnergyPresetHK") == "F10"
     assert IniRead(conf, "HotkeySettings", "PresetAutomaton", "") == ""
     assert IniRead(conf, "HotkeySettings", "BattleHK", "") == ""
-    assert IniRead(conf, "HotkeySettings", "DailiesHK") == "F1"
+    assert IniRead(conf, "HotkeySettings", "DoErrandsHK") == "F1"
+
+
+def test_OldConfKeepsTheSuiteHotkeysUnderTheEntrypointNames(tmp_path):
+    conf = tmp_path / "old.conf"
+    conf.write_text(
+        "[Meta]\nversion=8\n\n[HotkeySettings]\nDailiesHK=F1\nAutoCombatHK=F2\nBasicAutomatonHK=F3\n"
+        "InteractiveAutomatonHK=F4\nPresetAutomatonHK=F6\n",
+        encoding="utf-8",
+    )
+    Update(game_conf.CONF, conf, "ZZZ-Automaton")
+    expected = {"DoErrandsHK": "F1", "FarmMatsHK": "F2", "DoDailiesHK": "F3",
+                "DoDailiesEnergyHK": "F4", "DoDailiesEnergyPresetHK": "F6"}
+    for key, value in expected.items():
+        assert IniRead(conf, "HotkeySettings", key) == value
+    for oldKey in ("DailiesHK", "AutoCombatHK", "BasicAutomatonHK", "InteractiveAutomatonHK", "PresetAutomatonHK"):
+        assert IniRead(conf, "HotkeySettings", oldKey, "") == ""
 
 
 def test_OldSavLosesTheUnusedBatteryKey(tmp_path):
@@ -84,7 +100,7 @@ def test_OldSavLosesTheUnusedBatteryKey(tmp_path):
 
 def test_KeybindsOfferThePresetSuiteHotkeyAndNoBattleHotkey(qapp, tmp_path):
     editor = KeybindsEditor(tmp_path / "k.conf")
-    assert "HotkeySettings.PresetAutomatonHK" in editor._controls
+    assert "HotkeySettings.DoDailiesEnergyPresetHK" in editor._controls
     assert "HotkeySettings.BattleHK" not in editor._controls
 
 

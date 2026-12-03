@@ -41,9 +41,9 @@ class Report(ReportCore):
     OUTPOSTS_LOCKED = "weekly cap already reached"
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
 
-    FULL_AUTO = "Interactive Auto"
-    PRESET_AUTO = "Preset Auto"
-    BASIC_DAILIES = "Basic Auto"
+    DAILIES_ENERGY = "Do dailies and battery"
+    DAILIES_ENERGY_PRESET = "Do dailies and battery (saved stage)"
+    DAILIES_ONLY = "Do dailies"
 
     @staticmethod
     def Runs(amount):

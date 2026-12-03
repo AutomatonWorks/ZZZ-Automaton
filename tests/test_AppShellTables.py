@@ -28,7 +28,7 @@ def test_LaunchOptionTablesFollowTheMenuOrder():
     assert LaunchOption.Get(1) == LaunchOption.LAUNCH
     assert [pair[0] for pair in LaunchOption.Choices()] == list(range(1, 8))
     assert [id_ for id_ in LaunchOption.BUTTONS if LaunchOption.NeedsStage(id_)] == [
-        LaunchOption.PRESET_AUTO, LaunchOption.EVERYTHING]
+        LaunchOption.DAILIES_ENERGY, LaunchOption.EVERYTHING]
 
 
 def test_ManifestTablesListTheLaunchModesAndMacros():
@@ -67,6 +67,18 @@ def test_StageTablesCarryTheEnergyNumbers(stageDB, burnoutOn14And15, monkeypatch
     assert (hunt["unit"], hunt["minAmount"], hunt["maxAmount"], hunt["bonusMode"]) == ("count", 1, 9, "hidden")
     burnout = tables["stages"][str(StageType.EXPERT_CHALLENGE)][0]
     assert (burnout["id"], burnout["maxUnits"]) == (15, 2)
+
+
+def test_PresetPickerOffersOnlyTheTypesThePresetRunFarms(stageDB, monkeypatch):
+    monkeypatch.setattr(ConfigPayloadCore, "StageTypeDatabase", StageTypeDatabase)
+    monkeypatch.setattr(ConfigPayloadCore, "StageDatabase", StageDatabase)
+    monkeypatch.setattr(ConfigPayloadCore, "StageIcon", lambda image: "")
+    monkeypatch.setattr(StageDatabaseModule.State, "GetInstance", classmethod(lambda cls: _FakeState()))
+
+    tables = ConfigPayloadCore.StageTablesJson()
+
+    blocked = sorted(entry["id"] for entry in tables["types"] if (not entry["presetAllowed"]))
+    assert blocked == [StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE]
 
 
 class _FakeState:

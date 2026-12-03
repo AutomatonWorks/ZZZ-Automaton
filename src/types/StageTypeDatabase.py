@@ -47,3 +47,7 @@ class StageTypeDatabase(StageTypeDatabaseCore):
         self._Add(StageEntry(id=5, name="Agent Skill"))
         self._Add(StageEntry(id=7, name="Expert Challenge"))
         self._Add(StageEntry(id=6, name="Notorious Hunt"))
+
+    # The preset run (OrchestratorUntilExhausted) only farms Combat Sim and Area Patrol
+    def PresetAllowed(self, typeID) -> bool:
+        return typeID not in (StageType.EXPERT_CHALLENGE, StageType.NOTORIOUS_HUNT)

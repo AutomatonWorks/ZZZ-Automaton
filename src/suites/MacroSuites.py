@@ -63,7 +63,7 @@ class MacroSuites:
         Logger.Log("----------------------SkipOrBattleOrBpOrEmailOrCleanInv---------------------", LogLevel.DEBUG)
 
         if IsInScreen(Game.PHONE_CIRCLE, 25):
-            MacroSuites.BasicAutomaton()
+            MacroSuites.DoDailies()
         elif IsInScreen(Bag.BARDIC_NEEDLE, 25):
             Bag.CleanInventory()
         else:
@@ -204,9 +204,10 @@ class MacroSuites:
 
         Logger.Log("<-- EnterVrTraining End", LogLevel.DEBUG)
 
+    # Errands, mail and Battle Pass, then back to the phone screen.
     @staticmethod
-    def BasicAutomaton() -> None:
-        Logger.Log("--------------------------Launching the basic suite--------------------------", LogLevel.DEBUG)
+    def DoDailies() -> None:
+        Logger.Log("--------------------------Launching DoDailies--------------------------", LogLevel.DEBUG)
 
         try:
             StatusOverlay.Step("Errands")
@@ -225,11 +226,11 @@ class MacroSuites:
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
 
-        Logger.Log("----------------------------Finished basic suite!----------------------------", LogLevel.DEBUG)
+        Logger.Log("----------------------------Finished DoDailies!----------------------------", LogLevel.DEBUG)
 
-    # PresetAutomaton with its report, once the game is already entered
+    # DoDailiesEnergyPreset with its report, once the game is already entered.
     @classmethod
-    def RunPreset(cls, withEndScreen: bool = True, macroDetail: str = Report.PRESET_AUTO) -> None:
+    def RunDailiesEnergyPreset(cls, withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> None:
         try:
             ids = PresetStageIDs()
             State.GetInstance().SetStageTypeID(ids[0])
@@ -237,7 +238,7 @@ class MacroSuites:
             GlobalReport.Clear()
             GlobalReport.ChangeStart(Report.SelectedCombat(1))
             GlobalReport.SetHeader(Report.CombatHeader(1))
-            cls.PresetAutomaton()
+            cls.DoDailiesEnergyPreset()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -252,11 +253,14 @@ class MacroSuites:
                 Game.EndScreen()
                 GlobalReport.EndReport()
 
+    # Saved stage, no battery read: errands and mail, farms until the battery runs out
+    # (OrchestratorUntilExhausted, Combat Sim and Area Patrol only, PresetModeCoffee), then
+    # Ridu and Battle Pass. No Training Target or Notorious Hunt rewards, on purpose.
     @staticmethod
-    def PresetAutomaton() -> bool:
+    def DoDailiesEnergyPreset() -> bool:
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
 
-        Logger.Log("--------------------------Launching the Preset suite--------------------------", LogLevel.DEBUG)
+        Logger.Log("--------------------------Launching DoDailiesEnergyPreset--------------------------", LogLevel.DEBUG)
         Logger.PrintAscii(asciiArtPreset)
 
         # preset settings live in the active account (Accounts.ini), written by
@@ -327,20 +331,22 @@ class MacroSuites:
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
 
-        Logger.Log("----------------------------Finished Preset suite!----------------------------", LogLevel.DEBUG)
+        Logger.Log("----------------------------Finished DoDailiesEnergyPreset!----------------------------", LogLevel.DEBUG)
         return True
 
     # ==========================
     # Macros that utilize a GUI
     # ==========================
 
+    # Reads the battery and opens the stage picker; after the combat, Training Target and
+    # Notorious Hunt rewards. No dailies.
     @staticmethod
-    def AutoCombat() -> None:
+    def FarmMats() -> None:
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
 
         gameState = State.GetInstance()
 
-        Logger.Log("---------------------------Launching auto combat----------------------------", LogLevel.DEBUG)
+        Logger.Log("---------------------------Launching FarmMats----------------------------", LogLevel.DEBUG)
         gameState.SetInteractiveAuto(False)
 
         startTime = TickCount()
@@ -377,7 +383,7 @@ class MacroSuites:
                 Game.EndScreen()
             BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
 
-            Logger.Log("-------------------------Finished auto combat!--------------------------", LogLevel.DEBUG)
+            Logger.Log("-------------------------Finished FarmMats!--------------------------", LogLevel.DEBUG)
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -388,13 +394,15 @@ class MacroSuites:
             Game.EndScreen("error")
             GlobalReport.AddError(e)
 
+    # Reads the battery, the picker plans the runs (Orchestrator), every stage type: errands and
+    # mail, combat, then Training Target, Notorious Hunt rewards, Ridu and Battle Pass.
     @staticmethod
-    def InteractiveAutomaton(withEndScreen: bool = True):
+    def DoDailiesEnergy(withEndScreen: bool = True):
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
 
         gameState = State.GetInstance()
 
-        Logger.Log("--------------------------Launching the interactive suite--------------------------", LogLevel.DEBUG)
+        Logger.Log("--------------------------Launching DoDailiesEnergy--------------------------", LogLevel.DEBUG)
         gameState.SetInteractiveAuto(True)
 
         startTime = TickCount()
@@ -449,10 +457,10 @@ class MacroSuites:
                     Game.EndScreen()
 
                     # Report
-                    GlobalReport.AddItem("info", Report.MACRO, Report.FULL_AUTO)
+                    GlobalReport.AddItem("info", Report.MACRO, Report.DAILIES_ENERGY)
                     GlobalReport.EndReport()
             gameState.SetInteractiveAuto(False)
-            Logger.Log("--------------------------Finished interactive suite!--------------------------", LogLevel.DEBUG)
+            Logger.Log("--------------------------Finished DoDailiesEnergy!--------------------------", LogLevel.DEBUG)
             return confirmed
         except Exception as e:
             gameState.SetInteractiveAuto(False)
@@ -467,12 +475,13 @@ class MacroSuites:
             GlobalReport.EndReport()
             return None
 
+    # DoDailiesEnergy (or its saved-stage variant), then Hollow Zero and the outposts.
     @classmethod
-    def EverythingAutomaton(cls, usePreset: bool = False) -> None:
-        Logger.Log("--------------------------Launching the Everything suite--------------------------", LogLevel.DEBUG)
+    def DoEverything(cls, usePreset: bool = False) -> None:
+        Logger.Log("--------------------------Launching DoEverything--------------------------", LogLevel.DEBUG)
         if usePreset:
-            cls.RunPreset(False)
-        elif not cls.InteractiveAutomaton(False):
+            cls.RunDailiesEnergyPreset(False)
+        elif not cls.DoDailiesEnergy(False):
             return
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
@@ -490,4 +499,4 @@ class MacroSuites:
             Game.EndScreen("error")
             GlobalReport.AddError(e)
             GlobalReport.EndReport()
-        Logger.Log("--------------------------Finished Everything suite!--------------------------", LogLevel.DEBUG)
+        Logger.Log("--------------------------Finished DoEverything!--------------------------", LogLevel.DEBUG)

@@ -60,10 +60,11 @@ class LauncherSuites(LauncherCore):
         else:
             super().AbortRemoteRun()
 
+    # Enters the game, then DoDailies with its report.
     @classmethod
-    def PlayGameBasic(cls) -> None:
+    def PlayGameDailies(cls) -> None:
         gameState = State.GetInstance()  # noqa: F841  (kept from the AHK version)
-        Logger.Log("-------------------Launching the Basic suite! (via EnterGame)----------------", LogLevel.DEBUG)
+        Logger.Log("-------------------Launching PlayGameDailies (via EnterGame)----------------", LogLevel.DEBUG)
 
         # Entering the game
         try:
@@ -76,10 +77,10 @@ class LauncherSuites(LauncherCore):
             GlobalReport.EndReport()
             return
 
-        # Doing the BasicAutomaton
+        # DoDailies
         try:
             GlobalReport.Clear()
-            MacroSuites.BasicAutomaton()
+            MacroSuites.DoDailies()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -90,13 +91,14 @@ class LauncherSuites(LauncherCore):
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen()
-            GlobalReport.AddItem("info", Report.MACRO, Report.BASIC_DAILIES + Report.ENTER_GAME)
+            GlobalReport.AddItem("info", Report.MACRO, Report.DAILIES_ONLY + Report.ENTER_GAME)
             GlobalReport.EndReport()
-        Logger.Log("----------------------Finished Basic suite! (via EnterGame)------------------", LogLevel.DEBUG)
+        Logger.Log("----------------------Finished PlayGameDailies (via EnterGame)------------------", LogLevel.DEBUG)
 
+    # Checks the saved stage, enters the game, then DoDailiesEnergyPreset with its report.
     @classmethod
-    def PlayGamePreset(cls, withEndScreen: bool = True):
-        Logger.Log("-------------------Launching the Preset suite! (via EnterGame)----------------", LogLevel.DEBUG)
+    def PlayGameDailiesEnergyPreset(cls, withEndScreen: bool = True):
+        Logger.Log("-------------------Launching PlayGameDailiesEnergyPreset (via EnterGame)----------------", LogLevel.DEBUG)
 
         gameState = State.GetInstance()
         stageDB = StageDatabase.GetInstance()
@@ -125,8 +127,8 @@ class LauncherSuites(LauncherCore):
             GlobalReport.EndReport()
             return None
 
-        MacroSuites.RunPreset(withEndScreen, Report.PRESET_AUTO + Report.ENTER_GAME)
-        Logger.Log("----------------------Finished Preset suite! (via EnterGame)------------------", LogLevel.DEBUG)
+        MacroSuites.RunDailiesEnergyPreset(withEndScreen, Report.DAILIES_ENERGY_PRESET + Report.ENTER_GAME)
+        Logger.Log("----------------------Finished PlayGameDailiesEnergyPreset (via EnterGame)------------------", LogLevel.DEBUG)
         return True
 
     @classmethod
@@ -160,11 +162,12 @@ class LauncherSuites(LauncherCore):
             return
         HollowZero.Run()
 
+    # PlayGameDailiesEnergyPreset, then Hollow Zero and the outposts.
     @classmethod
     def PlayGameEverything(cls) -> None:
-        Logger.Log("-------------------Launching the Preset + Hollow Zero + Outposts suite! (via EnterGame)-----", LogLevel.DEBUG)
-        # First Doing the preset
-        if not cls.PlayGamePreset(False):
+        Logger.Log("-------------------Launching PlayGameEverything (via EnterGame)-----", LogLevel.DEBUG)
+        # First the dailies and battery on the saved stage
+        if not cls.PlayGameDailiesEnergyPreset(False):
             return
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)

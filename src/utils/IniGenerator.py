@@ -42,7 +42,7 @@ def EnableTeamsWithASlot(data: IniData) -> None:
             data.AddIfMissing(section, slotKey + "Enabled", enabled)
 
 CONF = IniFile(
-    version=8,
+    version=9,
     header="### DO NOT put comments after the value ###",
     sections=[
         Section("General", [
@@ -94,7 +94,7 @@ CONF = IniFile(
         Section("HotkeySettings", [
             r"""
                 ### Macro keys ###""",
-            Key("DailiesHK", "~Tab & 1"),
+            Key("DoErrandsHK", "~Tab & 1"),
             Key("BattlePassHK", "~Tab & 2"),
             Key("MailHK", "~Tab & 3"),
             Key("CleanInventoryHK", "~Tab & 4"),
@@ -115,13 +115,14 @@ CONF = IniFile(
             Key("Account9HK", "~NumpadPgUp"),
             r"""
                 ### Combo macros ###
-                BasicAuto = "Battle Pass + Mail + Dailies".
-                InteractiveAuto = "BasicAuto + AutoCombat" via a GUI selection.
-                PresetAutomatonHK = "BasicAuto + AutoCombat" directly without a GUI.""",
-            Key("AutoCombatHK", "F5"),
-            Key("BasicAutomatonHK", "F7"),
-            Key("InteractiveAutomatonHK", "F8"),
-            Key("PresetAutomatonHK", "~Alt & F8"),
+                FarmMats = the stage picker, then combat.
+                DoDailies = "Errands + Mail + Battle Pass".
+                DoDailiesEnergy = "DoDailies + FarmMats" via the stage picker.
+                DoDailiesEnergyPreset = "DoDailies + FarmMats" on the saved stage, without the picker.""",
+            Key("FarmMatsHK", "F5"),
+            Key("DoDailiesHK", "F7"),
+            Key("DoDailiesEnergyHK", "F8"),
+            Key("DoDailiesEnergyPresetHK", "~Alt & F8"),
             r"""
                 ### Macro menu ###
                 Shows all macros in an menu
@@ -191,6 +192,14 @@ CONF = IniFile(
         ],
         # a conf from before the setup wizard belongs to an install that is already set up
         8: [SetKey("General", SETUP_DONE_KEY, 1)],
+        # the suite hotkeys are named after the entrypoints they run
+        9: [
+            RenameKey("HotkeySettings", "DailiesHK", "DoErrandsHK"),
+            RenameKey("HotkeySettings", "AutoCombatHK", "FarmMatsHK"),
+            RenameKey("HotkeySettings", "BasicAutomatonHK", "DoDailiesHK"),
+            RenameKey("HotkeySettings", "InteractiveAutomatonHK", "DoDailiesEnergyHK"),
+            RenameKey("HotkeySettings", "PresetAutomatonHK", "DoDailiesEnergyPresetHK"),
+        ],
     },
 )
 

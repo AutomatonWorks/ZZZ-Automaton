@@ -138,7 +138,7 @@ class StageSelectHooks(StageSelectHooksCore):
         return True
 
     # Coffee is not asked for either: the account's own coffee setting is copied
-    # into PresetModeCoffee so preset_automaton's own override writes back the
+    # into PresetModeCoffee so DoDailiesEnergyPreset's own override writes back the
     # same value it found.
     @staticmethod
     def OnPresetSaved() -> None:

@@ -124,7 +124,7 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
             LabeledSection(
                 "HotkeySettings",
                 Kt("section_macros", "Hotkeys - Macros"),
-                Hk("DailiesHK", "dailies", "Dailies"),
+                Hk("DoErrandsHK", "do_errands", "Do errands"),
                 Hk("BattlePassHK", "battle_pass", "Battle pass"),
                 Hk("MailHK", "mail", "Mail"),
                 Hk("CleanInventoryHK", "clean_inventory", "Clean inventory"),
@@ -136,10 +136,10 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
             LabeledSection(
                 "HotkeySettings",
                 Kt("section_combos", "Hotkeys - Combos and suites"),
-                Hk("AutoCombatHK", "auto_combat", "Auto combat"),
-                Hk("BasicAutomatonHK", "basic_automaton", "Basic suite"),
-                Hk("InteractiveAutomatonHK", "interactive_automaton", "Interactive suite"),
-                Hk("PresetAutomatonHK", "preset_automaton", "Preset suite"),
+                Hk("FarmMatsHK", "farm_mats", "Farm mats"),
+                Hk("DoDailiesHK", "do_dailies", "Do dailies"),
+                Hk("DoDailiesEnergyHK", "do_dailies_energy", "Do dailies and battery"),
+                Hk("DoDailiesEnergyPresetHK", "do_dailies_energy_preset", "Do dailies and battery (saved stage)"),
             ),
             AccountSwitcherSection(CONF, strings),
         ),
