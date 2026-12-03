@@ -329,6 +329,7 @@ class Outposts:
             Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS)
         Click(cls.Commission.ACCEPT_COMMISSION, 500)  # Go
 
+    # True when the team gave up after dying (the battles return 2 then)
     @classmethod
     def DoCommission(cls, stage):
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
@@ -346,17 +347,19 @@ class Outposts:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             cls.BackToIntelBoard(10, 1000)
-            return
+            return False
 
+        # a give-up ends the outposts (MacroSuites.OutpostMacro)
         if stage.type.id == StageType.NOTORIOUS_HUNT:
             Logger.Log("Starting OUTPOST Notorious Hunt battle!", LogLevel.INFO)
-            NotoriousHunt.DoNotoriousHunt(stage.id, 1)
+            result = NotoriousHunt.DoNotoriousHunt(stage.id, 1, stopsRun=True)
         elif stage.type.id == StageType.EXPERT_CHALLENGE:
             Logger.Log("Starting OUTPOST Expert Challenge battle!", LogLevel.INFO)
-            Battle.DoFarming(stage.type.id, 1)
+            result = Battle.DoFarming(stage.type.id, 1, stopsRun=True)
         else:
             Logger.Log("Starting OUTPOST Unknown enemy battle!", LogLevel.INFO)
-            NotoriousHunt.DoNotoriousHunt(99, 1)
+            result = NotoriousHunt.DoNotoriousHunt(99, 1, stopsRun=True)
+        return result == 2
 
     @classmethod
     def CreateDefaultStage(cls):

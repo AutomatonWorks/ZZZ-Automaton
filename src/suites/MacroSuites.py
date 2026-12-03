@@ -103,6 +103,7 @@ class MacroSuites:
                 limitReached = False
                 weeklyCapped = False
                 noCommissionsLeft = False
+                gaveUp = False
                 Outposts.State.WEEKLY_CAPPED = False
                 iteration = 0
                 while Outposts.IsInIntelBoard():
@@ -123,7 +124,10 @@ class MacroSuites:
                         else:
                             Logger.Log("Found a suitable commission!", LogLevel.INFO)
                             Sleep(650)
-                            Outposts.DoCommission(stage)
+                            if Outposts.DoCommission(stage):
+                                Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
+                                gaveUp = True
+                                break
                             Outposts.ClaimCommissionReward()
                             commissionsDone += 1
                             Outposts.DismissWeeklyCapPopup()
@@ -151,10 +155,17 @@ class MacroSuites:
                 # Every way out of the board closes the same way: report, end screen, end action
                 if limitReached:
                     Logger.Log(f"Outpost commission limit of {maxCommissions} reached.", LogLevel.INFO)
-                if not weeklyCapped:
+                if gaveUp:
+                    GlobalReport.AddItem("failed", Report.OUTPOSTS,
+                                          Report.Commissions(commissionsDone) + ", " + Report.OUTPOSTS_GAVE_UP)
+                elif not weeklyCapped:
                     GlobalReport.AddItem("done" if (commissionsDone > 0) else "nothing", Report.OUTPOSTS,
                                           Report.Commissions(commissionsDone))
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                # A screen the way back does not know still ends the run, so the end action runs unattended
+                try:
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                except ScreenNavError as navErr:
+                    GlobalReport.AddError(navErr)
                 Game.EndScreen()
                 GlobalReport.EndReport()
                 RunEndAction(endAction)

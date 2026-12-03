@@ -23,6 +23,7 @@ class Team:
     YSG = 2
     YSG2 = 3
     REMIELLE = 4
+    TEST = 98  # dev mode only
     YSG_BT = 99
 
     ON_FIELD = ON_FIELD

@@ -1,4 +1,3 @@
-from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
@@ -23,6 +22,9 @@ restartCounter = 0
 
 class PostBattle:
     CLICK_WAIT = 100
+    RETREAT_RESULT_TIMEOUT = 10000
+    # the game allows 3 rewinds; the death after them retreats
+    MAX_RETRIES = 3
 
     # Generic Points and buttons
     COMPLETED = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.COMPLETED", {
@@ -177,21 +179,25 @@ class PostBattle:
         # Optional: Can enable more No Reward Runs with this
         # FindAndClick(Confirm.OPTIONS_3_2, Vector.Y)
 
+    # stopsRun: the macro ends after this battle gives up (outposts) instead of carrying on with its next step
     @classmethod
-    def KilledInAction(cls):
+    def KilledInAction(cls, stopsRun=False):
         global deathCounter
         Logger.Log("+=+=+ KilledInAction +=+=+", LogLevel.DEBUG)
         # Check for the rewind or retry buttons after you die.
         if cls.Defeat.REWIND.Wait(75, 0, LoggerModule.LOG_WAIT) or cls.Defeat.REPLAY.Wait(75, 0, LoggerModule.LOG_WAIT):
             deathCounter += 1
-            Logger.Log(f"--- Battle - Death Counter: {deathCounter}", LogLevel.INFO)
-            if deathCounter >= 4:
-                Logger.Log("--- Battle - Git gud, your team sucks. Giving up -------------", LogLevel.ERROR)
+            if deathCounter > cls.MAX_RETRIES:
+                Logger.Log("Defeated: retreating and stopping" if stopsRun else "Defeated: retreating", LogLevel.WARN)
                 Click(cls.Defeat.RETREAT)
-                GuiBridge.Alert("Stopping battle after 4 tries", "Battle")
                 deathCounter = 0
+                # Retreat opens the challenge results screen: leave it without counting a run
+                if cls.RESULT_SCREEN.Wait(cls.RETREAT_RESULT_TIMEOUT, 0, LoggerModule.LOG_WAIT):
+                    Click(cls.EXIT_BUTTON, cls.CLICK_WAIT)
+                else:
+                    Logger.Log("The results screen did not show up after retreating", LogLevel.WARN)
                 return CombatStatus.KIA_GIVE_UP
             else:
-                Logger.Log("--- Battle - You died... (shameful) - Retrying or rewinding -------------", LogLevel.WARN)
+                Logger.Log(f"Defeated: retry {deathCounter}/{cls.MAX_RETRIES}", LogLevel.WARN)
                 Click(cls.Defeat.REWIND)
                 return CombatStatus.KIA_RETRY

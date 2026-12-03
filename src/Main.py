@@ -124,7 +124,7 @@ def AssignHosts() -> None:
     StageSelectCore.StageTypeDatabase = StageTypeDatabase
     StageSelectCore.configBlock = ConfigBlock
     RemoteSchema.AccountGroups = AccountForm
-    RemoteSchema.StageTeams = StageTeams.PayloadJson
+    RemoteSchema.StageTeams = lambda: StageTeams.PayloadJson(False)
 
 
 def _StripBurnoutFromOcrNames() -> None:

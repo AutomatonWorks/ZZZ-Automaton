@@ -43,8 +43,9 @@ class Battle(LibBattle):
 
     # return 1 if user chose to stop after completing the battle
     # return 2 if user chose to stop after dying 3 times
+    # stopsRun: the macro ends if the team gives up (see PostBattle.KilledInAction)
     @classmethod
-    def DoFarming(cls, selectedTypeID, totalRuns, currentRun=1):
+    def DoFarming(cls, selectedTypeID, totalRuns, currentRun=1, stopsRun=False):
         global CURRENTLY_LOCKED
         Logger.Log("+=+=+ DoFarming +=+=+", LogLevel.DEBUG)
 
@@ -74,18 +75,17 @@ class Battle(LibBattle):
                 CURRENTLY_LOCKED = False
                 currentRun += 1
                 # Continue in a new battle - propagate the recursion's 1/2 result
-                return cls.DoFarming(selectedTypeID, totalRuns, currentRun)
-            kiaStatus = PostBattle.KilledInAction()
+                return cls.DoFarming(selectedTypeID, totalRuns, currentRun, stopsRun)
+            kiaStatus = PostBattle.KilledInAction(stopsRun)
             if kiaStatus == CombatStatus.KIA_RETRY:
                 battling = False
                 CURRENTLY_LOCKED = False
                 # Continue after death. NH have 3 rewind chances
-                return cls.DoFarming(selectedTypeID, totalRuns, currentRun)
+                return cls.DoFarming(selectedTypeID, totalRuns, currentRun, stopsRun)
             elif kiaStatus == CombatStatus.KIA_GIVE_UP:
                 battling = False
                 CURRENTLY_LOCKED = False
                 GlobalReport.CombatDied(currentRun)
-                PostBattle.EndBattle(currentRun, currentRun)
                 # stop after dying 3 times
                 return 2
 

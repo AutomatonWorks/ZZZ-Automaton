@@ -31,7 +31,9 @@ def test_ConfigBlockBuildsTheStageTeams(tmp_path):
     payload = json.loads(result.stdout.strip().splitlines()[-1])
     assert payload["data_dir"] == str(tmp_path)
     teams = payload["stage_teams"]["teams"]
-    assert [team["id"] for team in teams] == [1, 2, 3, 4]
+    assert [team["id"] for team in teams] == [1, 2, 3, 4, 98]
+    assert [team["dev_only"] for team in teams] == [False, False, False, False, True]
+    assert teams[4]["label"] == "Corin, Nekomata and Piper"
     assert teams[0]["label"] == "Yuzuha, Astra and Miyabi"
     assert teams[3]["label"] == "Remielle, Phoenix and Velina"
     for team in teams:

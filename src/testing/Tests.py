@@ -10,8 +10,11 @@ from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton import Constants
+from zzz_automaton.battle import PostBattle as post_battle_module
+from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.LibBattle import LibBattle
+from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.Constants import CombatSimIndex, TrainingOptions
 from zzz_automaton.gui.StageSelectLogic import RoundBattery
@@ -25,7 +28,7 @@ from zzz_automaton.stage_select.StageSelect import StageSelect
 from zzz_automaton.testing.HZBoardDiagnostic import HZBoardDiagnostic
 from zzz_automaton.testing.LockTest import LockTest
 from zzz_automaton.types.StageDatabase import StageDatabase
-from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
+from zzz_automaton.types.StageTypeDatabase import NotoriousHuntID, StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect import CompendiumStageSelect
@@ -42,7 +45,30 @@ from zzz_automaton.utils.Lock import Lock
 
 # Dev hotkey (TestFunctionHK, PgDn by default, dev mode only): scratch code for quick iteration.
 def TestFunction() -> None:
+    # MazeCombat.WalkToEnemies()
+    # Battle.DoBattle(Team.REMIELLE)
+    # Death flow: edit these, press the hotkey once inside the battle
+    typeID = StageType.AGENT_SKILL
+    stageID = NotoriousHuntID.DEAD_END_BUTCHER  # only read for Notorious Hunt
+    TestDeathFlow(typeID, stageID)
+
+
+def _StandStill():
     pass
+
+
+# Runs the real battle loop of a stage type, 1 run, with a team that does nothing: every death goes
+# through the real rewind/give-up handling until it gives up or the run is won.
+def TestDeathFlow(typeID, stageID):
+    Logger.Log(f"TEST death flow: type {typeID}, stage {stageID}, leftover deathCounter {post_battle_module.deathCounter}", LogLevel.INFO)
+    BattleMaster.PRE_BATTLE_FN = _StandStill
+    BattleMaster.MAIN_LOOP_FN = _StandStill
+
+    if typeID == StageType.NOTORIOUS_HUNT:
+        result = NotoriousHunt.DoNotoriousHunt(stageID, 1, 1, False)
+    else:
+        result = Battle.DoFarming(typeID, 1)
+    Logger.Log(f"TEST death flow: result = {result} (1 completed, 2 gave up, None never back in battle)", LogLevel.INFO)
 
 
 def TestPixel(pixel):

@@ -36,12 +36,15 @@ class StageTeams:
 
     # The picker's and Team settings' team block: every team with its squad-slot, enabled and
     # mindscape keys, the launcher's team as the default, the account key of the default team,
-    # and the art shown where the portraits go until a stage is picked.
+    # and the art shown where the portraits go until a stage is picked. Dev-only teams always go
+    # along, flagged, so the GUI shows them as dev mode is toggled; the remote settings schema
+    # leaves them out.
     @classmethod
-    def PayloadJson(cls) -> dict:
+    def PayloadJson(cls, withDevTeams=True) -> dict:
         teams = []
-        for teamID in BattleMaster.TEAM_VALUES:
-            mindscapeKey = BattleMaster.MINDSCAPE_KEYS[teamID]
+        teamIDs = (BattleMaster.TEAM_VALUES + BattleMaster.DEV_TEAMS) if withDevTeams else BattleMaster.TEAM_VALUES
+        for teamID in teamIDs:
+            mindscapeKey = BattleMaster.MINDSCAPE_KEYS.get(teamID, "")
             charOrder = BattleMaster.GetCallbacksFor(teamID)["charOrder"]
             teams.append({
                 "id": teamID,
@@ -52,6 +55,7 @@ class StageTeams:
                 "mindscape_label": re.sub(r"(?<=[a-z])(?=[A-Z])", " ", mindscapeKey),
                 "agents": BattleMaster.TeamAgents(charOrder),
                 "by_mindscape": cls._MindscapeVariants(teamID),
+                "dev_only": teamID in BattleMaster.DEV_TEAMS,
             })
         placeholder = ""
         try:

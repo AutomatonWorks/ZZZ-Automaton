@@ -57,8 +57,9 @@ class NotoriousHunt(LibBattle):
     # Special case for Notorious Hunt battles that always retry on death
     # return 1 if user chose to stop after completing the battle
     # return 2 if user chose to stop after dying 3 times
+    # stopsRun: the macro ends if the team gives up (see PostBattle.KilledInAction)
     @classmethod
-    def DoNotoriousHunt(cls, selectedStageID, totalRuns, currentRun=1, doWalk=True):
+    def DoNotoriousHunt(cls, selectedStageID, totalRuns, currentRun=1, doWalk=True, stopsRun=False):
         Logger.Log("+=+=+ DoNotoriousHunt +=+=+", LogLevel.DEBUG)
 
         battling = cls.WaitingForIsInBattle()
@@ -90,18 +91,17 @@ class NotoriousHunt(LibBattle):
                 battle_module.CURRENTLY_LOCKED = False
                 currentRun += 1
                 # Continue in a new battle - propagate the recursion's 1/2 result
-                return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, True)
-            kiaStatus = PostBattle.KilledInAction()
+                return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, True, stopsRun)
+            kiaStatus = PostBattle.KilledInAction(stopsRun)
             if kiaStatus == CombatStatus.KIA_RETRY:
                 battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 # Continue after death. NH have 3 rewind chances
-                return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, False)
+                return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, False, stopsRun)
             elif kiaStatus == CombatStatus.KIA_GIVE_UP:
                 battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 GlobalReport.CombatDied(currentRun)
-                PostBattle.EndBattle(currentRun, currentRun)
                 # stop after dying 3 times
                 return 2
 

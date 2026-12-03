@@ -39,6 +39,7 @@ class Report(ReportCore):
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
+    OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
 
     FULL_AUTO = "Interactive Auto"
     PRESET_AUTO = "Preset Auto"
@@ -172,7 +173,7 @@ class Report(ReportCore):
         status = "done" if self.combatRuns > 0 else "nothing"
         if self.combatDeathRun:
             status = "failed"
-            parts.append(f"forced end due to death, reached run {self.combatDeathRun}")
+            parts.append(f"stopped after 4 tries: the team died on run {self.combatDeathRun}")
         elif self.combatRuns == 0:
             parts.append("no runs done")
         if self.batteryWasRestored:

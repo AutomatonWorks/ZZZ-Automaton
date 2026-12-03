@@ -2,12 +2,14 @@ import re
 
 from automaton_commons.utils import ImageLoader
 from automaton_commons.utils.AccountSettings import AccountSettings
+from automaton_commons.utils.DevMode import DevMode
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.battle.Team_Miyabi import Team_Miyabi
 from zzz_automaton.battle.Team_Remielle import Team_Remielle
+from zzz_automaton.battle.Team_Test import Team_Test
 from zzz_automaton.battle.Team_YSG import Team_YSG
 from zzz_automaton.battle.Team_YSG_BT import Team_YSG_BT
 from zzz_automaton.battle.Team_YSG_M0 import Team_YSG_M0
@@ -72,6 +74,8 @@ class BattleMaster:
             return Team_Miyabi.GetCallbacks()
         if teamID == Team.REMIELLE:
             return Team_Remielle.GetCallbacks()
+        if teamID == Team.TEST:
+            return Team_Test.GetCallbacks()
         if teamID == Team.YSG:
             return Team_YSG.GetCallbacks()
         if teamID == Team.YSG2:
@@ -85,6 +89,7 @@ class BattleMaster:
     # select order maps 1:1 to these presets; labels come from each team's
     # resolved charOrder (YSG2 shows its mindscape-dependent variant).
     TEAM_VALUES = [Team.MIYABI, Team.YSG, Team.YSG2, Team.REMIELLE]
+    DEV_TEAMS = [Team.TEST]
 
     # Accounts.ini keys: the squad preset slot of each team, and the mindscape of its main agent
     PRESET_KEYS = {
@@ -92,6 +97,7 @@ class BattleMaster:
         Team.YSG: "YsgTeam",
         Team.YSG2: "YsgTeam2",
         Team.REMIELLE: "RemielleTeam",
+        Team.TEST: "TestTeam",
         Team.YSG_BT: "YsgTeam2",
     }
     # "I have this team" per account, and the account's default team
@@ -100,6 +106,7 @@ class BattleMaster:
         Team.YSG: "YsgTeamEnabled",
         Team.YSG2: "YsgTeam2Enabled",
         Team.REMIELLE: "RemielleTeamEnabled",
+        Team.TEST: "TestTeamEnabled",
     }
     DEFAULT_TEAM_KEY = "DefaultTeam"
     MINDSCAPE_KEYS = {
@@ -109,11 +116,18 @@ class BattleMaster:
         Team.REMIELLE: Team.DPS.REMIELLE.name,
     }
 
+    # Every team the menus and pickers offer: the dev-only ones only while dev mode is on
+    @classmethod
+    def Teams(cls) -> list[int]:
+        if DevMode.IsEnabledCached():
+            return cls.TEAM_VALUES + cls.DEV_TEAMS
+        return cls.TEAM_VALUES
+
     # A team with no slot (0 or never set) on the active account is left out of the launch picker
     @classmethod
     def EnabledTeams(cls) -> list[int]:
         enabled = []
-        for teamID in BattleMaster.TEAM_VALUES:
+        for teamID in cls.Teams():
             if IniValidator.ValidateNumberOption(AccountSettings.Read(cls.PRESET_KEYS[teamID]), 99) > 0:
                 enabled.append(teamID)
         return enabled
