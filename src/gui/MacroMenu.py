@@ -68,7 +68,7 @@ class MacroMenu(MacroMenuCore):
             {"title": "Combination macros", "cols": 4, "items": [
                 {"id": "do_dailies", "label": "Do dailies", "run": lambda: _Suites().DoDailies()},
                 {"id": "do_dailies_energy", "label": "Do dailies and battery", "run": lambda: _Suites().DoDailiesEnergy(),
-                 "menuRun": lambda: _Suites().RunDailiesEnergyPreset() if PresetSkipReady() else _Suites().DoDailiesEnergy(),
+                 "menuRun": lambda: _Suites().DoDailiesEnergyPreset() if PresetSkipReady() else _Suites().DoDailiesEnergy(),
                  "gui": True, "stagePicker": "interactive"},
                 {"id": "do_everything", "label": "Do everything", "run": lambda: _Suites().DoEverything(),
                  "menuRun": lambda: _Suites().DoEverything(PresetSkipReady()), "gui": True,

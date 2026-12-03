@@ -7,12 +7,9 @@ from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import RunEndAction
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
-from automaton_commons.utils import FileHelper as FileHelperModule
 from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.FileHelper import FileHelper
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
-from automaton_commons.utils.SettingsCache import SettingsCache
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
@@ -228,36 +225,11 @@ class MacroSuites:
 
         Logger.Log("----------------------------Finished DoDailies!----------------------------", LogLevel.DEBUG)
 
-    # DoDailiesEnergyPreset with its report, once the game is already entered.
-    @classmethod
-    def RunDailiesEnergyPreset(cls, withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> None:
-        try:
-            ids = PresetStageIDs()
-            State.GetInstance().SetStageTypeID(ids[0])
-            State.GetInstance().SetStageID(ids[1])
-            GlobalReport.Clear()
-            GlobalReport.ChangeStart(Report.SelectedCombat(1))
-            GlobalReport.SetHeader(Report.CombatHeader(1))
-            cls.DoDailiesEnergyPreset()
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            GlobalReport.AddError(e)
-        finally:
-            try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
-            except ScreenNavError as navErr:
-                GlobalReport.AddError(navErr)
-            GlobalReport.AddItem("info", Report.MACRO, macroDetail)
-            if withEndScreen:
-                Game.EndScreen()
-                GlobalReport.EndReport()
-
     # Saved stage, no battery read: errands and mail, farms until the battery runs out
     # (OrchestratorUntilExhausted, Combat Sim and Area Patrol only, PresetModeCoffee), then
     # Ridu and Battle Pass. No Training Target or Notorious Hunt rewards, on purpose.
     @staticmethod
-    def DoDailiesEnergyPreset() -> bool:
+    def DoDailiesEnergyPreset(withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> bool:
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
 
         Logger.Log("--------------------------Launching DoDailiesEnergyPreset--------------------------", LogLevel.DEBUG)
@@ -281,21 +253,21 @@ class MacroSuites:
         gameState.SetStageTypeID(sTypeID)
         gameState.SetStageID(stageID)
 
-        confFile = FileHelper.GetConfFileLocation()
-        general = FileHelperModule.Ini.Config.Section.GENERAL
+        # Always start on an empty Report
+        GlobalReport.Clear()
+        GlobalReport.ChangeStart(Report.SelectedCombat(1))
+        GlobalReport.SetHeader(Report.CombatHeader(1))
+
         # Snapshot before overwriting
-        showReportPre = IniValidator.ValidateBool(SettingsCache.Read(confFile, general, "show_report", 1))
         coffeePre = GameIni.ValidateCoffee(AccountSettings.Read("coffee", Coffee.SPECIAL))
         presetCoffee = GameIni.ValidateCoffee(AccountSettings.Read("PresetModeCoffee", Coffee.SPECIAL))
 
         def RestoreSettings(*_) -> None:
-            SettingsCache.Write(int(showReportPre), confFile, general, "show_report")
             AccountSettings.Write(coffeePre, "coffee")
 
         # Reload, Exit and the game closing end the app without running the finally below
         atexit.register(RestoreSettings)
 
-        SettingsCache.Write(1, confFile, general, "show_report")
         AccountSettings.Write(presetCoffee, "coffee")
 
         try:
@@ -330,6 +302,10 @@ class MacroSuites:
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
+            GlobalReport.AddItem("info", Report.MACRO, macroDetail)
+            if withEndScreen:
+                Game.EndScreen()
+                GlobalReport.EndReport()
 
         Logger.Log("----------------------------Finished DoDailiesEnergyPreset!----------------------------", LogLevel.DEBUG)
         return True
@@ -480,7 +456,7 @@ class MacroSuites:
     def DoEverything(cls, usePreset: bool = False) -> None:
         Logger.Log("--------------------------Launching DoEverything--------------------------", LogLevel.DEBUG)
         if usePreset:
-            cls.RunDailiesEnergyPreset(False)
+            cls.DoDailiesEnergyPreset(False)
         elif not cls.DoDailiesEnergy(False):
             return
         try:

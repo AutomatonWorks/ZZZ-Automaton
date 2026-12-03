@@ -127,7 +127,7 @@ class LauncherSuites(LauncherCore):
             GlobalReport.EndReport()
             return None
 
-        MacroSuites.RunDailiesEnergyPreset(withEndScreen, Report.DAILIES_ENERGY_PRESET + Report.ENTER_GAME)
+        MacroSuites.DoDailiesEnergyPreset(withEndScreen, Report.DAILIES_ENERGY_PRESET + Report.ENTER_GAME)
         Logger.Log("----------------------Finished PlayGameDailiesEnergyPreset (via EnterGame)------------------", LogLevel.DEBUG)
         return True
 
