@@ -13,7 +13,7 @@ class LaunchOption(LaunchOptionCore):
     LAUNCH = "open_game"
     LAUNCH_LOGIN = "log_in"
     DAILIES = "dailies"
-    DAILIES_ENERGY = "dailies_battery"
+    DAILIES_ENERGY = "dailies_energy"
     OUTPOST = "outposts"
     HOLLOW_ZERO = "hollow_zero"
     EVERYTHING = "everything"

@@ -60,7 +60,7 @@ CONF = IniFile(
                       open_game - Open the game
                       log_in - Log in
                       dailies - Do dailies
-                      dailies_battery - Do dailies and battery
+                      dailies_energy - Do dailies and battery
                       outposts - Do outpost
                       hollow_zero - Do HZ Withered Domain
                       everything - Do everything"""),
@@ -207,7 +207,7 @@ CONF = IniFile(
         # numbering as it was, unknown values stay and open the launch menu
         10: [MapValue("General", "launchMode", {
             "0": "launch_menu", "1": "open_game", "2": "log_in", "3": "dailies",
-            "4": "dailies_battery", "5": "outposts", "6": "hollow_zero", "7": "everything",
+            "4": "dailies_energy", "5": "outposts", "6": "hollow_zero", "7": "everything",
         })],
     },
 )
