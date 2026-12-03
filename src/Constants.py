@@ -5,7 +5,7 @@
 class App:
     name = "ZZZ-Automaton"
     gameExecutable = "ZenlessZoneZero.exe"
-    minCommons = "2.40.7"
+    minCommons = "2.40.8"
     ZOOM_AMOUNT = 50
     exclamationColor = "0xFF0100"
     calendarUrl = "https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json"

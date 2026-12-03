@@ -1,3 +1,5 @@
+import pytest
+
 from automaton_gui import Game as game_conf
 from automaton_gui.Fakes import (
     FAKE_LANGUAGE_DEFAULT,
@@ -11,6 +13,7 @@ from automaton_gui.screens.ConfCommon import (
 )
 from automaton_gui.screens.IniFile import IniRead
 from zzz_automaton.gui import GameConf as zzz_game_conf
+from zzz_automaton.types.LaunchOption import LaunchOption
 from zzz_automaton.utils.Key import Key, _KeyProperty
 
 
@@ -116,3 +119,40 @@ def test_OldConfKeepsItsExePathsUnderTheExeKeys(tmp_path):
     assert IniRead(conf, "General", "xxmi_exe") == "path\\to\\XXMI Launcher.exe"
     assert IniRead(conf, "General", "game_path", "") == ""
     assert IniRead(conf, "General", "xxmi_path", "") == ""
+
+
+@pytest.mark.parametrize("number, mode", [
+    ("0", LaunchOption.LAUNCH_GUI),
+    ("1", LaunchOption.LAUNCH),
+    ("2", LaunchOption.LAUNCH_LOGIN),
+    ("3", LaunchOption.DAILIES),
+    ("4", LaunchOption.DAILIES_ENERGY),
+    ("5", LaunchOption.OUTPOST),
+    ("6", LaunchOption.HOLLOW_ZERO),
+    ("7", LaunchOption.EVERYTHING),
+])
+def test_OldConfStoresTheLaunchModeByKey(tmp_path, number, mode):
+    conf = tmp_path / "old.conf"
+    conf.write_text(f"[Meta]\nversion=9\n\n[General]\nlaunchMode={number}\n", encoding="utf-8")
+    Update(game_conf.CONF, conf, "ZZZ-Automaton")
+    assert IniRead(conf, "General", "launchMode") == mode
+
+
+def test_OldConfKeepsAnUnknownLaunchModeForTheMenuToCatch(tmp_path):
+    conf = tmp_path / "old.conf"
+    conf.write_text("[Meta]\nversion=9\n\n[General]\nlaunchMode=42\n", encoding="utf-8")
+    Update(game_conf.CONF, conf, "ZZZ-Automaton")
+    assert IniRead(conf, "General", "launchMode") == "42"
+
+
+def test_NewConfOpensTheLaunchMenu(tmp_path):
+    conf = tmp_path / "new.conf"
+    Update(game_conf.CONF, conf, "ZZZ-Automaton")
+    assert IniRead(conf, "General", "launchMode") == LaunchOption.LAUNCH_GUI
+
+
+def test_ConfFromBeforeHollowZeroKeepsDoEverything(tmp_path):
+    conf = tmp_path / "old.conf"
+    conf.write_text("[Meta]\nversion=0\n\n[General]\nlaunchMode=6\n", encoding="utf-8")
+    Update(game_conf.CONF, conf, "ZZZ-Automaton")
+    assert IniRead(conf, "General", "launchMode") == LaunchOption.EVERYTHING

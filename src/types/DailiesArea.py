@@ -5,7 +5,7 @@ from automaton_commons.i18n.Locale import Locale
 #
 # Which area's dailies to run. Stored as the integer id in the conf. AREAS is
 # the single source (id -> locale key for the name); choices() and max() derive
-# from it, mirroring LaunchOption.BUTTONS.
+# from it.
 # ==============================================
 
 class DailiesArea:

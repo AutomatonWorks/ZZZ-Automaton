@@ -17,22 +17,22 @@ def burnoutOn14And15(monkeypatch):
     monkeypatch.setattr(Burnout, "LiveStages", staticmethod(lambda: {14, 15}))
 
 
-def test_LaunchOptionsResolveByKeyOrNumber():
+def test_LaunchOptionsResolveOnlyKeys():
     assert LaunchOption.Resolve("outposts") == LaunchOption.OUTPOST
-    assert LaunchOption.Resolve("7") == LaunchOption.EVERYTHING
-    assert LaunchOption.Resolve("unknown") == "unknown"
+    assert LaunchOption.Resolve("launch_menu") == LaunchOption.LAUNCH_GUI
+    assert LaunchOption.Resolve("7") == ""
+    assert LaunchOption.Resolve("unknown") == ""
 
 
 def test_LaunchOptionTablesFollowTheMenuOrder():
-    assert LaunchOption.Max() == LaunchOption.EVERYTHING
-    assert LaunchOption.Get(1) == LaunchOption.LAUNCH
-    assert [pair[0] for pair in LaunchOption.Choices()] == list(range(1, 8))
-    assert [id_ for id_ in LaunchOption.BUTTONS if LaunchOption.NeedsStage(id_)] == [
+    assert [pair[0] for pair in LaunchOption.Choices()] == list(LaunchOption.BUTTONS)
+    assert next(iter(LaunchOption.BUTTONS)) == LaunchOption.LAUNCH
+    assert [key for key in LaunchOption.BUTTONS if LaunchOption.NeedsStage(key)] == [
         LaunchOption.DAILIES_ENERGY, LaunchOption.EVERYTHING]
 
 
 def test_ManifestTablesListTheLaunchModesAndMacros():
-    assert LaunchOption.ManifestJson()[0] == {"key": "open_game", "id": 1, "label": "Open the game",
+    assert LaunchOption.ManifestJson()[0] == {"key": "open_game", "label": "Open the game",
                                               "needs_stage": False, "ends_in_game": True}
     farm = next(macro for macro in MacroMenu.ManifestJson() if macro["id"] == "farm_mats")
     assert farm == {"id": "farm_mats", "label": "Farm Mats", "section": "Individual macros",
