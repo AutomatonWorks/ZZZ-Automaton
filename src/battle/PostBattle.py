@@ -1,4 +1,4 @@
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, ClickWhile, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
@@ -23,6 +23,9 @@ restartCounter = 0
 class PostBattle:
     CLICK_WAIT = 100
     RETREAT_RESULT_TIMEOUT = 10000
+    # the results screen takes clicks only once its buttons finish sliding in
+    LEAVE_RESULT_RETRY_MS = 1000
+    LEAVE_RESULT_TIMEOUT = 10000
     # the game allows 3 rewinds; the death after them retreats
     MAX_RETRIES = 3
 
@@ -109,14 +112,18 @@ class PostBattle:
                 GlobalReport.AddCombatRun()
                 restoreBattery = BatteryCheck.ResolveRestore(cls.ContinueToNextRun)
                 if restoreBattery == 2:
-                    Click(cls.COMPLETED, cls.CLICK_WAIT)
+                    cls.LeaveResultScreen(cls.COMPLETED)
                     return CombatStatus.BATTLE_COMPLETED
                 return CombatStatus.BATTLE_CONTINUE
             else:
                 Logger.Log("--- All battles completed, exiting", LogLevel.INFO)
-                Click(cls.COMPLETED, cls.CLICK_WAIT)
+                cls.LeaveResultScreen(cls.COMPLETED)
                 GlobalReport.AddCombatRun()
                 return CombatStatus.BATTLE_COMPLETED
+
+    @classmethod
+    def LeaveResultScreen(cls, button):
+        ClickWhile(button, cls.RESULT_SCREEN, 100, 0, cls.LEAVE_RESULT_TIMEOUT, cls.CLICK_WAIT, cls.LEAVE_RESULT_RETRY_MS)
 
     @classmethod
     def EndBattleTrialBattle(cls, index):
@@ -193,7 +200,7 @@ class PostBattle:
                 deathCounter = 0
                 # Retreat opens the challenge results screen: leave it without counting a run
                 if cls.RESULT_SCREEN.Wait(cls.RETREAT_RESULT_TIMEOUT, 0, LoggerModule.LOG_WAIT):
-                    Click(cls.EXIT_BUTTON, cls.CLICK_WAIT)
+                    cls.LeaveResultScreen(cls.EXIT_BUTTON)
                 else:
                     Logger.Log("The results screen did not show up after retreating", LogLevel.WARN)
                 return CombatStatus.KIA_GIVE_UP
