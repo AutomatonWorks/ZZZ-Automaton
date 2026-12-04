@@ -62,6 +62,7 @@ from zzz_automaton import Constants
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.NewTeamPrompt import NewTeamPrompt
 from zzz_automaton.battle.StageTeams import StageTeams
+from zzz_automaton.gui import GameConf
 from zzz_automaton.gui.ConfigPayload import AccountForm, ConfigBlock
 from zzz_automaton.gui.MacroMenu import MacroMenu
 from zzz_automaton.gui.StageSelectLogic import StageSelectHooks
@@ -124,6 +125,7 @@ def AssignHosts() -> None:
     StageSelectCore.StageTypeDatabase = StageTypeDatabase
     StageSelectCore.configBlock = ConfigBlock
     RemoteSchema.AccountGroups = AccountForm
+    RemoteSchema.PresetFields = GameConf.PresetRemoteSettings
     RemoteSchema.StageTeams = lambda: StageTeams.PayloadJson(False)
 
 

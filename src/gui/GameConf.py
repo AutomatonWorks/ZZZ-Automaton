@@ -189,6 +189,9 @@ ACCOUNT_NAME_KEY = "AccountName"
 OUTPOST_LOCK_KEY = "OutpostLockWeekly"
 OUTPOST_MAX_KEY = "OutpostMaxCommissions"
 OUTPOST_ACTION_KEY = "OutpostEndAction"
+# the coffee DoDailiesEnergyPreset drinks; no row in the account form (OnPresetSaved copies "coffee" into it), only the
+# manager's stage modal edits it
+PRESET_COFFEE_SETTING = "PresetModeCoffee"
 OPTIMIZE_RUNS = True
 
 # conflict groups of the Game tab: a general key may match a battle key, they are pressed in different places
@@ -234,6 +237,17 @@ def AccountSchema(
             help=At("preset_skip.help", "Run saved stage, no picker."),
         )]),
     ]
+
+
+def PresetRemoteSettings(strings: dict | None = None) -> list:
+    """The settings the manager edits beside the preset stage without a row in the account form."""
+    return [ChoiceSetting(
+        PRESET_COFFEE_SETTING,
+        T(strings, "account_settings.preset_coffee.label", "Preset coffee"),
+        [80, 60],
+        default=ACCOUNTS.Default("Account", PRESET_COFFEE_SETTING),
+        width=COFFEE_FIELD_WIDTH,
+    )]
 
 
 def _AccountGroup(At) -> SettingGroup:

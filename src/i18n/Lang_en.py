@@ -277,6 +277,7 @@ class Lang_en:
         "gui.account_settings.preset_stage.label": "Stage",
         "gui.account_settings.preset_skip.label": "Skip stage picker",
         "gui.account_settings.preset_skip.help": "Run saved stage, no picker.",
+        "gui.account_settings.preset_coffee.label": "Preset coffee",
         "gui.account_settings.group.training_target": "Training target",
         "gui.account_settings.group.dailies": "Dailies",
         "gui.account_settings.group.run": "Run options",
