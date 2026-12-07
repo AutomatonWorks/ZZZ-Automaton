@@ -17,7 +17,10 @@ VENV_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
 if __name__ == "__main__":
     if Path(sys.executable).resolve() != VENV_PYTHON.resolve():
         if not VENV_PYTHON.is_file():
-            raise SystemExit(f"{VENV_PYTHON} not found: create the .venv first (python -m uv sync)")
+            print(f"{VENV_PYTHON} not found, creating the .venv (python -m uv sync)")
+            synced = subprocess.run([sys.executable, "-m", "uv", "sync"], check=False, cwd=ROOT)
+            if synced.returncode != 0:
+                raise SystemExit(synced.returncode)
         raise SystemExit(subprocess.run([str(VENV_PYTHON), str(Path(__file__).resolve()), *sys.argv[1:]],
                                         check=False, cwd=ROOT).returncode)
     from automaton_commons.tools.Compiler import Main
