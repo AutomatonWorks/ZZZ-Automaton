@@ -4,6 +4,7 @@ from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.Constants import InventoryTab
 from zzz_automaton.utils.GameIni import GameIni
+from zzz_automaton.utils.Lock import Lock
 
 
 def _Dailies():
@@ -61,8 +62,9 @@ class MacroMenu(MacroMenuCore):
                  "stagePicker": "combat"},
                 {"id": "recycle_w_engines", "label": "Recycle W-Engines", "run": lambda: _CleanInventory(InventoryTab.WENGINES)},
                 {"id": "dismantle_discs", "label": "Dismantle Discs", "run": lambda: _CleanInventory(InventoryTab.DISCS)},
-                {"id": "do_hollow_zero", "label": "Do Hollow Zero", "run": _HollowZero},
-                {"id": "do_outposts", "label": "Do Outposts", "run": lambda: _Suites().OutpostMacro()},
+                {"id": "do_hollow_zero", "label": "Do Hollow Zero", "run": _HollowZero, "lock": Lock.HOLLOW_ZERO},
+                {"id": "do_outposts", "label": "Do Outposts", "run": lambda: _Suites().OutpostMacro(),
+                 "lock": Lock.OUTPOSTS, "lockSetting": "OutpostLockWeekly"},
                 {"id": "enter_vr_training", "label": "Enter VR Training", "run": lambda: _Suites().EnterVrTraining()},
             ]},
             {"title": "Combination macros", "cols": 4, "items": [

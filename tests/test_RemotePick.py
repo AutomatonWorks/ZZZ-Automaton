@@ -2,7 +2,7 @@
 
 import pytest
 
-from automaton_commons.remote.RemoteRuns import RemoteRuns
+from automaton_commons.remote.RemoteRuns import RemoteRuns, RunStart
 from automaton_commons.utils import IniValidator as IniValidatorModule
 from zzz_automaton.Constants import BatteryDefaults
 from zzz_automaton.gui import StageSelectLogic
@@ -34,7 +34,7 @@ def remote(host, stageDB, monkeypatch):
     RemoteRuns.Reset()
 
     def RunAs(pick, fn):
-        RemoteRuns.RunFromCommandLine("macro", "farm_mats", "run-1", pick, fn)
+        RemoteRuns.RunFromCommandLine(RunStart("macro", "farm_mats", "run-1", pick), fn)
 
     yield processed, RunAs
     RemoteRuns.Reset()
