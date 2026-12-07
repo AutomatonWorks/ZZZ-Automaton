@@ -1,6 +1,7 @@
 from automaton_commons.gui.StageSelectCore import PresetStageIDs
 from automaton_commons.types.LaunchOptionCore import LaunchOptionCore
 from zzz_automaton.types.StageDatabase import StageDatabase
+from zzz_automaton.utils.Lock import Lock
 
 
 # ==============================================
@@ -24,14 +25,14 @@ class LaunchOption(LaunchOptionCore):
             "tip": "Just starts ZZZ and stops at the login screen so you can log in yourself."},
         LAUNCH_LOGIN: {"endsInGame": True, "label": "Log in",
             "tip": "Starts ZZZ, logs in and leaves you in the open world."},
-        DAILIES: {"label": "Do dailies",
+        DAILIES: {"label": "Do dailies", "lock": Lock.DAILIES,
             "tip": "Starts ZZZ, logs in and claims your Battle Pass, mail, and daily missions."},
         DAILIES_ENERGY: {"needsStage": True, "label": "Do dailies and battery",
             "tip": lambda *_: ("Starts ZZZ, logs in, does your dailies, then uses all battery.\n"
                 "Currently configured auto-farm stage: " + LaunchOption.SelectedPresetStage())},
-        OUTPOST: {"label": "Do outpost",
+        OUTPOST: {"label": "Do outpost", "lock": Lock.OUTPOSTS, "lockSetting": "OutpostLockWeekly",
             "tip": "Starts ZZZ, logs in and runs your Outpost commissions."},
-        HOLLOW_ZERO: {"label": "Do HZ Withered Domain",
+        HOLLOW_ZERO: {"label": "Do HZ Withered Domain", "lock": Lock.HOLLOW_ZERO,
             "tip": "Starts ZZZ, logs in and runs Hollow Zero until this week's rewards are all claimed."},
         EVERYTHING: {"needsStage": True, "label": "Do everything",
             "tip": lambda *_: ("Starts ZZZ, logs in, does your dailies, uses all battery, runs Hollow Zero "
