@@ -1,4 +1,4 @@
-from automaton_commons.LibCommon import MoveCamByDegree
+from automaton_commons.LibCommon import MoveCamByDegree, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, GetGameClientSize, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
@@ -8,6 +8,7 @@ from zzz_automaton.battle.Team_Solo import Team_Solo
 from zzz_automaton.hollow_zero.MazeDotReader import MazeDotReader
 from zzz_automaton.hollow_zero.MazeFight import MazeFight
 from zzz_automaton.screen.Offset import Offset
+from zzz_automaton.ui_navigation.Navigation import Confirm
 
 # =====================================================
 # Combat stages of a maze: walk to the blinking dot with wasd until the fight starts, then fight.
@@ -76,6 +77,16 @@ class MazeCombat:
     CAMERA_FOV_DEGREES = 100
     CAMERA_GAIN = 0.5
 
+    # Walks that never reach the enemies restart the fight from the Esc menu; the last failed walk fails the run.
+    APPROACH_ATTEMPTS = 3
+    RESTART_BUTTON = PixelDef("0xFF5D00", Position.R, AspectRatio.U, "MazeCombat.RESTART_BUTTON", {
+        Resolution.FHD: [1889, 1020, Offset.NONE],
+        Resolution.QHD: [2546, 1371, Offset.NONE]
+    })
+    RESTART_VARIATION = 10
+    MENU_TIMEOUT = 5000
+    RESTART_BATTLE_TIMEOUT = 30000
+
     # Fight
     REENTRY_MS = 15000
 
@@ -104,11 +115,33 @@ class MazeCombat:
         elif cls.lastFightEnd and ((TickCount() - cls.lastFightEnd) < cls.REENTRY_MS):
             Logger.Log("Back on the battlefield right after a fight, fighting on.", LogLevel.DEBUG)
         else:
-            cls.WalkToEnemies()
+            cls.ApproachWithRestarts()
         cls.route = False
         result = MazeFight.Run(Team_Solo.GetCallbacks())
         cls.lastFightEnd = TickCount()
         return result
+
+    @classmethod
+    def ApproachWithRestarts(cls):
+        for attempt in range(1, cls.APPROACH_ATTEMPTS + 1):
+            if cls.WalkToEnemies():
+                return
+            if attempt == cls.APPROACH_ATTEMPTS:
+                break
+            Logger.Log(f"Enemies not reached: restarting the fight ({attempt}/{cls.APPROACH_ATTEMPTS - 1})", LogLevel.WARN)
+            cls.RestartFight()
+        raise RuntimeError(f"The enemies were not reached in {cls.APPROACH_ATTEMPTS} attempts")
+
+    # Esc menu, Restart, then the 2-option confirmation; the fight starts over from its spawn point.
+    @classmethod
+    def RestartFight(cls):
+        SendKey("Esc")
+        if not cls.RESTART_BUTTON.Click(cls.MENU_TIMEOUT, cls.RESTART_VARIATION):
+            raise RuntimeError("The Restart button of the Esc menu did not show up")
+        if not Confirm.OPTIONS_2.Click(cls.MENU_TIMEOUT):
+            raise RuntimeError("The confirmation of Restart did not show up")
+        if not LibBattle.IsInBattle(cls.RESTART_BATTLE_TIMEOUT):
+            raise RuntimeError(f"No battlefield {cls.RESTART_BATTLE_TIMEOUT} ms after restarting the fight")
 
     @classmethod
     def FollowRoute(cls, route):
@@ -146,6 +179,7 @@ class MazeCombat:
         cls.WatchThreat()
         return cls.fightStarted
 
+    # False only when the approach timed out; the other give-ups fight where the character stands.
     @classmethod
     def WalkToEnemies(cls):
         from zzz_automaton.hollow_zero.MazeNavigation import MazeNavigation
@@ -185,7 +219,7 @@ class MazeCombat:
             while (TickCount() - start) < cls.APPROACH_TIMEOUT:
                 if cls.fightStarted:
                     Logger.Log("Threat banner shown, the fight started.", LogLevel.DEBUG)
-                    return
+                    return True
                 if not MazeNavigation.IsGameActive():
                     cls.ReleaseKeys()
                     Sleep(MazeNavigation.POLL_MS)
@@ -194,14 +228,14 @@ class MazeCombat:
                 reading = MazeDotReader.ReadDot()
                 if (not reading) and (not LibBattle.IsInBattle(25)):
                     Logger.Log("Walk: no battlefield HUD and no dot, stopping.", LogLevel.DEBUG)
-                    return
+                    return True
                 if not reading:
                     if seen:
                         missingSince = missingSince if missingSince else TickCount()
                         missingFor = TickCount() - missingSince
                         if (lastDistance <= cls.NEAR_METERS) and (missingFor > cls.MISSING_MS):
                             Logger.Log("The dot is gone, the fight started.", LogLevel.DEBUG)
-                            return
+                            return True
                         if lastPinned and (missingFor < cls.LOST_PINNED_GRACE_MS):
                             continue
                         if (lastDistance <= cls.NEAR_METERS) or ((not lastPinned) and (missingFor < cls.LOST_WALK_MS)):
@@ -210,7 +244,7 @@ class MazeCombat:
                             continue
                         if lostTurns >= cls.LOST_TURNS:
                             Logger.Log(f"Walk: lost the dot at {lastDistance:.1f} m and turned around without finding it, fighting without walking.", LogLevel.DEBUG)
-                            return
+                            return True
                         cls.ReleaseKeys()
                         lostTurns += 1
                         lostSide = scanSide if scanSide else lastSide
@@ -224,7 +258,7 @@ class MazeCombat:
                     if (TickCount() - start) > cls.NO_DOT_GRACE:
                         if sweeps >= cls.CAMERA_SWEEPS:
                             Logger.Log("No dot anywhere, fighting without walking.", LogLevel.DEBUG)
-                            return
+                            return True
                         if (TickCount() - lastSweep) >= cls.CAMERA_SETTLE:
                             Logger.Log(f"Walk: no dot yet, turning the camera {cls.CAMERA_DEGREES} degrees ({sweeps + 1}/{cls.CAMERA_SWEEPS}), OCR: {MazeDotReader.lastOcrText}", LogLevel.DEBUG)
                             MoveCamByDegree(cls.CAMERA_DEGREES)
@@ -274,7 +308,7 @@ class MazeCombat:
                     scanTurns += 1
                     if scanTurns > cls.SCAN_TURNS:
                         Logger.Log(f"Walk: the dot stayed out of view after {cls.SCAN_TURNS} turns, fighting without walking.", LogLevel.DEBUG)
-                        return
+                        return True
                     cls.ReleaseKeys()
                     Logger.Log(f"Walk: dot out of view, turning {scanSide * cls.SCAN_TURN} degrees without walking ({scanTurns}/{cls.SCAN_TURNS})", LogLevel.DEBUG)
                     MoveCamByDegree(scanSide * cls.SCAN_TURN)
@@ -321,6 +355,7 @@ class MazeCombat:
                     anchor = 0
                     lastProgress = TickCount()
             Logger.Log("Approach timed out.", LogLevel.WARN)
+            return False
         finally:
             SetTimer(watcher, 0)
             cls.fightStarted = False

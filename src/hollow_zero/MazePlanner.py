@@ -23,6 +23,14 @@ class MazePlanner:
         [ 0,  1, "d"]
     ]
 
+    # The tile one key press moves the player to.
+    @classmethod
+    def StepDestination(cls, player, key):
+        for move in cls.MOVES:
+            if move[2] == key:
+                return [player[0] + move[0], player[1] + move[1]]
+        return player
+
     # Dijkstra algo https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm
     # Rows, columns and cell indices are 1-based like the AHK; the per-cell lists keep an unused slot 0.
     @classmethod

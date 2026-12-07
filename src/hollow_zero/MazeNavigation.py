@@ -54,6 +54,8 @@ class MazeNavigation:
     visitedTiles = {}
     rewardsTaken = 0
     floorsCleared = 0
+    # The tile the move in progress heads for (travel target or the step's next tile), False between moves
+    moveDestination = False
     # Set when a rest area shows its reward greyed out, the run stops right there
     rewardsCapped = False
     # Set once the goal of a rest area was pressed, until another maze shows up
@@ -170,16 +172,29 @@ class MazeNavigation:
         MazeTravel.OpenGateBefore(player, keys[0])
         nextBoard = False
         travel = MazeTravel.TravelTarget(player, keys) if (MazeTravel.travelFailures < MazeTravel.TRAVEL_FAILURE_LIMIT) else False
-        if travel:
-            nextBoard = MazeTravel.Travel(player, travel)
-            if nextBoard:
-                MazeTravel.travelFailures = 0
-            else:
-                MazeTravel.travelFailures += 1
-                Logger.Log(f"Travel: the player did not move ({MazeTravel.travelFailures}/{MazeTravel.TRAVEL_FAILURE_LIMIT}), back to the keys", LogLevel.DEBUG)
-        if not nextBoard:
-            nextBoard = cls.Step(player, keys[0])
+        try:
+            if travel:
+                cls.moveDestination = travel
+                nextBoard = MazeTravel.Travel(player, travel)
+                if nextBoard:
+                    MazeTravel.travelFailures = 0
+                else:
+                    MazeTravel.travelFailures += 1
+                    Logger.Log(f"Travel: the player did not move ({MazeTravel.travelFailures}/{MazeTravel.TRAVEL_FAILURE_LIMIT}), back to the keys", LogLevel.DEBUG)
+            if not nextBoard:
+                cls.moveDestination = MazePlanner.StepDestination(player, keys[0])
+                nextBoard = cls.Step(player, keys[0])
+        finally:
+            cls.moveDestination = False
         return nextBoard
+
+    # A move onto the goal can enter it on its own: the keys that dismiss what looks like an event press option 1 too.
+    # The fight that starts then is the floor's boss, and it gets the boss route like a goal entered on purpose.
+    @classmethod
+    def EnteredGoalOnTheWay(cls):
+        if (not cls.maze) or (cls.maze is Maze.REST_AREA) or (not cls.moveDestination):
+            return False
+        return (cls.moveDestination[0] == cls.maze.goalRow) and (cls.moveDestination[1] == cls.maze.goalCol)
 
     # The current maze was left through its goal. The boss route is only set for a fight that is still to come.
     @classmethod
@@ -380,6 +395,9 @@ class MazeNavigation:
     # A fight that does not end in time fails the run, otherwise the board wait would start another one.
     @classmethod
     def Fight(cls):
+        if cls.EnteredGoalOnTheWay():
+            Logger.Log(f"Fight on the way into the goal of '{cls.maze.name}': the floor's boss", LogLevel.DEBUG)
+            cls.LeaveMaze(True)
         StatusOverlay.Step(cls.stepPrefix + "In combat")
         if not MazeCombat.Run():
             raise RuntimeError(f"The fight did not end in {MazeFight.FIGHT_TIMEOUT} ms")
