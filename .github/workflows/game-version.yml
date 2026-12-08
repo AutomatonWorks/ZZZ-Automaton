@@ -1,0 +1,42 @@
+# src/VERSION is <game x.y>.<our patch>: the first push after the API's calendar moves to a new game version starts its x.y.0.
+name: Game version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Start the new game version
+        env:
+          CALENDAR: zzz
+        run: |
+          curl -sfL "https://raw.githubusercontent.com/AutomatonWorks/API/main/$CALENDAR-calendar.json" -o "$RUNNER_TEMP/calendar.json"
+          game=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['version'])" "$RUNNER_TEMP/calendar.json")
+          old=$(tr -d '\r\n' < src/VERSION)
+          current="${old%.*}"
+          newest=$(printf '%s\n%s\n' "$current" "$game" | sort -V | tail -n 1)
+          if [ "$current" = "$game" ] || [ "$newest" != "$game" ]; then
+            echo "src/VERSION $old already follows game version $game"
+            exit 0
+          fi
+          printf '%s\n' "$game.0" > src/VERSION
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Pushed with the workflow token, so this commit does not start the workflow again
+          git commit -qam "$game.0: game version $game"
+          git push -q origin HEAD:main
+          echo "src/VERSION $old -> $game.0"
