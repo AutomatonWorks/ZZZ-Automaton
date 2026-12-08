@@ -86,6 +86,10 @@ class NotoriousHunt(LibBattle):
                 battle_module.CURRENTLY_LOCKED = False
                 # stop after completing the battle
                 return 1
+            elif endStatus == CombatStatus.BATTLE_STOPPED:
+                battling = False
+                battle_module.CURRENTLY_LOCKED = False
+                return 3
             elif endStatus == CombatStatus.BATTLE_CONTINUE:
                 battling = False
                 battle_module.CURRENTLY_LOCKED = False

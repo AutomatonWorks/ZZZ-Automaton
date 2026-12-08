@@ -5,7 +5,7 @@
 class App:
     name = "ZZZ-Automaton"
     gameExecutable = "ZenlessZoneZero.exe"
-    minCommons = "2.59.0"
+    minCommons = "2.60.0"
     ZOOM_AMOUNT = 50
     exclamationColor = "0xFF0100"
     calendarUrl = "https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json"
@@ -144,6 +144,8 @@ class CombatStatus:
     KIA_GIVE_UP = 4
     BATTLE_TRIAL_RESTART = 5
     BATTLE_TRIAL_PAUSE = 6
+    # the manager held the run past its time limit: the runs left are skipped
+    BATTLE_STOPPED = 7
 
 
 # ==============================================

@@ -43,6 +43,7 @@ class Battle(LibBattle):
 
     # return 1 if user chose to stop after completing the battle
     # return 2 if user chose to stop after dying 3 times
+    # return 3 if the manager held the run past its time limit (the runs left are skipped)
     # stopsRun: the macro ends if the team gives up (see PostBattle.KilledInAction)
     @classmethod
     def DoFarming(cls, selectedTypeID, totalRuns, currentRun=1, stopsRun=False):
@@ -70,6 +71,10 @@ class Battle(LibBattle):
                 CURRENTLY_LOCKED = False
                 # stop after completing the battle
                 return 1
+            elif endStatus == CombatStatus.BATTLE_STOPPED:
+                battling = False
+                CURRENTLY_LOCKED = False
+                return 3
             elif endStatus == CombatStatus.BATTLE_CONTINUE:
                 battling = False
                 CURRENTLY_LOCKED = False

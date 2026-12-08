@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import AddOffset, Click, GetColor, GridCell, SendKey
+from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.LibOCR import LibOCR
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientOrigin, GetGameClientSize, Position, Resolution
 from automaton_commons.screen.ScreenNav import IsInScreen, OpenByKey, ScreenNavError
@@ -328,6 +329,25 @@ class Outposts:
         if Confirm.DEFAULT.Wait(cls.Commission.EXPIRE_POPUP_WAIT_MS, 0, LoggerModule.LOG_WAIT):
             Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS)
         Click(cls.Commission.ACCEPT_COMMISSION, 500)  # Go
+
+    class CommissionOutcome:
+        NOT_ACCEPTED = "not accepted"
+        GAVE_UP = "gave up"
+        CLAIMED = "claimed"
+
+    # From Accept to the reward back on the Intel Board: a game killed in between reopens asking to resume the fight.
+    @classmethod
+    def TakeCommission(cls, stage, number):
+        with Uninterruptible(f"Outpost commission {number}"):
+            cls.AcceptCommission(stage)
+            if cls.AcceptFailed():
+                return cls.CommissionOutcome.NOT_ACCEPTED
+            Logger.Log("Found a suitable commission!", LogLevel.INFO)
+            Sleep(650)
+            if cls.DoCommission(stage):
+                return cls.CommissionOutcome.GAVE_UP
+            cls.ClaimCommissionReward()
+            return cls.CommissionOutcome.CLAIMED
 
     # True when the team gave up after dying (the battles return 2 then)
     @classmethod

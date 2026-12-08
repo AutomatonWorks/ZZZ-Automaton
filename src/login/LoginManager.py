@@ -196,6 +196,15 @@ class LoginManager(LoginCore):
     def AdvanceLogin(cls):
         Click(cls.VCR)
 
+    # A game closed mid-combat or mid Hollow Zero reopens asking to go back to it: always no. During login it is the
+    # only Cancel + Confirm popup with the green Confirm (update, maintenance and account switch use 0xB0D700).
+    @classmethod
+    def AnswerWorldPopup(cls, waitMs):
+        if not Confirm.CancelOptions2(max(50, waitMs)):
+            return False
+        Logger.Log("Declined the prompt to resume the last fight", LogLevel.INFO)
+        return True
+
     # For when an update occurs that has to be confirmed
     @classmethod
     def AcceptUpdateNotice(cls):

@@ -71,6 +71,11 @@ class Confirm:
         Resolution.FHD: [1312, 500, 1332, 900, Offset.NONE],
         Resolution.QHD: [1763, 667, 1790, 1200, Offset.NONE]
     })
+    # the red X icon of the Cancel left of OPTIONS_2's Confirm (its green tick icon is what OPTIONS_2 finds)
+    OPTIONS_2_CANCEL = PixelDef("0xCB0000", Position.C, AspectRatio.U, "Confirm.2_OPTIONS_CANCEL", {
+        Resolution.FHD: [1010, 500, 1029, 900, Offset.NONE],
+        Resolution.QHD: [1360, 667, 1385, 1200, Offset.NONE]
+    })
     OPTIONS_3_2 = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Confirm.3_OPTIONS_2", {
         Resolution.FHD: [1171, 670, Offset.NONE],
         Resolution.QHD: [1574, 893, Offset.NONE]
@@ -94,6 +99,14 @@ class Confirm:
     DONT_SHOW_AGAIN_TOP_RATIO = 0.4
     DONT_SHOW_AGAIN_HEIGHT_RATIO = 0.35
     DONT_SHOW_AGAIN_POLL_MS = 150
+
+    # Clicks Cancel on a Cancel + Confirm popup. False when no such popup shows up within timeout.
+    @classmethod
+    def CancelOptions2(cls, timeout=50):
+        if not cls.OPTIONS_2.Wait(timeout, 0, False):
+            return False
+        # the buttons slide in: a click before they settle does nothing
+        return bool(cls.OPTIONS_2_CANCEL.Click(500, 0, 500))
 
     # Ticks "Don't show again" and clicks Confirm below it. Returns false if no such popup shows up within timeout.
     @classmethod

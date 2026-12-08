@@ -2,6 +2,7 @@ import traceback
 
 from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.LibCommon import Click, ClickUntil, SendKey
+from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
@@ -133,18 +134,20 @@ class HollowZero:
             cls.NavigateToHZ()
             while (not runs) or (done < runs):
                 MazeNavigation.stepPrefix = f"Run {done + 1}: "
-                StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
-                if not cls.SelectHZStage():
-                    GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", stage selection failed")
-                    return False
-                StatusOverlay.Step(MazeNavigation.stepPrefix + "In the maze")
-                if not MazeNavigation.Run(False, cls.REWARDS_PER_RUN):
-                    GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", run {done + 1} failed")
-                    return False
-                StatusOverlay.Step(MazeNavigation.stepPrefix + "Leaving")
-                if not cls.QuitRun():
-                    GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", leaving run {done + 1} failed")
-                    return False
+                # a killed game reopens asking to resume the run: only from the stage selection is it safe
+                with Uninterruptible(f"Hollow Zero run {done + 1}"):
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
+                    if not cls.SelectHZStage():
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", stage selection failed")
+                        return False
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + "In the maze")
+                    if not MazeNavigation.Run(False, cls.REWARDS_PER_RUN):
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", run {done + 1} failed")
+                        return False
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + "Leaving")
+                    if not cls.QuitRun():
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", leaving run {done + 1} failed")
+                        return False
                 if MazeNavigation.rewardsCapped:
                     Lock.UpdateLock(Lock.HOLLOW_ZERO)
                     Logger.Log(f"Hollow Zero rewards capped for the week, stopping after {done} runs.", LogLevel.INFO)

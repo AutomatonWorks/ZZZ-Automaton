@@ -1,4 +1,5 @@
 from automaton_commons.LibCommon import Click, ClickWhile, SendKey
+from automaton_commons.remote import Uninterruptible
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
@@ -105,6 +106,11 @@ class PostBattle:
             # if the current amount of runs is lower than the total, we continue the battle
             # otherwise end the battle
             Sleep(250)
+            if (totalRuns > currentRun) and Uninterruptible.IsHeld():
+                Logger.Log(f"--- Run time limit reached: stopping after battle {currentRun}/{totalRuns}", LogLevel.WARN)
+                cls.LeaveResultScreen(cls.COMPLETED)
+                GlobalReport.AddCombatRun()
+                return CombatStatus.BATTLE_STOPPED
             if totalRuns > currentRun:
                 Logger.Log("--- Continuing to next battle", LogLevel.INFO)
                 cls.ContinueToNextRun()

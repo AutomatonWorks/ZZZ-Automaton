@@ -115,18 +115,15 @@ class MacroSuites:
                         # If no enemy was detected via OCR, proceed along via default settings
                         stage = stage if stage else Outposts.CreateDefaultStage()
                         # Sleep(300)
-                        Outposts.AcceptCommission(stage)
-                        if Outposts.AcceptFailed():
+                        outcome = Outposts.TakeCommission(stage, commissionsDone + 1)
+                        if outcome == Outposts.CommissionOutcome.NOT_ACCEPTED:
                             Logger.Log("No commission found or got an error screen.", LogLevel.WARN)
                             Outposts.OpenAndFilterIntelBoard()
+                        elif outcome == Outposts.CommissionOutcome.GAVE_UP:
+                            Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
+                            gaveUp = True
+                            break
                         else:
-                            Logger.Log("Found a suitable commission!", LogLevel.INFO)
-                            Sleep(650)
-                            if Outposts.DoCommission(stage):
-                                Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
-                                gaveUp = True
-                                break
-                            Outposts.ClaimCommissionReward()
                             commissionsDone += 1
                             Outposts.DismissWeeklyCapPopup()
                             if Outposts.State.WEEKLY_CAPPED:

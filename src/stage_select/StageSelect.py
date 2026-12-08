@@ -1,3 +1,4 @@
+from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
@@ -165,12 +166,13 @@ class StageSelect(StageLoadout):
             cls.IsInMaintenanceWarningScreen()
 
             GlobalReport.SetCombatBatteryPerRun(currentDenom)
-            if not cls.PrepareAndDeploy(preset):
-                return False
-            Logger.Log("Starting Expert Challenge Loop!", LogLevel.INFO)
+            with Uninterruptible("Farming"):
+                if not cls.PrepareAndDeploy(preset):
+                    return False
+                Logger.Log("Starting Expert Challenge Loop!", LogLevel.INFO)
 
-            farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, runsPerDenom))
-            Logger.Log("Expert Challenge Loop Ended!", LogLevel.INFO)
+                farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, runsPerDenom))
+                Logger.Log("Expert Challenge Loop Ended!", LogLevel.INFO)
             if not farmed:
                 return False
         return True
@@ -185,11 +187,12 @@ class StageSelect(StageLoadout):
         if not cls.ResolveRestoreBattery():
             return False
         cls.ClickOnNoReward()
-        cls.SelectTeam(preset)
-        cls.DeployTeam()
-        Logger.Log("Starting Notorious Hunt Loop!", LogLevel.INFO)
-        farmed = cls.IsFarmingCompleted(NotoriousHunt.DoNotoriousHunt(selectedStageID, selectedNHRuns))
-        NotoriousHunt.ClaimNotoriousHuntRewards()
+        with Uninterruptible("Farming"):
+            cls.SelectTeam(preset)
+            cls.DeployTeam()
+            Logger.Log("Starting Notorious Hunt Loop!", LogLevel.INFO)
+            farmed = cls.IsFarmingCompleted(NotoriousHunt.DoNotoriousHunt(selectedStageID, selectedNHRuns))
+            NotoriousHunt.ClaimNotoriousHuntRewards()
         Logger.Log("Notorious Hunt Loop Ended!", LogLevel.INFO)
         return farmed
 
@@ -201,10 +204,11 @@ class StageSelect(StageLoadout):
         cls.IsInMaintenanceWarningScreen()
 
         GlobalReport.SetCombatBatteryPerRun(denomDisc)
-        if not cls.PrepareAndDeploy(preset):
-            return False
-        Logger.Log("Starting Area Patrol Loop!", LogLevel.INFO)
-        farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, len(selectedBatteryRuns)))
+        with Uninterruptible("Farming"):
+            if not cls.PrepareAndDeploy(preset):
+                return False
+            Logger.Log("Starting Area Patrol Loop!", LogLevel.INFO)
+            farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, len(selectedBatteryRuns)))
         Logger.Log("Area Patrol Loop Ended!", LogLevel.INFO)
         return farmed
 
@@ -226,11 +230,12 @@ class StageSelect(StageLoadout):
 
             GlobalReport.SetCombatBatteryPerRun(currentDenom)
             # change team on only the first combat loop, then start combat
-            if not cls.PrepareAndDeploy(preset):
-                return False
-            # combat loop
-            Logger.Log("Starting Farming Loop!", LogLevel.INFO)
-            farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, runsPerDenom))
+            with Uninterruptible("Farming"):
+                if not cls.PrepareAndDeploy(preset):
+                    return False
+                # combat loop
+                Logger.Log("Starting Farming Loop!", LogLevel.INFO)
+                farmed = cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, runsPerDenom))
             Logger.Log("Farming Loop Ended!", LogLevel.INFO)
             if not farmed:
                 return False
@@ -249,13 +254,16 @@ class StageSelect(StageLoadout):
         cls.DeployTeam()
         return True
 
-    # Battle.do_farming / NotoriousHunt.do_notorious_hunt return 1 (completed), 2 (gave up after dying) or None (battle never started)
+    # Battle.do_farming / NotoriousHunt.do_notorious_hunt return 1 (completed), 2 (gave up after dying),
+    # 3 (stopped by the manager's run time limit) or None (battle never started)
     @staticmethod
     def IsFarmingCompleted(farmingResult):
         if farmingResult == 1:
             return True
         if farmingResult is None:
             Logger.Log("The battle never started.", LogLevel.ERROR)
+        elif farmingResult == 3:
+            Logger.Log("Farming stopped early by the manager's run time limit.", LogLevel.WARN)
         else:
             Logger.Log("The team gave up after dying.", LogLevel.WARN)
         return False
@@ -285,11 +293,12 @@ class StageSelect(StageLoadout):
 
                 if BatteryCheck.CheckRestoreBatteryScreen():
                     return
-                cls.SelectTeam(preset)
-                cls.DeployTeam()
-                Logger.Log("Starting Area Patrol Loop!", LogLevel.INFO)
-                if cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, 9999)):
-                    Bounty.MarkFarmed(selectedTypeID, selectedStageID)
+                with Uninterruptible("Farming"):
+                    cls.SelectTeam(preset)
+                    cls.DeployTeam()
+                    Logger.Log("Starting Area Patrol Loop!", LogLevel.INFO)
+                    if cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, 9999)):
+                        Bounty.MarkFarmed(selectedTypeID, selectedStageID)
                 Logger.Log("Area Patrol Loop Ended!", LogLevel.INFO)
             else:
                 # When loaded in -> enable random enemy for extra energy
@@ -318,13 +327,14 @@ class StageSelect(StageLoadout):
                         continue
 
                     # change team on only the first combat loop
-                    cls.SelectTeam(preset)
-                    cls.DeployTeam()
+                    with Uninterruptible("Farming"):
+                        cls.SelectTeam(preset)
+                        cls.DeployTeam()
 
-                    # combat loop
-                    Logger.Log(f"Starting Farming Loop! with {denom}", LogLevel.DEBUG)
-                    if cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, 100)):
-                        Bounty.MarkFarmed(selectedTypeID, selectedStageID)
+                        # combat loop
+                        Logger.Log(f"Starting Farming Loop! with {denom}", LogLevel.DEBUG)
+                        if cls.IsFarmingCompleted(Battle.DoFarming(selectedTypeID, 100)):
+                            Bounty.MarkFarmed(selectedTypeID, selectedStageID)
                     Logger.Log(f"Farming Loop Ended! for {denom}", LogLevel.DEBUG)
         finally:
             GlobalReport.EndCombat()
