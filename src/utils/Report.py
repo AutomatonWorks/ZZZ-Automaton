@@ -8,8 +8,6 @@ from zzz_automaton.utils.Lock import Lock
 class Report(ReportCore):
     def __init__(self):
         super().__init__()
-        # Set by EndReport so a caller that wraps a macro knows the macro already showed its report
-        self.ended = False
         self.combatEntry = None
         self.combatRuns = 0
         self.combatBattery = 0
@@ -17,10 +15,6 @@ class Report(ReportCore):
         self.batteryWasRestored = False
         self.combatDeathRun = 0
         self.combatOpen = False
-
-    def EndReport(self):
-        super().EndReport()
-        self.ended = True
 
     DAILIES = "Dailies"
     BATTLEPASS = "BattlePass"
@@ -32,7 +26,6 @@ class Report(ReportCore):
     OUTPOSTS = "Outposts"
     COMBAT = "Combat"
     MACRO = "Macro"
-    REMOTE_MACRO = "Remote macro"
 
     ALREADY_CLAIMED = "already claimed"
     NOTHING_TO_CLAIM = "nothing to claim"

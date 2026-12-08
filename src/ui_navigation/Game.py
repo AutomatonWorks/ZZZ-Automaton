@@ -10,6 +10,7 @@ from zzz_automaton.Constants import CharacterIconPosition
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
 from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.Report import GlobalReport
 
 # ================================================
 # Functions that happens while you are "In Game"
@@ -187,11 +188,7 @@ class Game:
             Logger.Log(logMsg + "Bag.", LogLevel.DEBUG)
             SendKey(bagKey)
 
-        FileHelper.WriteEndStatus(status)
-        cls.screenEnded = True
-
-    # Set by end_screen so a caller that wraps a macro knows the macro already closed its run
-    screenEnded = False
+        FileHelper.WriteEndStatus(GlobalReport.EndStatus(status))
 
     @classmethod
     def SkipDialogue(cls):

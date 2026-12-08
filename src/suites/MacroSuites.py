@@ -1,11 +1,11 @@
 import atexit
 import traceback
 
-from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.gui.StageSelectCore import PresetStageIDs, RunStageSelect
 from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import RunEndAction
+from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.IniValidator import IniValidator
@@ -79,6 +79,7 @@ class MacroSuites:
         if lockWeekly and Lock.IsLocked(Lock.OUTPOSTS):
             Logger.Log("Outpost weekly cap already reached, nothing to do until the weekly reset.", LogLevel.INFO)
             GlobalReport.AddItem("locked", Report.OUTPOSTS, Report.OUTPOSTS_LOCKED)
+            Game.EndScreen()
             GlobalReport.EndReport()
             return
 
@@ -165,7 +166,10 @@ class MacroSuites:
                     GlobalReport.AddError(navErr)
                 Game.EndScreen()
                 GlobalReport.EndReport()
-                RunEndAction(endAction)
+                if RemoteRuns.IsRemoteRun():
+                    Logger.Log("Outpost end action skipped: the manager's finish action applies", LogLevel.INFO)
+                else:
+                    RunEndAction(endAction)
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -245,7 +249,7 @@ class MacroSuites:
 
         if (sTypeID == 0) or (stageID == 0):
             Logger.Log("Preset stage not configured, aborting.", LogLevel.ERROR)
-            GuiBridge.Alert(Locale.Get("preset.not_configured"))
+            GlobalReport.AlertOrError(Locale.Get("preset.not_configured"))
             return False
 
         # Selected Combat; the battery is never read here, so nothing is restored

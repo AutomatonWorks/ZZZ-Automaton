@@ -37,29 +37,6 @@ class LauncherSuites(LauncherCore):
             args = ("-use-d3d12 " + args).strip()
         return args
 
-    # Many macros close their own run (end screen, report, end action): close only what they did not,
-    # or the end screen key is pressed twice and toggles the menu shut again
-    @classmethod
-    def BeginRemoteRun(cls) -> None:
-        GlobalReport.Clear()
-        GlobalReport.ended = False
-        Game.screenEnded = False
-
-    @classmethod
-    def FinishRemoteRun(cls, id_: str) -> None:
-        if not Game.screenEnded:
-            Game.EndScreen()
-        if not GlobalReport.ended:
-            GlobalReport.AddItem("done", Report.REMOTE_MACRO, id_)
-            GlobalReport.EndReport()
-
-    @classmethod
-    def AbortRemoteRun(cls) -> None:
-        if Game.screenEnded:
-            FileHelper.WriteEndStatus("error")
-        else:
-            super().AbortRemoteRun()
-
     # Enters the game, then DoDailies with its report.
     @classmethod
     def PlayGameDailies(cls) -> None:
@@ -67,14 +44,7 @@ class LauncherSuites(LauncherCore):
         Logger.Log("-------------------Launching PlayGameDailies (via EnterGame)----------------", LogLevel.DEBUG)
 
         # Entering the game
-        try:
-            if not cls.EnterGame():
-                return
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            GlobalReport.AddError(e)
-            GlobalReport.EndReport()
+        if not cls.EnterGameOrEnd():
             return
 
         # DoDailies
@@ -117,14 +87,7 @@ class LauncherSuites(LauncherCore):
         # Enter the game
         OverlayNotice.Show("[PresetMode] Selected Stage: " + OverlayNotice.ARROW + " "
                            + stageDB.GetNameByID(sTypeID, stageID) + "\n\n" + Reminder.CheckReminders())
-        try:
-            if not cls.EnterGame():
-                return None
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            GlobalReport.AddError(e)
-            GlobalReport.EndReport()
+        if not cls.EnterGameOrEnd():
             return None
 
         MacroSuites.DoDailiesEnergyPreset(withEndScreen, Report.DAILIES_ENERGY_PRESET + Report.ENTER_GAME)
@@ -135,30 +98,15 @@ class LauncherSuites(LauncherCore):
     def PlayGameOutpost(cls) -> None:
         Logger.Log("-------------------Launching the Outpost suite! (via EnterGame)-------------", LogLevel.DEBUG)
         # First get into the game
-        try:
-            if not cls.EnterGame():
-                return
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            GlobalReport.AddError(e)
-            GlobalReport.EndReport()
+        if not cls.EnterGameOrEnd():
             return
         # Last Outpost
         MacroSuites.OutpostMacro()
-        # open ended ~ either stops via reloading OR SuspendPc
 
     @classmethod
     def PlayGameHollowZero(cls) -> None:
         Logger.Log("-------------------Launching the Hollow Zero suite! (via EnterGame)-------------", LogLevel.DEBUG)
-        try:
-            if not cls.EnterGame():
-                return
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            GlobalReport.AddError(e)
-            GlobalReport.EndReport()
+        if not cls.EnterGameOrEnd():
             return
         HollowZero.Run()
 
@@ -176,7 +124,6 @@ class LauncherSuites(LauncherCore):
             BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
             # Last Outpost
             MacroSuites.OutpostMacro()
-            # open ended ~ either stops via reloading OR SuspendPc
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)

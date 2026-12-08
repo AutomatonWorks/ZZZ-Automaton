@@ -163,6 +163,7 @@ class HollowZero:
         finally:
             if alreadyLocked:
                 if withEndScreen:
+                    Game.EndScreen()
                     GlobalReport.EndReport()
             else:
                 try:

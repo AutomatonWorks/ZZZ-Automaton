@@ -21,7 +21,6 @@ from automaton_commons.gui.StageSelectCore import PrepareStageSelect, PresetStag
 from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.i18n import Locale as LocaleModule
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.LibCommon import WaitForGameProcess
 from automaton_commons.remote import RemoteCli, RemoteSchema
 from automaton_commons.types import StageDatabaseCore
 from automaton_commons.utils import (
@@ -173,11 +172,10 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
             LaunchFlow.ShowMenu()
         case LaunchOption.LAUNCH:
             Logger.Log("Launch Mode selected: Launch", LogLevel.INFO)
-            LauncherSuites.LaunchGame()
-            WaitForGameProcess()
+            LauncherSuites.OpenGame()
         case LaunchOption.LAUNCH_LOGIN:
             Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.EnterGame())
+            StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.LogIn())
         case LaunchOption.DAILIES:
             Logger.Log("Launch Mode selected: Launch + Enter + DoDailies", LogLevel.INFO)
             StatusOverlay.RunMacro(buttons[LaunchOption.DAILIES]["label"], lambda: LauncherSuites.PlayGameDailies())
