@@ -5,7 +5,9 @@
 class App:
     name = "ZZZ-Automaton"
     gameExecutable = "ZenlessZoneZero.exe"
-    minCommons = "2.60.0"
+    minCommons = "2.65.0"
+    # GitHub repo whose releases carry the exe (updates.AppUpdater)
+    releaseRepo = "AutomatonWorks/ZZZ-Automaton"
     ZOOM_AMOUNT = 50
     exclamationColor = "0xFF0100"
     calendarUrl = "https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json"
