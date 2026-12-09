@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from automaton_commons.screen import TabKeys
+from automaton_commons.screen.LibScreen import AspectRatio
 from automaton_commons.screen.OcrMarker import OcrMarker
 from automaton_commons.screen.PixelMarker import PixelMarker
 from automaton_commons.utils.QoLKey import QoLKey
@@ -182,7 +183,7 @@ def test_AgentTabsDoNothingWhileNoTabIsHighlighted(qolKeys, tabClicks, monkeypat
 def test_BagWalksItsGridStepsCategoriesAndViews(qolKeys, tabClicks, monkeypatch):
     grid, categories, view = BagScreens.All()
     assert sorted(grid.Keys()) == ["i", "j", "k", "l"]
-    assert (grid.columns, grid.rows) == (13, 4)
+    assert (grid.columns, grid.rows) == ({AspectRatio.U: 13, AspectRatio.W: 9}, 4)
     assert sorted(categories.Keys()) == ["o", "u"]
     assert view.buttons == {"p": BagScreens.VIEW}
     assert HintAt(view, "p") is BagScreens.VIEW_HINT

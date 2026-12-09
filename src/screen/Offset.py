@@ -117,7 +117,23 @@ class Offset:
     SCREEN_RATIO = OffsetDef({
         Resolution.FHD: 65,
         Resolution.WUXGA: 89,
-        Resolution.QHD: 97 
+        Resolution.QHD: 97
+    })
+    # --- 16:9 layout of the bag and equip screens ------------------------------------
+    # The bag category row sits this far left of where a right-anchored element would land
+    BAG_CATEGORY_ROW = OffsetDef({
+        Resolution.FHD: 66,
+        Resolution.QHD: 88
+    })
+    # The bag grid stays centred and drops two columns on each side
+    BAG_GRID_TWO_COLUMNS = OffsetDef({
+        Resolution.FHD: 270,
+        Resolution.QHD: 360
+    })
+    # The equip grid keeps its left edge and drops its last column
+    EQUIP_GRID_COLUMN = OffsetDef({
+        Resolution.FHD: 130,
+        Resolution.QHD: 173
     })
     # --- BattleTrial dialog position -------------------------------------------------
     BATTLE_TRIAL_DLG_X = OffsetDef({

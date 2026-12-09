@@ -19,31 +19,31 @@ class EquipGrids:
         Resolution.QHD: [185, 240, Offset.NONE],
     })
     LAST_TILE = PixelDef("", Position.L, AspectRatio.U, "EquipGrids.LAST_TILE", {
-        Resolution.FHD: [659, 863, Offset.NONE],
-        Resolution.QHD: [878, 1151, Offset.NONE],
+        Resolution.FHD: [659, 863, Offset.EQUIP_GRID_COLUMN],
+        Resolution.QHD: [878, 1151, Offset.EQUIP_GRID_COLUMN],
     })
 
     DISMANTLE_BUTTON = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.DISMANTLE_BUTTON", {
-        Resolution.FHD: [2055, 28, 2240, 78, Offset.NONE],
+        Resolution.FHD: [2055, 28, 2240, 78, Offset.NONE], Resolution.WUXGA: [2055, 88, 2240, 138, Offset.NONE],
         Resolution.QHD: [2765, 40, 3010, 100, Offset.NONE],
     })
     # The blue icon of the Dismantle button: the cheap check before the OCR reads the button.
     DISMANTLE_ICON = PixelDef("0x00BAFF", Position.R, AspectRatio.U, "EquipGrids.DISMANTLE_ICON", {
-        Resolution.FHD: [2034, 52, Offset.NONE],
+        Resolution.FHD: [2034, 52, Offset.NONE], Resolution.WUXGA: [2034, 112, Offset.NONE],
         Resolution.QHD: [2738, 69, Offset.NONE],
     })
     RECYCLE_BUTTON = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.RECYCLE_BUTTON", {
-        Resolution.FHD: [2055, 28, 2240, 78, Offset.NONE],
+        Resolution.FHD: [2324, 28, 2492, 78, Offset.NONE], Resolution.WUXGA: [2324, 88, 2492, 138, Offset.NONE],
         Resolution.QHD: [3125, 40, 3350, 100, Offset.NONE],
     })
     # The blue icon of the Recycle button; the disc screen has its orange Customization icon there.
     RECYCLE_ICON = PixelDef("0x00BAFF", Position.R, AspectRatio.U, "EquipGrids.RECYCLE_ICON", {
-        Resolution.FHD: [2289, 52, Offset.NONE],
+        Resolution.FHD: [2289, 52, Offset.NONE], Resolution.WUXGA: [2289, 112, Offset.NONE],
         Resolution.QHD: [3079, 69, Offset.NONE],
     })
 
     KEY_HINT = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.KEY_HINT", {
-        Resolution.FHD: [1681, 51, Offset.NONE],
+        Resolution.FHD: [1681, 51, Offset.NONE], Resolution.WUXGA: [1681, 111, Offset.NONE],
         Resolution.QHD: [2268, 69, Offset.NONE],
     })
 
@@ -73,9 +73,9 @@ class EquipGrids:
         discsMarker = AllMarkers(PixelMarker(cls.DISMANTLE_ICON, 25), OcrMarker(cls.DISMANTLE_BUTTON, "screen.dismantle"))
         wEnginesMarker = AllMarkers(PixelMarker(cls.RECYCLE_ICON, 25), OcrMarker(cls.RECYCLE_BUTTON, "screen.recycle"))
         discs = ItemGrid("Drive Discs", discsMarker,
-                         cls.FIRST_TILE, cls.LAST_TILE, 5, 5, wasdHint, ItemGrid.LEARN_WHEEL_NOTCHES)
+                         cls.FIRST_TILE, cls.LAST_TILE, {AspectRatio.U: 5, AspectRatio.W: 4}, 5, wasdHint, ItemGrid.LEARN_WHEEL_NOTCHES)
         wEngines = ItemGrid("W-Engines", wEnginesMarker,
-                             cls.FIRST_TILE, cls.LAST_TILE, 5, 5, wasdHint, ItemGrid.LEARN_WHEEL_NOTCHES)
+                             cls.FIRST_TILE, cls.LAST_TILE, {AspectRatio.U: 5, AspectRatio.W: 4}, 5, wasdHint, ItemGrid.LEARN_WHEEL_NOTCHES)
         discButtons = {QoLKey.Next: cls.REPLACE_BUTTON, QoLKey.MainAction: cls.ENHANCE_BUTTON} | DiscSlots.Buttons()
         discHints = {QoLKey.Next: cls.REPLACE_HINT, QoLKey.MainAction: cls.ENHANCE_HINT} | DiscSlots.HintPositions()
         discActions = ButtonKeys("Disc actions", discsMarker, discButtons, KeyCaps.STYLE, discHints)

@@ -26,7 +26,7 @@ from zzz_automaton.utils.Key import Key
 class Outposts:
 
     INTEL_BOARD = PixelDef("", Position.R, AspectRatio.U, "Outposts.INTEL_BOARD", {
-        Resolution.FHD: [2115, 50, Offset.NONE],
+        Resolution.FHD: [2115, 50, Offset.NONE], Resolution.WUXGA: [2115, 110, Offset.NONE],
         Resolution.QHD: [2785, 75, Offset.NONE]
     })
     INTEL_BOARD_TIMEOUT_MS = 15000

@@ -26,7 +26,7 @@ class BattlePass:
         Resolution.QHD: [2889, 67, Offset.NONE]
     })
     SEASON_TASK_GREY_BAR = PixelDef("0x323232", Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_GREY_BAR", {
-        Resolution.FHD: [2280, 134, Offset.NONE], Resolution.WUXGA: [2280, 214, Offset.NONE],
+        Resolution.FHD: [2280, 134, Offset.NONE], Resolution.WUXGA: [2280, 194, Offset.NONE],
         Resolution.QHD: [3064, 179, Offset.NONE]
     })
     SEASON_TASK_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_BUTTON", {

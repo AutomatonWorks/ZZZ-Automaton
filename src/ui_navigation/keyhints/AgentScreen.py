@@ -14,19 +14,19 @@ from zzz_automaton.ui_navigation.Navigation import Back
 class AgentScreen:
 
     PREVIOUS_AGENT = PixelDef("", Position.R, AspectRatio.U, "AgentScreen.PREVIOUS_AGENT", {
-        Resolution.FHD: [1662, 51, Offset.NONE],
+        Resolution.FHD: [1662, 51, Offset.NONE], Resolution.WUXGA: [1662, 111, Offset.NONE],
         Resolution.QHD: [2240, 67, Offset.NONE],
     })
     NEXT_AGENT = PixelDef("", Position.R, AspectRatio.U, "AgentScreen.NEXT_AGENT", {
-        Resolution.FHD: [2422, 51, Offset.NONE],
+        Resolution.FHD: [2422, 51, Offset.NONE], Resolution.WUXGA: [2422, 111, Offset.NONE],
         Resolution.QHD: [3258, 67, Offset.NONE],
     })
     BAR_CHEVRON = PixelDef("0x161616", Position.R, AspectRatio.U, "AgentScreen.BAR_CHEVRON", {
-        Resolution.FHD: [1655, 51, Offset.NONE],
+        Resolution.FHD: [1655, 51, Offset.NONE], Resolution.WUXGA: [1655, 111, Offset.NONE],
         Resolution.QHD: [2234, 68, Offset.NONE],
     })
     BAR = PixelDef("0x2C2C2C", Position.R, AspectRatio.U, "AgentScreen.BAR", {
-        Resolution.FHD: [1644, 51, Offset.NONE],
+        Resolution.FHD: [1644, 51, Offset.NONE], Resolution.WUXGA: [1644, 111, Offset.NONE],
         Resolution.QHD: [2218, 68, Offset.NONE],
     })
     # The chevron and the bar are only 22 shades apart.

@@ -17,13 +17,13 @@ from zzz_automaton.ui_navigation.Navigation import Back
 # A bag screen is the back button plus one highlighted category icon; the highlight pulses (see AgentTabs).
 class BagScreens:
 
-    FIRST_TILE = PixelDef("", Position.L, AspectRatio.U, "BagScreens.FIRST_TILE", {
-        Resolution.FHD: [226, 275, Offset.NONE],
-        Resolution.QHD: [301, 366, Offset.NONE],
+    FIRST_TILE = PixelDef("", Position.C, AspectRatio.U, "BagScreens.FIRST_TILE", {
+        Resolution.FHD: [226, 275, Offset.BAG_GRID_TWO_COLUMNS.Neg()],
+        Resolution.QHD: [301, 366, Offset.BAG_GRID_TWO_COLUMNS.Neg()],
     })
-    LAST_TILE = PixelDef("", Position.L, AspectRatio.U, "BagScreens.LAST_TILE", {
-        Resolution.FHD: [1849, 800, Offset.NONE],
-        Resolution.QHD: [2465, 1066, Offset.NONE],
+    LAST_TILE = PixelDef("", Position.C, AspectRatio.U, "BagScreens.LAST_TILE", {
+        Resolution.FHD: [1849, 800, Offset.BAG_GRID_TWO_COLUMNS],
+        Resolution.QHD: [2465, 1066, Offset.BAG_GRID_TWO_COLUMNS],
     })
     # Left of the game's own "R Discard" hint.
     KEY_HINT = PixelDef("", Position.R, AspectRatio.U, "BagScreens.KEY_HINT", {
@@ -42,46 +42,46 @@ class BagScreens:
     })
 
     W_ENGINES = PixelDef("", Position.R, AspectRatio.U, "BagScreens.W_ENGINES", {
-        Resolution.FHD: [2028, 169, Offset.NONE],
-        Resolution.QHD: [2730, 225, Offset.NONE],
+        Resolution.FHD: [2028, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2730, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     DRIVE_DISCS = PixelDef("", Position.R, AspectRatio.U, "BagScreens.DRIVE_DISCS", {
-        Resolution.FHD: [2121, 169, Offset.NONE],
-        Resolution.QHD: [2855, 225, Offset.NONE],
+        Resolution.FHD: [2121, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2855, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     MATERIALS = PixelDef("", Position.R, AspectRatio.U, "BagScreens.MATERIALS", {
-        Resolution.FHD: [2216, 169, Offset.NONE],
-        Resolution.QHD: [2981, 225, Offset.NONE],
+        Resolution.FHD: [2216, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2981, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     KEY_ITEMS = PixelDef("", Position.R, AspectRatio.U, "BagScreens.KEY_ITEMS", {
-        Resolution.FHD: [2310, 169, Offset.NONE],
-        Resolution.QHD: [3106, 225, Offset.NONE],
+        Resolution.FHD: [2310, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [3106, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
 
     W_ENGINES_OPEN = PixelDef("0xC8CC00", Position.R, AspectRatio.U, "BagScreens.W_ENGINES_OPEN", {
-        Resolution.FHD: [1999, 169, Offset.NONE],
-        Resolution.QHD: [2692, 225, Offset.NONE],
+        Resolution.FHD: [1999, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2692, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     DRIVE_DISCS_OPEN = PixelDef("0xC8CC00", Position.R, AspectRatio.U, "BagScreens.DRIVE_DISCS_OPEN", {
-        Resolution.FHD: [2093, 169, Offset.NONE],
-        Resolution.QHD: [2817, 225, Offset.NONE],
+        Resolution.FHD: [2093, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2817, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     MATERIALS_OPEN = PixelDef("0xC8CC00", Position.R, AspectRatio.U, "BagScreens.MATERIALS_OPEN", {
-        Resolution.FHD: [2187, 169, Offset.NONE],
-        Resolution.QHD: [2943, 225, Offset.NONE],
+        Resolution.FHD: [2187, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2943, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     KEY_ITEMS_OPEN = PixelDef("0xC8CC00", Position.R, AspectRatio.U, "BagScreens.KEY_ITEMS_OPEN", {
-        Resolution.FHD: [2281, 169, Offset.NONE],
-        Resolution.QHD: [3068, 225, Offset.NONE],
+        Resolution.FHD: [2281, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [3068, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
 
     PREVIOUS_HINT = PixelDef("", Position.R, AspectRatio.U, "BagScreens.PREVIOUS_HINT", {
-        Resolution.FHD: [1896, 169, Offset.NONE],
-        Resolution.QHD: [2555, 225, Offset.NONE],
+        Resolution.FHD: [1896, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [2555, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     NEXT_HINT = PixelDef("", Position.R, AspectRatio.U, "BagScreens.NEXT_HINT", {
-        Resolution.FHD: [2442, 169, Offset.NONE],
-        Resolution.QHD: [3282, 225, Offset.NONE],
+        Resolution.FHD: [2442, 169, Offset.BAG_CATEGORY_ROW.Neg()],
+        Resolution.QHD: [3282, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     DETAIL_STROKE = PixelDef("0x2E2E2E", Position.R, AspectRatio.U, "BagScreens.DETAIL_STROKE", {
         Resolution.FHD: [1995, 245, Offset.NONE],
@@ -106,7 +106,7 @@ class BagScreens:
                                detailMarker)
         viewMarker = AllMarkers(PixelMarker([Back.NORMAL, AnyOf(cls.W_ENGINES_OPEN, cls.DRIVE_DISCS_OPEN)],
                                             cls.VARIATION), detailMarker)
-        grid = ItemGrid("Bag", bagMarker, cls.FIRST_TILE, cls.LAST_TILE, 13, 4, KeyCaps.WasdHint(cls.KEY_HINT),
+        grid = ItemGrid("Bag", bagMarker, cls.FIRST_TILE, cls.LAST_TILE, {AspectRatio.U: 13, AspectRatio.W: 9}, 4, KeyCaps.WasdHint(cls.KEY_HINT),
                         cls.WHEEL_NOTCHES)
         categories = TabKeys("Bag categories", bagMarker, tabs, QoLKey.Previous, QoLKey.Next,
                              {QoLKey.Previous: cls.PREVIOUS_HINT, QoLKey.Next: cls.NEXT_HINT}, KeyCaps.STYLE,
