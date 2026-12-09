@@ -70,6 +70,8 @@ class Lang_en:
         "gui.launch.title": "ZZZ Automaton | Launch Options",
         "gui.launch.heading": "ZZZ-Automaton",
         "gui.launch.subtitle": "Click a button to select a launch mode",
+        "gui.launch.section_account": "Account",
+        "gui.launch.section_modes": "Launch mode",
         "gui.launch.account": "Account",
         "gui.launch.preset_stage_label": "Preset stage",
         "gui.launch.preset_not_set": "not set",
