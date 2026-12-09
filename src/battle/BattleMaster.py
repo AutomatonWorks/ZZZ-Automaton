@@ -132,6 +132,11 @@ class BattleMaster:
                 enabled.append(teamID)
         return enabled
 
+    # The "I have this team" toggle in Team settings on the active account
+    @classmethod
+    def IsTeamEnabled(cls, teamID: int) -> bool:
+        return AccountSettings.Read(cls.ENABLED_KEYS[teamID], "0").strip() == "1"
+
     # camelCase agent names spaced out ("YeShunguang" -> "Ye Shunguang")
     @staticmethod
     def AgentName(char) -> str:

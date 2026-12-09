@@ -1,6 +1,7 @@
 from automaton_commons.gui.MacroMenuCore import MacroMenuCore
 from automaton_commons.gui.StageSelectCore import PresetSkipReady
 from zzz_automaton.battle.Battle import Battle
+from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.Constants import InventoryTab
 from zzz_automaton.utils.GameIni import GameIni
@@ -41,6 +42,18 @@ def _Battle(teamID: int):
     return Battle.DoBattle(teamID)
 
 
+def _TeamPortraits(teamID: int) -> list[str]:
+    charOrder = BattleMaster.GetCallbacksFor(teamID)["charOrder"]
+    return [agent["image"] for agent in BattleMaster.TeamAgents(charOrder)]
+
+
+# A combat button shows only its team's portraits; the label stays for the overlay and Ultra
+def _TeamButton(id_: str, label: str, teamID: int) -> dict:
+    return {"id": id_, "label": label, "run": lambda: _Battle(teamID),
+            "visible": lambda: BattleMaster.IsTeamEnabled(teamID),
+            "portraits": lambda: _TeamPortraits(teamID), "tooltip": label.replace("-", " - ")}
+
+
 def _Suites():
     from zzz_automaton.suites.MacroSuites import MacroSuites
     return MacroSuites
@@ -76,10 +89,10 @@ class MacroMenu(MacroMenuCore):
                  "stagePicker": "interactive"},
                 {"id": "clean_inventory", "label": "Clean Inventory", "run": lambda: _CleanInventory(InventoryTab.ALL)},
             ]},
-            {"title": "Combat team", "cols": 4, "items": [
-                {"id": "miyabi_yuzuha_astra", "label": "Miyabi-Yuzuha-Astra", "run": lambda: _Battle(Team.MIYABI)},
-                {"id": "ysg_lucia_zhao", "label": "YSG-Lucia-Zhao", "run": lambda: _Battle(Team.YSG)},
-                {"id": "ysg_zhao_sunna", "label": "YSG-Zhao-Sunna", "run": lambda: _Battle(Team.YSG2)},
-                {"id": "remielle_phoenix_velina", "label": "Remielle-Phoenix-Velina", "run": lambda: _Battle(Team.REMIELLE)},
+            {"title": "Combat team", "cols": 4, "balance": True, "items": [
+                _TeamButton("miyabi_yuzuha_astra", "Miyabi-Yuzuha-Astra", Team.MIYABI),
+                _TeamButton("ysg_lucia_zhao", "YSG-Lucia-Zhao", Team.YSG),
+                _TeamButton("ysg_zhao_sunna", "YSG-Zhao-Sunna", Team.YSG2),
+                _TeamButton("remielle_phoenix_velina", "Remielle-Phoenix-Velina", Team.REMIELLE),
             ]},
         ]
