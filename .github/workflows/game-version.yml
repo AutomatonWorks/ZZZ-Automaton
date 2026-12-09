@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: game-version
@@ -23,6 +24,7 @@ jobs:
       - name: Start the new game version
         env:
           CALENDAR: zzz
+          GH_TOKEN: ${{ github.token }}
         run: |
           curl -sfL "https://raw.githubusercontent.com/AutomatonWorks/API/main/$CALENDAR-calendar.json" -o "$RUNNER_TEMP/calendar.json"
           game=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['version'])" "$RUNNER_TEMP/calendar.json")
@@ -38,5 +40,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Pushed with the workflow token, so this commit does not start the workflow again
           git commit -qam "$game.0: game version $game"
-          git push -q origin HEAD:main
+          # main takes changes through PRs only: the bump goes through one and is merged at once
+          branch="game-version-$game"
+          git push -q origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "$game.0: game version $game" --body ""
+          gh pr merge "$branch" --rebase --delete-branch
           echo "src/VERSION $old -> $game.0"
