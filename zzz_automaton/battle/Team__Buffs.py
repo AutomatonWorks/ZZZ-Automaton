@@ -89,9 +89,9 @@ class Team__Buffs(LibBattle):
         Logger.Log("SUNNA BUFF CHECK ----- SUNNA", LogLevel.VERBOSE)
         if Team.Energy.Check(Team.ON_FIELD) and cls.IsCharacter(Team.SUPPORT.SUNNA):
             if Team.Energy.Check(Team.ON_FIELD):
-                SendKey(Key.SpecialAttack, 800)
+                SendKey(Key.SpecialAttack, 700)
                 Sleep(100)
-            Sleep(900)
+            Sleep(1200)
             if not cls.IsInBattle(25):
                 cls.SkipChainAttack(2000)
         else:

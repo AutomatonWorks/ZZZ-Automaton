@@ -24,6 +24,7 @@ class Team_YSG_Combos:
         while TickCount() < end:
             LibBattle.SkipChainAttack()
             MouseClick("left")
+            Sleep(25)
 
     @staticmethod
     def TapE():
@@ -56,21 +57,24 @@ class Team_YSG_Combos:
             Sleep(500)
         Send("{" + Key.SpecialAttack + " up}")
 
-    # E A A A E A Q. entryWait covers the hold-entry transformation; after an ult the cutscene already did it
+    # E A A A E A Q. Skipped when she never entered Enlightened Mind (an eaten Q or hold)
     @classmethod
-    def UltraCombo(cls, entryWait=1750):
+    def UltraCombo(cls, entryWait=1250):
         cls.LogStep(f"Starting UltraCombo, entry wait {entryWait}")
         Sleep(entryWait)
+        if Team.DPS.ActiveResource.YSG_FRAME.Wait(25, 0, LoggerModule.LOG_WAIT):
+            Logger.Log("-- Not in Enlightened Mind after the entry wait, no combo", LogLevel.DEBUG)
+            return
         cls.LogStep("first E")
         cls.TapE()
-        Sleep(100)
-        cls.BasicFor(4000)
-        Sleep(250)
+        Sleep(200)
+        cls.BasicFor(3750)
+        Sleep(500)
         cls.LogStep("second E")
         cls.TapE()
-        Sleep(100)
+        Sleep(200)
         cls.BasicFor(1000)
-        Sleep(300)
+        Sleep(200)
         cls.LogStep("Finishing")
         cls.FullE()
         cls.LogStep("Finished")

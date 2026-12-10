@@ -18,6 +18,9 @@ class LibBattle:
     # The portrait takes a few hundred ms to show the new character; pressing again before that overshoots
     SWITCH_SETTLE_MS = 600
     SWITCH_TIMEOUT_MS = 15000
+    # Longest ult or chain attack cutscene. The combat loop runs on its own thread: waiting longer for the HUD lets a
+    # fight that ended in a cutscene wake the thread up in the next fight, pressing keys over its opening buffs
+    CUTSCENE_MAX_MS = 6000
 
     PAUSE = PixelDef("0x666666", Position.L, AspectRatio.U, "LibBattle.PAUSE", {
         Resolution.FHD: [107, 55, Offset.NONE],
@@ -126,6 +129,8 @@ class LibBattle:
         while not detected:
             if TickCount() >= deadline:
                 raise RuntimeError(f"SwitchTo could not recognise {character.name} after {attempts} switches (missing skin template or wrong team?)")
+            if not cls.IsInBattle(25):
+                return
             Logger.Log(f"Not {character.name}!", LogLevel.VERBOSE)
             SendKey(button, 50)
             attempts += 1
@@ -135,9 +140,7 @@ class LibBattle:
                 Sleep(25)
                 detected = cls.IsCharacter(character, variation, log)
             if cls.SkipChainAttack():
-                cls.WaitingForIsInBattle(200)
-            if not cls.IsInBattle(25):
-                return
+                cls.WaitingForIsInBattle(200, cls.CUTSCENE_MAX_MS)
         if detected:
             Logger.Log(f"Yes {character.name}!", LogLevel.VERBOSE)
 
@@ -208,9 +211,27 @@ class LibBattle:
     def DoBasicAttack():
         MouseClick("left")
 
+    # Q pressed mid-animation is eaten without a trace: it went off only once the cutscene hides the HUD or the button empties
+    ULT_TRIES = 3
+    ULT_CONFIRM_MS = 1000
+
     @classmethod
     def DoUlt(cls, who="ANYONE"):
-        if cls.ULT_BUTTON.Wait(75, 25, False):
-            Logger.Log("ULTIMATE ----- " + who, LogLevel.DEBUG)
+        if not cls.ULT_BUTTON.Wait(75, 25, False):
+            return False
+        for attempt in range(1, cls.ULT_TRIES + 1):
+            Logger.Log(f"ULTIMATE ----- {who} (try {attempt})", LogLevel.DEBUG)
             SendKey(Key.Ultimate, 50)
-            return cls.WaitingForIsInBattle(200)
+            if cls._UltWentOff():
+                return cls.WaitingForIsInBattle(200, cls.CUTSCENE_MAX_MS)
+        Logger.Log(f"ULTIMATE ----- {who} never went off after {cls.ULT_TRIES} tries", LogLevel.WARN)
+        return False
+
+    @classmethod
+    def _UltWentOff(cls):
+        deadline = TickCount() + cls.ULT_CONFIRM_MS
+        while TickCount() < deadline:
+            if (not cls.IsInBattle(25)) or (not cls.ULT_BUTTON.Wait(25, 25, False)):
+                return True
+            Sleep(50)
+        return False

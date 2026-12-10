@@ -42,9 +42,6 @@ class Team_YSG_M0(LibBattle):
         Sleep(cls.ZHAO_ENTRY_WAIT_MS)
         cls.ZhaoEx()
         SendKey(Key.SwitchNext, 50)
-        # Ye Shunguang
-        # cls.ENLIGHTENED_MIND_STATE = True
-        Sleep(100)
 
     # Called from YeShunguang after Enlightened Mind ends, or in normal state when a support is ready:
     # every Veil feeds her 3 Qingming Sword Force.
@@ -58,7 +55,7 @@ class Team_YSG_M0(LibBattle):
         if Team.Energy.Check(Team.OFF_FIELD_1):
             Logger.Log("REFRESH BUFFS ----- Sunna SKILL", LogLevel.DEBUG)
             cls.SwitchTo(Team.SUPPORT.SUNNA)
-            Team__Buffs.DoSunnaBuffV2()
+            Team__Buffs.DoSunnaBuff()
             # With Sunna on field Zhao is the 1st off-field slot and YeShunguang is behind her
             if cls.ZhaoCanHelp(Team.OFF_FIELD_1):
                 cls.ZhaoTurn(Key.SwitchNext)
@@ -100,8 +97,7 @@ class Team_YSG_M0(LibBattle):
             if not Team.Energy.Check(Team.ON_FIELD):
                 return
             Logger.Log("SKILL ----- ZHAO", LogLevel.DEBUG)
-            SendKey(Key.SpecialAttack, 50)
-            Sleep(150)
+            Team_YSG_Combos.TapE()
 
     # This decision tree will choose what actions YeShunguang takes during the battle
     @classmethod
@@ -121,7 +117,6 @@ class Team_YSG_M0(LibBattle):
                 Logger.Log("NORMAL STATE HOLD ----- YeShunguang", LogLevel.DEBUG)
                 Send("{LButton down}")
                 while Team.DPS.ActiveResource.YSG_FRAME.Wait(50, 0, LoggerModule.LOG_WAIT):
-
                     Sleep(500)
                 Send("{LButton up}")
                 # Straight into the combo: back in the loop the HUD is mid-transition and Q would end Enlightened Mind
