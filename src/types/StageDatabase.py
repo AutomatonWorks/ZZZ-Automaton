@@ -211,7 +211,7 @@ class StageDatabase(StageDatabaseCore):
         self._Add(StageEntry(id=14, type=sType, name="Sacrifice - Covenant Guardian", shortName="Covenant Guardian", ocrName="Covenant", image="ExpCh-014"))
         self._Add(StageEntry(id=15, type=sType, name="Airspace Sentinel", shortName="Airspace Sentinel", ocrName="Airspace", image="ExpCh-015"))
         self._Add(StageEntry(id=16, type=sType, name="Conqueror", shortName="Conqueror", ocrName="Conqueror", image="ExpCh-016"))
-        self._Add(StageEntry(id=17, type=sType, name="Rewritten - Truvia", shortName="Truvia", ocrName="Rewritten", image="ExpCh-017"))
+        self._Add(StageEntry(id=17, type=sType, name="Rewritten - Blasphemer", shortName="Rewritten", ocrName="Rewritten", image="ExpCh-017"))
 
         # -------------------------
         # EXPERT CHALLENGE

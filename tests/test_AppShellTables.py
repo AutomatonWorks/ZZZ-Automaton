@@ -42,7 +42,7 @@ def test_ManifestTablesListTheLaunchModesAndMacros():
 def test_ExpertChallengeListsBurnoutStagesFirstNewestFirst(stageDB, burnoutOn14And15):
     names = stageDB.GetAllNamesByTypeID(StageType.EXPERT_CHALLENGE)
 
-    assert names[:3] == ["[Burnout] Airspace Sentinel", "[Burnout] Sacrifice - Covenant Guardian", "Rewritten - Truvia"]
+    assert names[:3] == ["[Burnout] Airspace Sentinel", "[Burnout] Sacrifice - Covenant Guardian", "Rewritten - Blasphemer"]
     assert stageDB.GetByNameAndType(names[0], StageType.EXPERT_CHALLENGE).id == 15
 
 

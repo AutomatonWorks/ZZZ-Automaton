@@ -24,6 +24,8 @@ from zzz_automaton.utils.Key import Key
 
 
 class Outposts:
+    # Commission enemies come from these stage lists, checked in this order
+    ENEMY_TYPES = (StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE)
 
     INTEL_BOARD = PixelDef("", Position.R, AspectRatio.U, "Outposts.INTEL_BOARD", {
         Resolution.FHD: [2115, 50, Offset.NONE], Resolution.WUXGA: [2115, 110, Offset.NONE],
@@ -300,7 +302,12 @@ class Outposts:
             Logger.Log("Couldn't read the enemy name", LogLevel.WARN)
             return False
 
-        for sType in [StageType.NOTORIOUS_HUNT, StageType.EXPERT_CHALLENGE]:
+        stage = cls._MatchByOcrName(ocrText)
+        if stage:
+            Logger.Log(f"-- Time taken to OCR and find a match: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+            return stage
+
+        for sType in cls.ENEMY_TYPES:
             match = LibOCR.BestNameMatch(ocrText, stageDB.GetAllNamesByTypeID(sType))
             if match != "":
                 Logger.Log(f"-- Time taken to OCR and find a match: {TickCount() - startTime}ms", LogLevel.VERBOSE)
@@ -308,6 +315,24 @@ class Outposts:
 
         Logger.Log("-- No fuzzy enemy match found from OCR text", LogLevel.WARN)
         return False
+
+    # The stage whose ocrName appears in the OCR text, None unless exactly one does.
+    # Short words survive OCR typos and renames in the rest of the name better than the full name.
+    @classmethod
+    def _MatchByOcrName(cls, ocrText: str):
+        stageDB = StageDatabase.GetInstance()
+        normalizedOCR = LibOCR.NormalizeName(ocrText)
+
+        matches = []
+        for sType in cls.ENEMY_TYPES:
+            for stageID, stage in stageDB.GetByTypeID(sType).items():
+                ocrName = LibOCR.NormalizeName(stageDB.GetOcrNameByID(sType, stageID))
+                if (ocrName != "") and (ocrName in normalizedOCR):
+                    matches.append(stage)
+        if len(matches) != 1:
+            return None
+        Logger.Log(f"-- ocrName match: {matches[0].name}", LogLevel.DEBUG)
+        return matches[0]
 
     @classmethod
     def AcceptFailed(cls):

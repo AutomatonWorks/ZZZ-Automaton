@@ -35,7 +35,7 @@ def test_TheRunningPhasesStagesAreBurnout(host, stageDB):
     WriteCalendar([Phase(15, -(2 * DAY), -HOUR), Phase(17, -HOUR, DAY), Phase(16, DAY, 2 * DAY)])
 
     names = stageDB.GetAllNamesByTypeID(StageType.EXPERT_CHALLENGE)
-    assert names[:2] == ["[Burnout] Rewritten - Truvia", "Conqueror"]
+    assert names[:2] == ["[Burnout] Rewritten - Blasphemer", "Conqueror"]
     assert stageDB.GetMaxUnitsPerRun(StageType.EXPERT_CHALLENGE, 17) == 2
     assert stageDB.GetMaxUnitsPerRun(StageType.EXPERT_CHALLENGE, 15) == 1
 
