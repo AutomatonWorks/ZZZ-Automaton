@@ -31,7 +31,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # A game version ahead of the automaton's starts its x.y.0 (3.3.89 -> 3.4.0), otherwise the last number goes up
           bump_version() {
-            old=$(tr -d '\r\n' < src/VERSION)
+            old=$(tr -d '\r\n' < zzz_automaton/VERSION)
             current="${old%.*}"
             newest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)
             if [ "$current" != "$version" ] && [ "$newest" = "$version" ]; then
@@ -39,7 +39,7 @@ jobs:
             else
               new="$current.$(( ${old##*.} + 1 ))"
             fi
-            printf '%s\n' "$new" > src/VERSION
+            printf '%s\n' "$new" > zzz_automaton/VERSION
           }
           pr_state() {
             gh pr list --state all --head "$1" --json state --jq '.[0].state // ""'
@@ -52,14 +52,14 @@ jobs:
 
           # One stage PR per version: once proposed (open, merged or closed), a version is never proposed again
           if [ -z "$state" ]; then
-            python .github/scripts/new_stages.py "$RUNNER_TEMP/calendar.json" src/types/StageDatabase.py > "$RUNNER_TEMP/body.md"
+            python .github/scripts/new_stages.py "$RUNNER_TEMP/calendar.json" zzz_automaton/types/StageDatabase.py > "$RUNNER_TEMP/body.md"
             if git diff --quiet; then
               echo "No new stages in $version"
               exit 0
             fi
             bump_version
             git switch -c "$branch"
-            git add -A src
+            git add -A zzz_automaton
             git commit -qm "$new: Stages added in $version"
             git push -q origin "$branch"
             gh pr create --base main --head "$branch" --title "Stages added in $version" --body-file "$RUNNER_TEMP/body.md"
@@ -70,12 +70,12 @@ jobs:
           if [ "$state" = "OPEN" ]; then
             git fetch -q origin "$branch:$branch"
             git switch -q "$branch"
-            fetched=$(python .github/scripts/new_stages.py --images src/types/StageDatabase.py)
+            fetched=$(python .github/scripts/new_stages.py --images zzz_automaton/types/StageDatabase.py)
             if [ -z "$fetched" ]; then
               echo "No new images for $version"
               exit 0
             fi
-            git add -A src/.img
+            git add -A zzz_automaton/.img
             git commit -qm "Stage images: $(echo $fetched)"
             git push -q origin "$branch"
             gh pr comment "$branch" --body "Images nanoka published since: $(echo $fetched)"
@@ -83,7 +83,7 @@ jobs:
           fi
 
           # Stages already merged without images get a PR of their own, once per set of images
-          fetched=$(python .github/scripts/new_stages.py --images src/types/StageDatabase.py)
+          fetched=$(python .github/scripts/new_stages.py --images zzz_automaton/types/StageDatabase.py)
           if [ -z "$fetched" ]; then
             echo "No missing images nanoka has published"
             exit 0
@@ -95,7 +95,7 @@ jobs:
           fi
           bump_version
           git switch -c "$images_branch"
-          git add -A src
+          git add -A zzz_automaton
           git commit -qm "$new: Stage images $(echo $fetched)"
           git push -q origin "$images_branch"
           gh pr create --base main --head "$images_branch" --title "Stage images: $(echo $fetched)" \

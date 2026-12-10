@@ -17,7 +17,7 @@ Calendar.json
 !/tests/**/*.ini
 # internal tools stay out of the repo
 .tools/
-# sprite_generator.py output, copied into src/.img by hand
+# sprite_generator.py output, copied into zzz_automaton/.img by hand
 tools/downloads/
 # setuptools build output
 build/

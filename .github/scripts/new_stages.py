@@ -9,8 +9,8 @@ days after the patch, so --images fetches the ones still missing and prints thei
 
 A new Notorious Hunt also gets its NotoriousHuntID constant and a GoToArena case on the default walk.
 
-    python .github/scripts/new_stages.py calendar.json src/types/StageDatabase.py
-    python .github/scripts/new_stages.py --images src/types/StageDatabase.py
+    python .github/scripts/new_stages.py calendar.json zzz_automaton/types/StageDatabase.py
+    python .github/scripts/new_stages.py --images zzz_automaton/types/StageDatabase.py
 """
 
 import io
@@ -28,9 +28,9 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 import sprite_generator
 
-IMG_DIR = REPO / "src" / ".img"
-STAGE_TYPES = REPO / "src" / "types" / "StageTypeDatabase.py"
-HUNT_WALKS = REPO / "src" / "battle" / "NotoriousHunt.py"
+IMG_DIR = REPO / "zzz_automaton" / ".img"
+STAGE_TYPES = REPO / "zzz_automaton" / "types" / "StageTypeDatabase.py"
+HUNT_WALKS = REPO / "zzz_automaton" / "battle" / "NotoriousHunt.py"
 # The image is a random one of the sheet's first frames, the ones that show the boss whole
 FIRST_FRAMES = 5
 # Image prefix -> spritesheet file on nanoka; Area Patrol images pair two disc icons and have no sheet
@@ -186,7 +186,7 @@ def pr_body(version, added, fetched):
             "Before merging:\n"
             "- [ ] Names match the game (the notes sometimes shorten them)\n"
             "- [ ] Each ocrName is a word OCR reads on that stage's card\n"
-            "- [ ] Every image is in `src/.img`\n\n"
+            "- [ ] Every image is in `zzz_automaton/.img`\n\n"
             f"From the notes:\n\n{notes}\n")
 
 

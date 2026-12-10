@@ -1,4 +1,4 @@
-# src/VERSION is <game x.y>.<our patch>: the first push after the API's calendar moves to a new game version starts its x.y.0.
+# zzz_automaton/VERSION is <game x.y>.<our patch>: the first push after the API's calendar moves to a new game version starts its x.y.0.
 name: Game version
 
 on:
@@ -28,14 +28,14 @@ jobs:
         run: |
           curl -sfL "https://raw.githubusercontent.com/AutomatonWorks/API/main/$CALENDAR-calendar.json" -o "$RUNNER_TEMP/calendar.json"
           game=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['version'])" "$RUNNER_TEMP/calendar.json")
-          old=$(tr -d '\r\n' < src/VERSION)
+          old=$(tr -d '\r\n' < zzz_automaton/VERSION)
           current="${old%.*}"
           newest=$(printf '%s\n%s\n' "$current" "$game" | sort -V | tail -n 1)
           if [ "$current" = "$game" ] || [ "$newest" != "$game" ]; then
-            echo "src/VERSION $old already follows game version $game"
+            echo "zzz_automaton/VERSION $old already follows game version $game"
             exit 0
           fi
-          printf '%s\n' "$game.0" > src/VERSION
+          printf '%s\n' "$game.0" > zzz_automaton/VERSION
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Pushed with the workflow token, so this commit does not start the workflow again
@@ -45,4 +45,4 @@ jobs:
           git push -q origin "HEAD:refs/heads/$branch"
           gh pr create --base main --head "$branch" --title "$game.0: game version $game" --body ""
           gh pr merge "$branch" --rebase --delete-branch
-          echo "src/VERSION $old -> $game.0"
+          echo "zzz_automaton/VERSION $old -> $game.0"

@@ -1,5 +1,5 @@
 # Manual only: Actions > Release > Run workflow, or Automaton: Release... in VS Code.
-# Tests, builds the exe and publishes it as release v<src/VERSION>; a version already released is refused.
+# Tests, builds the exe and publishes it as release v<zzz_automaton/VERSION>; a version already released is refused.
 name: Release
 
 on:
@@ -46,10 +46,10 @@ jobs:
       - name: Version
         id: version
         run: |
-          $tag = "v" + (Get-Content src/VERSION -Raw).Trim()
+          $tag = "v" + (Get-Content zzz_automaton/VERSION -Raw).Trim()
           git ls-remote --exit-code --tags origin "refs/tags/$tag" | Out-Null
           if ($LASTEXITCODE -eq 0) {
-            throw "$tag is already released: bump src/VERSION first"
+            throw "$tag is already released: bump zzz_automaton/VERSION first"
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           exit 0

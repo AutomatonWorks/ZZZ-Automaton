@@ -87,7 +87,7 @@ DUOS = [
 
 out_dir = Path(__file__).parent / "downloads"
 
-img_dir = Path(__file__).parent.parent / "src" / ".img"
+img_dir = Path(__file__).parent.parent / "zzz_automaton" / ".img"
 
 # -- Helpers -------------------------------------------------------------------
 

@@ -10,7 +10,7 @@ import pytest
 from PIL import Image
 
 SCRIPT = os.path.join(os.path.dirname(__file__), "..", ".github", "scripts", "new_stages.py")
-DATABASE = os.path.join(os.path.dirname(__file__), "..", "src", "types", "StageDatabase.py")
+DATABASE = os.path.join(os.path.dirname(__file__), "..", "zzz_automaton", "types", "StageDatabase.py")
 
 
 @pytest.fixture(scope="module")
@@ -73,8 +73,8 @@ def test_OtherTypesAreIgnored(newStages, source):
     assert newStages.add_stages(source, [Stage("combat_simulation", "Light Tuning Test")]) == (source, [])
 
 
-STAGE_TYPES = os.path.join(os.path.dirname(__file__), "..", "src", "types", "StageTypeDatabase.py")
-HUNT_WALKS = os.path.join(os.path.dirname(__file__), "..", "src", "battle", "NotoriousHunt.py")
+STAGE_TYPES = os.path.join(os.path.dirname(__file__), "..", "zzz_automaton", "types", "StageTypeDatabase.py")
+HUNT_WALKS = os.path.join(os.path.dirname(__file__), "..", "zzz_automaton", "battle", "NotoriousHunt.py")
 
 
 def Read(path):

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from automaton_commons.tools.StopPointAudit import Findings
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+SRC = Path(__file__).resolve().parents[1] / "zzz_automaton"
 NOT_THE_MACRO = {
     "hollow_zero/MazeCombat.py:Unstuck": "pure computation",
 }
