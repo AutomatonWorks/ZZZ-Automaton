@@ -125,7 +125,9 @@ class MacroSuites:
                             break
                         else:
                             commissionsDone += 1
-                            Outposts.DismissWeeklyCapPopup()
+                            # ClaimCommissionReward usually closed it already; only look again when it did not
+                            if not Outposts.State.WEEKLY_CAPPED:
+                                Outposts.DismissWeeklyCapPopup()
                             if Outposts.State.WEEKLY_CAPPED:
                                 Outposts.State.WEEKLY_CAPPED = False
                                 if lockWeekly:

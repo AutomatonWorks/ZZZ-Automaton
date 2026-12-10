@@ -99,12 +99,12 @@ class Outposts:
             Resolution.QHD: [1776, 987, Offset.NONE]
         })
         NAME = PixelDef("", Position.C, AspectRatio.U, "Commission.NAME", {
-            Resolution.FHD: [ 667, 344, Offset.NONE],
-            Resolution.QHD: [896, 459, Offset.NONE]
+            Resolution.FHD: [ 667, 340, Offset.NONE],
+            Resolution.QHD: [896, 453, Offset.NONE]
         })
-        # OCR area under NAME, as fractions of the client height (900x35 px at 1440p)
+        # OCR area under NAME, as fractions of the client height (900x50 px at 1440p)
         NAME_OCR_WIDTH_RATIO = 900 / 1440
-        NAME_OCR_HEIGHT_RATIO = 35 / 1440
+        NAME_OCR_HEIGHT_RATIO = 50 / 1440
         # Body text of the "Delegated Commission Complete" popup, width and height are fractions of the client height
         CAP_TEXT = PixelDef("", Position.C, AspectRatio.U, "Commission.CAP_TEXT", {
             Resolution.FHD: [168, 521, Offset.NONE],
@@ -436,21 +436,22 @@ class Outposts:
         if not Confirm.DEFAULT.Wait(cls.Commission.CAP_POPUP_WAIT_MS, 0, LoggerModule.LOG_WAIT):
             return False
         if cls.ReadWeeklyCap():
-            Confirm.DEFAULT.Click(25, 0, 500)
+            SendKey("Esc")
+            Sleep(500)
             return True
         return False
 
+    # Called once the result screen is gone: the loop below waits through the loading screen for either outcome
     @classmethod
     def ClaimCommissionReward(cls):
-        Sleep(5000)  # Some delay to make sure it starts checking when it reaches the loading screen
-
         timeout = 30000
         start = TickCount()
 
         while (TickCount() - start) < timeout:
             if Confirm.DEFAULT.Wait(1000, 0, LoggerModule.LOG_WAIT):
                 if cls.ReadWeeklyCap():
-                    Confirm.DEFAULT.Click(25, 0, 500)
+                    SendKey("Esc")
+                    Sleep(500)
                 else:
                     Click(cls.Commission.REWARDS, 500)
                 break
