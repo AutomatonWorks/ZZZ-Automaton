@@ -337,8 +337,7 @@ def Startup() -> None:
         # An AHK auto-execute error stops the section and shows AHK's error dialog; the hotkeys already set
         # up keep working. AHK always had a tray icon to exit from: without ours yet, exit after the dialog.
         Logger.LogException(error)
-        GuiBridge.Alert(Locale.Get("app.unhandled_error.message").replace("{1}", f"{type(error).__name__}: {error}"),
-                        Locale.Get("app.unhandled_error.title"))
+        GlobalReport.ShowError(error, Locale.Get("app.unhandled_error.heading"))
         if AppBootstrap.tray is None:
             AppBootstrap.ExitApp(1)
 
