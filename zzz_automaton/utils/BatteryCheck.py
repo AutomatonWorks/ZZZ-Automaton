@@ -20,7 +20,7 @@ class BatteryCheck:
     # (OCR, not PixelSearch). X spans screen-center to the right edge so the readout is always inside.
     BATTERY_AREA = PixelDef("",  Position.C, AspectRatio.W, "BatteryCheck.BATTERY_AREA", {
         Resolution.FHD:   [ 960, 50, 1920, 100, Offset.NONE], Resolution.WUXGA: [960, 110, 1920, 155, Offset.NONE],
-        Resolution.QHD:   [1280, 65, 2560, 130, Offset.NONE]
+        Resolution.QHD:   [1280, 65, 2560, 130, Offset.NONE], Resolution.WQXGA: [1280, 145, 2560, 203, Offset.NONE]
     })
     RESTORE_BATTERY = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "BatteryCheck.RESTORE_BATTERY", {
         Resolution.FHD: [1322, 766, Offset.NONE],

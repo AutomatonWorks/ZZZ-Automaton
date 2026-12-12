@@ -14,8 +14,8 @@ from zzz_automaton.screen.Offset import Offset
 class MazeBoard:
     # Board detection, >>| icon, grey while playback is normal
     SKIP_ICON = PixelDef("0xCACACA", Position.L, AspectRatio.U, "MazeBoard.SKIP_ICON", {
-        Resolution.FHD: [194, 44, 224, 60, Offset.NONE],
-        Resolution.QHD: [258, 58, 299, 80, Offset.NONE]
+        Resolution.FHD: [194, 44, 224, 60, Offset.NONE], Resolution.WUXGA: [194, 104, 224, 120, Offset.NONE],
+        Resolution.QHD: [258, 58, 299, 80, Offset.NONE], Resolution.WQXGA: [258, 138, 299, 160, Offset.NONE]
     })
 
     # Board geometry, fitted offline on docs/*.png (.tools/hz_geometry). A tile is placed from the CENTER tile of its board,

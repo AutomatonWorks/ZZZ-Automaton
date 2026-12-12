@@ -49,6 +49,8 @@ class MazeEvents:
     OPTION_TEXTS = _StaticGetter(lambda: [Locale.Get("ocr.maze_remove"), Locale.Get("ocr.maze_recover"),
                                           Locale.Get("ocr.maze_confirm"), Locale.Get("ocr.maze_discard")])
     OPTION_THRESHOLD = 0.25
+    # the white italic button labels (the card picks' "Recover HP") read as nothing at 1080 high without it
+    OPTION_OCR_SCALE = 2
     OPTION_KEY = "1"
     OPTION_KEYS = ["1", "2", "3", "4"]
     # OCR is slow, the buttons are only looked for by text this often, the keys go out on every call
@@ -73,7 +75,7 @@ class MazeEvents:
             return
         if (TickCount() - cls.lastOcr) >= cls.OCR_INTERVAL_MS:
             cls.lastOcr = TickCount()
-            if LibOCR.ClickWord(LibOCR.FromArea(cls.OPTIONS_AREA), cls.OPTION_TEXTS, cls.OPTION_THRESHOLD):
+            if LibOCR.ClickWord(LibOCR.FromArea(cls.OPTIONS_AREA, cls.OPTION_OCR_SCALE), cls.OPTION_TEXTS, cls.OPTION_THRESHOLD):
                 return
         if (TickCount() - cls.lastKeysLog) >= cls.LOG_INTERVAL_MS:
             cls.lastKeysLog = TickCount()

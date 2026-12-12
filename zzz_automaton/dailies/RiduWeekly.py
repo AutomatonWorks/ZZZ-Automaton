@@ -2,6 +2,7 @@ from automaton_commons.LibCommon import Click
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
@@ -38,9 +39,10 @@ class RiduWeekly:
             Click(cls.EXCLAMATION, 700)
             if cls.SCREEN.Wait(5010):
                 Sleep(200)
-                cls._RiduWeeklyGrid()
-                # RiduWeeklyRewards:
-                Click(cls.REWARDS)
+                if not DryRun.Skip("claim the Ridu weekly tiles and rewards", cls.REWARDS):
+                    cls._RiduWeeklyGrid()
+                    # RiduWeeklyRewards:
+                    Click(cls.REWARDS)
             Sleep(300)
             BackToScreen(Compendium.CLOSE_BUTTON, 10, 100, 400, "", "", 10)
             GlobalReport.AddItem("done", Report.RIDU)

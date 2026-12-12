@@ -42,11 +42,11 @@ class LibBattle:
     })
     CHAIN_ATTACK = PixelDef("0x000000", Position.C, AspectRatio.U, "LibBattle.CHAIN_ATTACK", {
         Resolution.FHD: [1300,  900, Offset.NONE], Resolution.WUXGA: [1300,  977, Offset.NONE],
-        Resolution.QHD: [1720, 1200, Offset.NONE]
+        Resolution.QHD: [1720, 1200, Offset.NONE], Resolution.WQXGA: [1720, 1303, Offset.NONE]
     })
     ULT_BUTTON = PixelDef("0x08120E", Position.R, AspectRatio.U, "LibBattle.ULT_BUTTON", {
         Resolution.FHD: [2418,  828, Offset.NONE], Resolution.WUXGA: [2418,  948, Offset.NONE],
-        Resolution.QHD: [3249, 1104, Offset.NONE]
+        Resolution.QHD: [3249, 1104, Offset.NONE], Resolution.WQXGA: [3249, 1264, Offset.NONE]
     })
 
     @classmethod

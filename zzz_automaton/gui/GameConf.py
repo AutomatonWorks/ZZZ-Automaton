@@ -139,7 +139,7 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
                 Hk("FarmMatsHK", "farm_mats", "Farm mats"),
                 Hk("DoDailiesHK", "do_dailies", "Do dailies"),
                 Hk("DoDailiesEnergyHK", "do_dailies_energy", "Do dailies and battery"),
-                Hk("DoDailiesEnergyPresetHK", "do_dailies_energy_preset", "Do dailies and battery (saved stage)"),
+                Hk("DoDailiesEnergyPresetHK", "do_dailies_energy_preset", "Do preset stage"),
             ),
             AccountSwitcherSection(CONF, strings),
         ),

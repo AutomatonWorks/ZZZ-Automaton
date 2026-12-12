@@ -29,7 +29,7 @@ class DailyDescriptor:
 class LibDailies:
     COFFEE_CHOICE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "LibDailies.COFFEE_CHOICE", {
         Resolution.FHD: [2096, 587, Offset.NONE], Resolution.WUXGA: [2096, 707, Offset.NONE],
-        Resolution.QHD: [2816, 783, Offset.NONE]
+        Resolution.QHD: [2816, 783, Offset.NONE], Resolution.WQXGA: [2816, 943, Offset.NONE]
     })
 
     class Store:

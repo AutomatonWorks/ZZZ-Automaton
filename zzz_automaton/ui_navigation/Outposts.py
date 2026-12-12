@@ -9,6 +9,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientOrigin,
 from automaton_commons.screen.ScreenNav import IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
@@ -29,7 +30,7 @@ class Outposts:
 
     INTEL_BOARD = PixelDef("", Position.R, AspectRatio.U, "Outposts.INTEL_BOARD", {
         Resolution.FHD: [2115, 50, Offset.NONE], Resolution.WUXGA: [2115, 110, Offset.NONE],
-        Resolution.QHD: [2785, 75, Offset.NONE]
+        Resolution.QHD: [2785, 75, Offset.NONE], Resolution.WQXGA: [2785, 155, Offset.NONE]
     })
     INTEL_BOARD_TIMEOUT_MS = 15000
 
@@ -357,12 +358,15 @@ class Outposts:
 
     class CommissionOutcome:
         NOT_ACCEPTED = "not accepted"
+        DRY_RUN = "dry run"
         GAVE_UP = "gave up"
         CLAIMED = "claimed"
 
     # From Accept to the reward back on the Intel Board: a game killed in between reopens asking to resume the fight.
     @classmethod
     def TakeCommission(cls, stage, number):
+        if DryRun.Skip(f"accept and fight commission {number}", cls.Commission.ACCEPT_COMMISSION):
+            return cls.CommissionOutcome.DRY_RUN
         with Uninterruptible(f"Outpost commission {number}"):
             cls.AcceptCommission(stage)
             if cls.AcceptFailed():

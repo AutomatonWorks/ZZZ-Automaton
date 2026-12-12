@@ -3,6 +3,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
@@ -15,39 +16,39 @@ from zzz_automaton.utils.Report import GlobalReport, Report
 class BattlePass:
     START_BATTLEPASS = PixelDef("0xFEF9D7", Position.C, AspectRatio.U, "BattlePass.START_BATTLEPASS", {
         Resolution.FHD: [1300, 121, Offset.NONE], Resolution.WUXGA: [1845, 93, Offset.NONE],
-        Resolution.QHD: [1745, 162, Offset.NONE]
+        Resolution.QHD: [1745, 162, Offset.NONE], Resolution.WQXGA: [2486, 124, Offset.NONE]
     })
     EXP_TASK_GREY_BAR = PixelDef("0x313131", Position.R, AspectRatio.U, "BattlePass.EXP_TASK_GREY_BAR", {
         Resolution.FHD: [2067, 26, Offset.NONE], Resolution.WUXGA: [2067, 86, Offset.NONE],
-        Resolution.QHD: [2778, 35, Offset.NONE]
+        Resolution.QHD: [2778, 35, Offset.NONE], Resolution.WQXGA: [2778, 115, Offset.NONE]
     })
     EXP_TASK_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.EXP_TASK_BUTTON", {
         Resolution.FHD: [2150, 50, Offset.NONE], Resolution.WUXGA: [2150, 110, Offset.NONE],
-        Resolution.QHD: [2889, 67, Offset.NONE]
+        Resolution.QHD: [2889, 67, Offset.NONE], Resolution.WQXGA: [2889, 147, Offset.NONE]
     })
     SEASON_TASK_GREY_BAR = PixelDef("0x323232", Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_GREY_BAR", {
         Resolution.FHD: [2280, 134, Offset.NONE], Resolution.WUXGA: [2280, 194, Offset.NONE],
-        Resolution.QHD: [3064, 179, Offset.NONE]
+        Resolution.QHD: [3064, 179, Offset.NONE], Resolution.WQXGA: [3064, 259, Offset.NONE]
     })
     SEASON_TASK_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_BUTTON", {
         Resolution.FHD: [2370, 160, Offset.NONE], Resolution.WUXGA: [2370, 220, Offset.NONE],
-        Resolution.QHD: [3185, 213, Offset.NONE]
+        Resolution.QHD: [3185, 213, Offset.NONE], Resolution.WQXGA: [3185, 293, Offset.NONE]
     })
     CLAIM_ALL_TASKS_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.CLAIM_ALL_TASKS_BUTTON", {
         Resolution.FHD: [2400, 1030, Offset.NONE], Resolution.WUXGA: [2400, 1090, Offset.NONE],
-        Resolution.QHD: [3225, 1373, Offset.NONE]
+        Resolution.QHD: [3225, 1373, Offset.NONE], Resolution.WQXGA: [3225, 1453, Offset.NONE]
     })
     LEVEL_REWARDS_EX = PixelDef("0xFF0100", Position.R, AspectRatio.U, "BattlePass.LEVEL_REWARDS_EX", {
         Resolution.FHD: [1845, 33, Offset.NONE], Resolution.WUXGA: [1845, 93, Offset.NONE],
-        Resolution.QHD: [2486, 44, Offset.NONE]
+        Resolution.QHD: [2486, 44, Offset.NONE], Resolution.WQXGA: [2486, 124, Offset.NONE]
     })
     LEVEL_REWARDS_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.LEVEL_REWARDS_BUTTON", {
         Resolution.FHD: [1920, 50, Offset.NONE], Resolution.WUXGA: [1920, 110, Offset.NONE],
-        Resolution.QHD: [2580, 67, Offset.NONE]
+        Resolution.QHD: [2580, 67, Offset.NONE], Resolution.WQXGA: [2580, 147, Offset.NONE]
     })
     CLAIM_ALL_REWARDS_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.CLAIM_ALL_REWARDS_BUTTON", {
         Resolution.FHD: [2000, 1030, Offset.NONE], Resolution.WUXGA: [2000, 1090, Offset.NONE],
-        Resolution.QHD: [2688, 1373, Offset.NONE]
+        Resolution.QHD: [2688, 1373, Offset.NONE], Resolution.WQXGA: [2688, 1453, Offset.NONE]
     })
 
     @classmethod
@@ -65,7 +66,8 @@ class BattlePass:
                 # There's a new battlepass cycle, click on the "Start the New Eridu City Fund" button
                 if cls.START_BATTLEPASS.Wait(500, 10, LoggerModule.LOG_WAIT):
                     Logger.Log("BP: New BP cycle", LogLevel.DEBUG)
-                    Click(Confirm.BOTTOM_RIGHT, 200)
+                    if not DryRun.Skip("start the new battle pass cycle", Confirm.BOTTOM_RIGHT):
+                        Click(Confirm.BOTTOM_RIGHT, 200)
 
                 # Wait for the battlepass menu to open
                 menuOpened = Back.WaitForBackNormalButton(501)
@@ -82,7 +84,8 @@ class BattlePass:
                         Logger.Log("BP: Entered Season task tab", LogLevel.DEBUG)
                         Click(cls.SEASON_TASK_BUTTON, 200)
                         # Click on "claim all"
-                        Click(cls.CLAIM_ALL_TASKS_BUTTON, 200)
+                        if not DryRun.Skip("claim all battle pass tasks", cls.CLAIM_ALL_TASKS_BUTTON):
+                            Click(cls.CLAIM_ALL_TASKS_BUTTON, 200)
                         # Go back to "Level rewards" tab if there's a red dot
                         levelRewardsChecked = True
                         if cls.LEVEL_REWARDS_EX.Wait(302):
@@ -94,7 +97,8 @@ class BattlePass:
                         levelRewardsPending = cls.LEVEL_REWARDS_EX.Wait(303)
                     if levelRewardsPending:
                         Logger.Log("BP: Claiming all level rewards", LogLevel.DEBUG)
-                        Click(cls.CLAIM_ALL_REWARDS_BUTTON, 200)
+                        if not DryRun.Skip("claim all battle pass level rewards", cls.CLAIM_ALL_REWARDS_BUTTON):
+                            Click(cls.CLAIM_ALL_REWARDS_BUTTON, 200)
                 BackToScreen(Game.PHONE_CIRCLE, 10, 100, 400)
                 if menuOpened:
                     GlobalReport.AddItem("done", Report.BATTLEPASS)

@@ -2,6 +2,7 @@ from automaton_commons.LibCommon import Click, FindExclamation, GridCell
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import MouseMove, Sleep
 from zzz_automaton.Constants import CombatOptions
@@ -167,13 +168,15 @@ class Compendium:
             Click(shiyu.GetCoords(), 200)
             if FindExclamation(cls.Combat.OPTION_1):
                 Click(cls.Combat.CHALLENGE_REWARDS, 200)
-                Click(cls.Combat.CLAIM_ALL, 200)
+                if not DryRun.Skip("claim the Shiyu Defense rewards", cls.Combat.CLAIM_ALL):
+                    Click(cls.Combat.CLAIM_ALL, 200)
 
             deadass = cls.GetCompendiumOption(CombatOptions.DEADLY_ASSAULT)
             Click(deadass.GetCoords(), 200)
             if FindExclamation(cls.Combat.OPTION_1):
                 Click(cls.Combat.CHALLENGE_REWARDS, 200)
-                Click(cls.Combat.CLAIM_ALL, 200)
+                if not DryRun.Skip("claim the Deadly Assault rewards", cls.Combat.CLAIM_ALL):
+                    Click(cls.Combat.CLAIM_ALL, 200)
             BackToScreen(Compendium.CLOSE_BUTTON, 10, 100, 400, "", "", 10)
             Sleep(200)
         Logger.Log("<--- ClaimWeeklyEndgame End", LogLevel.DEBUG)

@@ -22,7 +22,7 @@
 | Farm Mats | `F5` |
 | Do dailies | `F7` |
 | Do dailies and battery | `F8` |
-| Do dailies and battery (saved stage) | `Alt` + `F8` |
+| Do preset stage | `Alt` + `F8` |
 
 ## Switch account
 

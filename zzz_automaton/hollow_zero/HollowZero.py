@@ -6,6 +6,7 @@ from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
@@ -34,16 +35,16 @@ class HollowZero:
         Resolution.FHD: [1800, 900, Offset.NONE],
         Resolution.QHD: [2600, 1200, Offset.NONE],
     })
-    WITHERED_DOMAIN = PixelDef("0x323232", Position.C, AspectRatio.U, "HollowZero.WITHERED_DOMAIN", {
-        Resolution.FHD: [2066, 23, Offset.NONE],
-        Resolution.QHD: [3100, 34, Offset.NONE],
+    WITHERED_DOMAIN = PixelDef("0x323232", Position.R, AspectRatio.U, "HollowZero.WITHERED_DOMAIN", {
+        Resolution.FHD: [2300, 25, Offset.NONE], Resolution.WUXGA: [2300, 85, Offset.NONE],
+        Resolution.QHD: [3100, 34, Offset.NONE], Resolution.WQXGA: [3100, 114, Offset.NONE],
     })
     ZONE_1 = PixelDef("0x78CC00", Position.C, AspectRatio.U, "HollowZero.ZONE_1", {
-        Resolution.FHD: [877, 737, Offset.NONE],
+        Resolution.FHD: [985, 836, Offset.NONE],
         Resolution.QHD: [1328, 1116, Offset.NONE],
     })
     POINTS_2500 = PixelDef("0x141414", Position.C, AspectRatio.U, "HollowZero.POINTS_2500", {
-        Resolution.FHD: [1890, 475, Offset.NONE],
+        Resolution.FHD: [2127, 543, Offset.NONE],
         Resolution.QHD: [2858, 721, Offset.NONE],
     })
     GIVE_UP = PixelDef("0xCB0000", Position.R, AspectRatio.U, "HollowZero.GIVE_UP", {
@@ -56,8 +57,8 @@ class HollowZero:
     })
 
     # TODO: Consider moving
-    NEXT = PixelDef("", Position.C, AspectRatio.U, "HollowZero.NEXT", {
-        Resolution.FHD: [2100, 905, Offset.NONE],
+    NEXT = PixelDef("", Position.R, AspectRatio.U, "HollowZero.NEXT", {
+        Resolution.FHD: [2367, 1028, Offset.NONE],
         Resolution.QHD: [3181, 1371, Offset.NONE],
     })
 
@@ -112,6 +113,7 @@ class HollowZero:
 
         # TODO: Consider adding a way to check for the selected "Team"
         Logger.Log("Deploying team.", LogLevel.VERBOSE)
+        DryRun.End("deploy into a Withered Domain run", cls.NEXT)
         Click(cls.NEXT, 1000)  # Clicks on Deploy
         Confirm.OPTIONS_2.Click(300)
 

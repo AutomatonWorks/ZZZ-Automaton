@@ -10,6 +10,7 @@ from automaton_commons.screen.LibScreen import (
     GetGameClientSize,
     Position,
     Resolution,
+    ScreenScale,
 )
 from automaton_commons.types.PixelColor import PixelColor
 from automaton_commons.types.PixelColorArea import PixelColorArea
@@ -33,7 +34,7 @@ class _StaticGetter:
 class Back:
     NORMAL = PixelDef("0xC01C00", Position.L, AspectRatio.U, "Back.NORMAL", {
         Resolution.FHD: [115, 60, Offset.NONE], Resolution.WUXGA: [115, 120, Offset.NONE],
-        Resolution.QHD: [155, 80, Offset.NONE]
+        Resolution.QHD: [155, 80, Offset.NONE], Resolution.WQXGA: [155, 160, Offset.NONE]
     })
     FEATURES_MENU = PixelDef("0xC01C00", Position.C, AspectRatio.U, "Back.FEATURES_MENU", {
         Resolution.FHD: [1700, 201, Offset.NONE],
@@ -177,10 +178,12 @@ def FindAndClick(startPixel, direction, startX=0, startY=0, startDelay=550, dept
 def GetMoreFeaturesMenu():
     Logger.Log("----> MoreFeaturesMenu Start", LogLevel.DEBUG)
 
-    x0 = Offset.MORE_FEATURES_X0.Get()
-    y0 = Offset.MORE_FEATURES_Y0.GetY()
-    dx = Offset.MORE_FEATURES_DX.Get()
-    dy = Offset.MORE_FEATURES_DY.Get()
+    # ConvertAspectRatio scales a 4K screen up itself, so the grid is laid out in recorded (base) pixels
+    scale = ScreenScale()
+    x0 = Offset.MORE_FEATURES_X0.GetBase()
+    y0 = Offset.MORE_FEATURES_Y0.GetY() / scale
+    dx = Offset.MORE_FEATURES_DX.GetBase()
+    dy = Offset.MORE_FEATURES_DY.GetBase()
     clickableTiles = []
 
     Sleep(151)

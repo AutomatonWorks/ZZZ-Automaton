@@ -250,7 +250,7 @@ def HotkeyDefs() -> list[dict]:
         {"name": "DoDailiesEnergyHK", "default": "~F8", "opt": "P0 T1",
          "func": _Run("Do dailies and battery", lambda: MacroSuites.DoDailiesEnergy())},
         {"name": "DoDailiesEnergyPresetHK", "default": "~Alt & F8", "opt": "P0 T1",
-         "func": _Run("Do dailies and battery (saved stage)", lambda: MacroSuites.DoDailiesEnergyPreset())},
+         "func": _Run("Do preset stage", lambda: MacroSuites.DoDailiesEnergyPreset())},
         {"name": "HandleContextHK", "default": "unassigned", "opt": "P0 T2",
          "func": _Run("Handle context", lambda: MacroSuites.HandleCurrentContext())},
 

@@ -35,7 +35,7 @@ class Report(ReportCore):
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
 
     DAILIES_ENERGY = "Do dailies and battery"
-    DAILIES_ENERGY_PRESET = "Do dailies and battery (saved stage)"
+    DAILIES_ENERGY_PRESET = "Do preset stage"
     DAILIES_ONLY = "Do dailies"
 
     @staticmethod

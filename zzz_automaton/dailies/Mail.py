@@ -3,6 +3,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Send, Sleep
 from zzz_automaton.screen.Offset import Offset
@@ -56,7 +57,8 @@ class Mail:
 
             # Waits until the "Claim all" button is visible
             if cls.CLAIM_ALL.Wait(6000):
-                Click(cls.CLAIM_ALL, 300)
+                if not DryRun.Skip("claim all mail", cls.CLAIM_ALL):
+                    Click(cls.CLAIM_ALL, 300)
                 GlobalReport.AddItem("done", Report.EMAIL)
             else:
                 GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)

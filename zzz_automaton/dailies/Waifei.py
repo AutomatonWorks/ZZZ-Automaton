@@ -5,6 +5,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Posit
 from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.AccountSettings import AccountSettings
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep
@@ -29,7 +30,7 @@ class Waifei:
     class Store:
         CHOICE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Store.CHOICE", {
             Resolution.FHD: [2100, 660, Offset.NONE], Resolution.WUXGA: [2100, 780, Offset.NONE],
-            Resolution.QHD: [2822, 880, Offset.NONE]
+            Resolution.QHD: [2822, 880, Offset.NONE], Resolution.WQXGA: [2822, 1040, Offset.NONE]
         })
 
     class Temple:
@@ -43,20 +44,20 @@ class Waifei:
         })
         AUTO_MANAGE = PixelDef("0xFFFBE3", Position.C, AspectRatio.U, "Temple.AUTO_MANAGE", {
             Resolution.FHD: [1831, 146, Offset.NONE],    Resolution.WUXGA: [1831, 206, Offset.NONE],
-            Resolution.QHD: [2460, 195, Offset.NONE]
+            Resolution.QHD: [2460, 195, Offset.NONE], Resolution.WQXGA: [2460, 275, Offset.NONE]
         })
 
         START_STOP = PixelDef("0xFBEBC2", Position.C, AspectRatio.U, "Temple.START_STOP", {
             Resolution.FHD: [1492,  910, Offset.NONE], Resolution.WUXGA: [1492, 970, Offset.NONE],
-            Resolution.QHD: [2005, 1213, Offset.NONE]
+            Resolution.QHD: [2005, 1213, Offset.NONE], Resolution.WQXGA: [2005, 1293, Offset.NONE]
         })
         CLAIM_REVENUE = PixelDef("0xFF0100", Position.C, AspectRatio.U, "Temple.CLAIM_REVENUE", {
             Resolution.FHD: [1423,  883, Offset.NONE], Resolution.WUXGA: [1423,  943, Offset.NONE],
-            Resolution.QHD: [1912, 1177, Offset.NONE]
+            Resolution.QHD: [1912, 1177, Offset.NONE], Resolution.WQXGA: [1912, 1257, Offset.NONE]
         })
         CONFIRM = PixelDef("0xFBEBC2", Position.C, AspectRatio.U, "Temple.CONFIRM", {
             Resolution.FHD: [1285, 707, Offset.NONE],  Resolution.WUXGA: [1285, 767, Offset.NONE],
-            Resolution.QHD: [1727, 943, Offset.NONE]
+            Resolution.QHD: [1727, 943, Offset.NONE], Resolution.WQXGA: [1727, 1023, Offset.NONE]
         })
 
     @classmethod
@@ -145,6 +146,7 @@ class Waifei:
                 Click(cls.Temple.BUSINESS_POLICY, 350)
 
             # if autoManage {
+            DryRun.End("stop, claim and restart the temple management cycle", cls.Temple.START_STOP)
             Logger.Log("- Clicking Start|Stop Auto-Manage regardless of status", LogLevel.DEBUG)
             Click(cls.Temple.START_STOP, 100)
             if Confirm.OPTIONS_2.Click(500):

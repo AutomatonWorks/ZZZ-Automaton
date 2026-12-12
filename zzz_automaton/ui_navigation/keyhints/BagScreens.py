@@ -84,11 +84,11 @@ class BagScreens:
         Resolution.QHD: [3282, 225, Offset.BAG_CATEGORY_ROW.Neg()],
     })
     DETAIL_STROKE = PixelDef("0x2E2E2E", Position.R, AspectRatio.U, "BagScreens.DETAIL_STROKE", {
-        Resolution.FHD: [1995, 245, Offset.NONE],
+        Resolution.FHD: [1996, 245, Offset.NONE],
         Resolution.QHD: [2687, 326, Offset.NONE],
     })
     DETAIL_HOLE = PixelDef("0x000000", Position.R, AspectRatio.U, "BagScreens.DETAIL_HOLE", {
-        Resolution.FHD: [1998, 245, Offset.NONE],
+        Resolution.FHD: [2000, 245, Offset.NONE],
         Resolution.QHD: [2691, 327, Offset.NONE],
     })
 

@@ -2,6 +2,7 @@ from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, GridCell
 from automaton_commons.screen.LibOCR import LibOCR
 from automaton_commons.screen.LibScreen import GetGameClientOrigin
 from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.screen.Offset import Offset
@@ -90,11 +91,13 @@ class StageLoadout(LibStageSelect):
         Logger.Log("<-- SelectTeam End", LogLevel.DEBUG)
 
     @classmethod
-    def DeployTeam(cls):
+    def DeployTeam(cls, costsBattery: bool = True):
         from zzz_automaton.stage_select.StageSelect import StageSelect
         Logger.Log("--> DeployTeam Start", LogLevel.DEBUG)
         # Finally we click on "Deploy"
         StageSelect.Preset.CONFIG.WaitError(5000)
+        if costsBattery:
+            DryRun.End("deploy the team into a fight that costs battery", StageSelect.BOTTOM_RIGHT_CONFIRM)
         Click(StageSelect.BOTTOM_RIGHT_CONFIRM)
         Logger.Log("<-- DeployTeam End", LogLevel.DEBUG)
 

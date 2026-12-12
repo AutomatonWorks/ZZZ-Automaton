@@ -32,8 +32,8 @@ class StageSelect(StageLoadout):
 
     class CombatSim:
         STAGE_SCREEN = PixelDef("0xC2C2C2", Position.R, AspectRatio.U, "CombatSim.STAGE_SCREEN", {
-            Resolution.FHD: [1861, 50, Offset.NONE],  # TODO
-            Resolution.QHD: [2821, 76, Offset.NONE]
+            Resolution.FHD: [2096, 57, Offset.NONE], Resolution.WUXGA: [2096, 117, Offset.NONE],
+            Resolution.QHD: [2821, 76, Offset.NONE], Resolution.WQXGA: [2821, 156, Offset.NONE]
         })  # v of Level
 
         SCROLL_LEFT = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "CombatSim.SCROLL_LEFT", {

@@ -12,8 +12,8 @@ from zzz_automaton.utils.Key import Key
 
 class MazePlayback:
     SKIP_ICON_ACCELERATED = PixelDef("0xC8B810", Position.L, AspectRatio.U, "MazePlayback.SKIP_ICON_ACCELERATED", {
-        Resolution.FHD: [194, 44, 224, 60, Offset.NONE],
-        Resolution.QHD: [258, 58, 299, 80, Offset.NONE]
+        Resolution.FHD: [194, 44, 224, 60, Offset.NONE], Resolution.WUXGA: [194, 104, 224, 120, Offset.NONE],
+        Resolution.QHD: [258, 58, 299, 80, Offset.NONE], Resolution.WQXGA: [258, 138, 299, 160, Offset.NONE]
     })
 
     ACCELERATED_VARIATION = 70

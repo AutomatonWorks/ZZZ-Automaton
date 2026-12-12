@@ -4,6 +4,7 @@ from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.LibOCR import LibOCR
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
@@ -133,6 +134,7 @@ def Restore() -> int:
     if (SUBTITLE_WORDS[item] not in subtitle) or ("polychrome" in subtitle):
         return Cancel(f"the selected slot reads '{subtitle}', not {item}")
 
+    DryRun.End(f"spend {item} on a battery refill", RESTORE_CONFIRM)
     Click(RESTORE_CONFIRM, 300)
     if not QUICK_USE_CLOSE.Wait(3000):
         Logger.Log("Battery refill: Quick Use did not open.", LogLevel.ERROR)

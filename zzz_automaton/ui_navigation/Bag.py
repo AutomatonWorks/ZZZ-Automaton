@@ -7,6 +7,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton.Constants import InventoryTab
@@ -23,7 +24,7 @@ class Bag:
     # Tabs
     BAG = PixelDef("0x2D2D2D", Position.R, AspectRatio.U, "Bag.BAG", {
         Resolution.FHD: [2001, 46, Offset.NONE], Resolution.WUXGA: [2001, 106, Offset.NONE],
-        Resolution.QHD: [2689, 61, Offset.NONE]
+        Resolution.QHD: [2689, 61, Offset.NONE], Resolution.WQXGA: [2689, 141, Offset.NONE]
     })
     WENGINES = PixelDef("0x000000", Position.R, AspectRatio.U, "Bag.WENGINES", {
         Resolution.FHD: [2015, 172, Offset.SCREEN_RATIO.Neg()],
@@ -37,7 +38,7 @@ class Bag:
     # Commons
     DISMANTLE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Bag.DISMANTLE", {
         Resolution.FHD: [2453, 46, Offset.NONE], Resolution.WUXGA: [2453, 106, Offset.NONE],
-        Resolution.QHD: [3296, 61, Offset.NONE]
+        Resolution.QHD: [3296, 61, Offset.NONE], Resolution.WQXGA: [3296, 141, Offset.NONE]
     })
     BARDIC_NEEDLE = PixelDef("0x00BAFF", Position.L, AspectRatio.U, "Bag.BARDIC_NEEDLE", {
         Resolution.FHD: [120, 1000, Offset.NONE],
@@ -97,6 +98,8 @@ class Bag:
                 IsInScreen(cls.DISMANTLE, 50000)
                 # if something can be recycled click on it
                 if cls.RECYCLE_WENGINE.Wait(1001, 0, LoggerModule.LOG_WAIT):
+                    if DryRun.Skip("recycle the quick-selected W-Engines", cls.RECYCLE_WENGINE):
+                        break
                     Click(cls.RECYCLE_WENGINE, 600)
                     if Confirm.OPTION_1.Wait(5000, 0, LoggerModule.LOG_WAIT):
                         Sleep(400)
@@ -127,6 +130,8 @@ class Bag:
                 IsInScreen(cls.DISMANTLE, 50000)
                 # if something can be recycled click on it
                 if cls.RECYCLE_DISCS.Wait(1001, 0, LoggerModule.LOG_WAIT):
+                    if DryRun.Skip("dismantle the quick-selected Drive Discs", cls.RECYCLE_DISCS):
+                        break
                     Click(cls.RECYCLE_DISCS, 600)
                     Confirm.OPTIONS_2.Click(300)
                     if Confirm.OPTION_1.Wait(5000, 0, LoggerModule.LOG_WAIT):

@@ -10,11 +10,14 @@ from automaton_commons.screen.LibScreen import (
     GetGameClientSize,
     Position,
     Resolution,
-    _16_10BaseHeight,
+    ScaleToScreen,
+    ScreenScale,
+    _EntryHeight,
 )
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.AccountSettings import AccountSettings
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import Sleep, TargetError, TickCount
 from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
@@ -111,17 +114,18 @@ class Dailies:
                         # Calculating the middle of the game client and defining a search rectangle around it
                         gameSize = GetGameClientSize()
                         gameOrigin = GetGameClientOrigin()
-                        baseHeight = _16_10BaseHeight(gameSize[1])[0]
+                        baseHeight = _EntryHeight(gameSize[1])
+                        scale = ScreenScale()
                         if baseHeight == Resolution.FHD:
                             x = gameOrigin[0] + (gameSize[0] // 2) - 150
                             y = gameOrigin[1] + (gameSize[1] // 2) - 100 + 31  # 3.0 Comp adjustment
                             w = 300
                             h = 200
                         elif baseHeight == Resolution.QHD:
-                            x = gameOrigin[0] + (gameSize[0] // 2) - 200
-                            y = gameOrigin[1] + (gameSize[1] // 2) - 200 + 42  # 3.0 Comp adjustment
-                            w = 400
-                            h = 200
+                            x = gameOrigin[0] + (gameSize[0] // 2) - ScaleToScreen(200, scale)
+                            y = gameOrigin[1] + (gameSize[1] // 2) - ScaleToScreen(200 - 42, scale)  # 3.0 Comp adjustment
+                            w = ScaleToScreen(400, scale)
+                            h = ScaleToScreen(200, scale)
 
                         # Scan the errand text once, then pick the first of this
                         # area's dailies whose detection string is on screen.
@@ -145,7 +149,8 @@ class Dailies:
                         Logger.Log("-------------------------------", LogLevel.DEBUG)
 
                     # If there's a pending daily, go for it:
-                    if isDailiesUnlocked and nextDaily:
+                    # a dry run does not do the errand: it goes on to the claims as if every errand were done
+                    if isDailiesUnlocked and nextDaily and not DryRun.Skip(f"errand {nextDaily.localeKey}", cls.TP_BUTTON):
                         # Click on Go or > button to open the teleport confirmation dialogue
                         Click(cls.TP_BUTTON, 250)
                         Click(cls.TP_BUTTON, 100)
@@ -209,9 +214,10 @@ class Dailies:
             return
 
         Logger.Log("Claiming dailies!", LogLevel.DEBUG)
-        Click(cls.Claim.CHECK, 500)
-        Sleep(400)
-        SendKey("Esc")
+        if not DryRun.Skip("claim the daily activity rewards", cls.Claim.CHECK):
+            Click(cls.Claim.CHECK, 500)
+            Sleep(400)
+            SendKey("Esc")
 
         Lock.UpdateLock(Lock.DAILIES)
         GlobalReport.AddItem("done", Report.DAILIES)

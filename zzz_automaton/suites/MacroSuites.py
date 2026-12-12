@@ -6,16 +6,28 @@ from automaton_commons.gui.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import RunEndAction
 from automaton_commons.remote.RemoteRuns import RemoteRuns
-from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
+from automaton_commons.screen.ScreenNav import (
+    BackToScreen,
+    IsInScreen,
+    OpenByKey,
+    ScreenNavError,
+)
 from automaton_commons.utils.AccountSettings import AccountSettings
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
+
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
 from zzz_automaton.battle.VRTraining import VRTraining
-from zzz_automaton.Constants import BatteryDefaults, Coffee, asciiArtAutoCombat, asciiArtPreset
+from zzz_automaton.Constants import (
+    BatteryDefaults,
+    Coffee,
+    asciiArtAutoCombat,
+    asciiArtPreset,
+)
 from zzz_automaton.dailies.BattlePass import BattlePass
 from zzz_automaton.dailies.Dailies import Dailies
 from zzz_automaton.dailies.Mail import Mail
@@ -119,6 +131,8 @@ class MacroSuites:
                         if outcome == Outposts.CommissionOutcome.NOT_ACCEPTED:
                             Logger.Log("No commission found or got an error screen.", LogLevel.WARN)
                             Outposts.OpenAndFilterIntelBoard()
+                        elif outcome == Outposts.CommissionOutcome.DRY_RUN:
+                            break
                         elif outcome == Outposts.CommissionOutcome.GAVE_UP:
                             Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
                             gaveUp = True
@@ -167,7 +181,7 @@ class MacroSuites:
                 GlobalReport.EndReport()
                 if RemoteRuns.IsRemoteRun():
                     Logger.Log("Outpost end action skipped: the manager's finish action applies", LogLevel.INFO)
-                else:
+                elif not DryRun.Skip("the outposts end action"):
                     RunEndAction(endAction)
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
@@ -183,7 +197,10 @@ class MacroSuites:
     @staticmethod
     def EnterVrTraining() -> None:
         from automaton_commons.LibCommon import ClickUntil
-        from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
+
+        from zzz_automaton.stage_select.StageSelect import (
+            StageSelect,  # lazy: its class body reads the screen ratio
+        )
 
         Logger.Log("--> EnterVrTraining Start", LogLevel.DEBUG)
 
@@ -195,7 +212,7 @@ class MacroSuites:
         # Preset Selection
         preset = BattleMaster.LoadPreset(BattleMaster.PRESET)
         StageSelect.SelectTeam(preset, False)
-        StageSelect.DeployTeam()
+        StageSelect.DeployTeam(costsBattery=False)
         Sleep(3000)
 
         # Battle Settings
@@ -233,7 +250,9 @@ class MacroSuites:
     # Ridu and Battle Pass. No Training Target or Notorious Hunt rewards, on purpose.
     @staticmethod
     def DoDailiesEnergyPreset(withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> bool:
-        from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
+        from zzz_automaton.stage_select.StageSelect import (
+            StageSelect,  # lazy: its class body reads the screen ratio
+        )
 
         Logger.Log("--------------------------Launching DoDailiesEnergyPreset--------------------------", LogLevel.DEBUG)
         Logger.PrintAscii(asciiArtPreset)
@@ -321,7 +340,9 @@ class MacroSuites:
     # Notorious Hunt rewards. No dailies.
     @staticmethod
     def FarmMats() -> None:
-        from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
+        from zzz_automaton.stage_select.StageSelect import (
+            StageSelect,  # lazy: its class body reads the screen ratio
+        )
 
         gameState = State.GetInstance()
 
@@ -377,7 +398,9 @@ class MacroSuites:
     # mail, combat, then Training Target, Notorious Hunt rewards, Ridu and Battle Pass.
     @staticmethod
     def DoDailiesEnergy(withEndScreen: bool = True):
-        from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
+        from zzz_automaton.stage_select.StageSelect import (
+            StageSelect,  # lazy: its class body reads the screen ratio
+        )
 
         gameState = State.GetInstance()
 

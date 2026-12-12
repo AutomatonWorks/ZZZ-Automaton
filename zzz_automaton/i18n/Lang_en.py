@@ -218,7 +218,7 @@ class Lang_en:
         "gui.keybinds.farm_mats": "Farm mats",
         "gui.keybinds.do_dailies": "Do dailies",
         "gui.keybinds.do_dailies_energy": "Do dailies and battery",
-        "gui.keybinds.do_dailies_energy_preset": "Do dailies and battery (saved stage)",
+        "gui.keybinds.do_dailies_energy_preset": "Do preset stage",
         "gui.keybinds.account_0": "Account 0",
         "gui.keybinds.account_1": "Account 1",
         "gui.keybinds.account_2": "Account 2",

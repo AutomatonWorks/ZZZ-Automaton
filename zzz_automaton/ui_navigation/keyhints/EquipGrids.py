@@ -25,26 +25,26 @@ class EquipGrids:
 
     DISMANTLE_BUTTON = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.DISMANTLE_BUTTON", {
         Resolution.FHD: [2055, 28, 2240, 78, Offset.NONE], Resolution.WUXGA: [2055, 88, 2240, 138, Offset.NONE],
-        Resolution.QHD: [2765, 40, 3010, 100, Offset.NONE],
+        Resolution.QHD: [2765, 40, 3010, 100, Offset.NONE], Resolution.WQXGA: [2765, 120, 3010, 180, Offset.NONE],
     })
     # The blue icon of the Dismantle button: the cheap check before the OCR reads the button.
     DISMANTLE_ICON = PixelDef("0x00BAFF", Position.R, AspectRatio.U, "EquipGrids.DISMANTLE_ICON", {
         Resolution.FHD: [2034, 52, Offset.NONE], Resolution.WUXGA: [2034, 112, Offset.NONE],
-        Resolution.QHD: [2738, 69, Offset.NONE],
+        Resolution.QHD: [2738, 69, Offset.NONE], Resolution.WQXGA: [2738, 149, Offset.NONE],
     })
     RECYCLE_BUTTON = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.RECYCLE_BUTTON", {
         Resolution.FHD: [2324, 28, 2492, 78, Offset.NONE], Resolution.WUXGA: [2324, 88, 2492, 138, Offset.NONE],
-        Resolution.QHD: [3125, 40, 3350, 100, Offset.NONE],
+        Resolution.QHD: [3125, 40, 3350, 100, Offset.NONE], Resolution.WQXGA: [3125, 120, 3350, 180, Offset.NONE],
     })
     # The blue icon of the Recycle button; the disc screen has its orange Customization icon there.
     RECYCLE_ICON = PixelDef("0x00BAFF", Position.R, AspectRatio.U, "EquipGrids.RECYCLE_ICON", {
         Resolution.FHD: [2289, 52, Offset.NONE], Resolution.WUXGA: [2289, 112, Offset.NONE],
-        Resolution.QHD: [3079, 69, Offset.NONE],
+        Resolution.QHD: [3079, 69, Offset.NONE], Resolution.WQXGA: [3079, 149, Offset.NONE],
     })
 
     KEY_HINT = PixelDef("", Position.R, AspectRatio.U, "EquipGrids.KEY_HINT", {
         Resolution.FHD: [1681, 51, Offset.NONE], Resolution.WUXGA: [1681, 111, Offset.NONE],
-        Resolution.QHD: [2268, 69, Offset.NONE],
+        Resolution.QHD: [2268, 69, Offset.NONE], Resolution.WQXGA: [2268, 149, Offset.NONE],
     })
 
     # Disc screen buttons; the middle one reads Replace or Remove depending on the selected disc.

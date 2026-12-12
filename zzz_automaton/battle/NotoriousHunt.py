@@ -15,6 +15,7 @@ from automaton_commons.screen.ScreenNav import (
     ScreenNavError,
 )
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import SetTimer, Sleep
 from zzz_automaton.battle import Battle as battle_module
@@ -245,7 +246,8 @@ class NotoriousHunt(LibBattle):
                 if cls.WEEKLY_CHALLENGE.Wait(1001, 10):
                     Click(cls.WEEKLY_CHALLENGE)
                     Sleep(400)
-                    Click(cls.CLAIM_ALL)
+                    if not DryRun.Skip("claim the Notorious Hunt weekly rewards", cls.CLAIM_ALL):
+                        Click(cls.CLAIM_ALL)
                     GlobalReport.AddItem("done", Report.NOTOHUNT)
                 Logger.Log("<---- ClaimNotoriousHuntRewards End", LogLevel.DEBUG)
                 return
@@ -253,7 +255,8 @@ class NotoriousHunt(LibBattle):
                 Logger.Log("-- Called after notoHunt!", LogLevel.DEBUG)
                 Click(cls.EXCLAMATION)
                 Sleep(400)
-                Click(cls.CLAIM_ALL)
+                if not DryRun.Skip("claim the Notorious Hunt rewards", cls.CLAIM_ALL):
+                    Click(cls.CLAIM_ALL)
                 GlobalReport.AddItem("done", Report.NOTOHUNT)
             else:
                 GlobalReport.AddItem("locked", Report.NOTOHUNT, Report.ALREADY_CLAIMED)

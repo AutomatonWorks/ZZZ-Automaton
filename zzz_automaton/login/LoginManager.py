@@ -18,11 +18,11 @@ class LoginManager(LoginCore):
     })
     COGWHEEL = PixelDef("0x313131", Position.R, AspectRatio.U, "Login.COGWHEEL", {
         Resolution.FHD: [2398, 850, Offset.SCREEN_RATIO.Neg()], Resolution.WUXGA: [2398, 931, Offset.SCREEN_RATIO.Neg()],
-        Resolution.QHD: [3222, 1133, Offset.SCREEN_RATIO.Neg()]
+        Resolution.QHD: [3222, 1133, Offset.SCREEN_RATIO.Neg()], Resolution.WQXGA: [3343, 1241, Offset.NONE]
     })
     ACCOUNT_SWITCHER = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Login.ACCOUNT_SWITCHER", {
         Resolution.FHD: [2400, 1005, Offset.SCREEN_RATIO.Neg()], Resolution.WUXGA: [2400, 1103, Offset.SCREEN_RATIO.Neg()],
-        Resolution.QHD: [3225, 1340, Offset.SCREEN_RATIO.Neg()]
+        Resolution.QHD: [3225, 1340, Offset.SCREEN_RATIO.Neg()], Resolution.WQXGA: [3225, 1471, Offset.SCREEN_RATIO.Neg()]
     })
     CONFIRM_SWITCH = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Login.CONFIRM_SWITCH", {
         Resolution.FHD: [1325, 644, Offset.NONE],
