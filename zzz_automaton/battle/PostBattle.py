@@ -4,7 +4,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import SetTimer, Sleep
+from yorha import SetTimer, Sleep, TickCount
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.Constants import CombatStatus, Vector
 from zzz_automaton.screen.Offset import Offset
@@ -27,6 +27,7 @@ class PostBattle:
     # the results screen takes clicks only once its buttons finish sliding in
     LEAVE_RESULT_RETRY_MS = 1000
     LEAVE_RESULT_TIMEOUT = 10000
+    DIALOG_CHECK_MS = 50
     # the game allows 3 rewinds; the death after them retreats
     MAX_RETRIES = 3
 
@@ -169,9 +170,33 @@ class PostBattle:
                     return CombatStatus.BATTLE_TRIAL_PAUSE
 
     @classmethod
+    def IsConfirmDialogShown(cls):
+        # both buttons of a dialog must show: a lone green pixel can belong to the result screen
+        twoOptions = Confirm.OPTIONS_2.Wait(cls.DIALOG_CHECK_MS, 0, False) and Confirm.OPTIONS_2_CANCEL.Wait(cls.DIALOG_CHECK_MS, 0, False)
+        threeOptions = Confirm.OPTIONS_3_2.Wait(cls.DIALOG_CHECK_MS, 0, False) and Confirm.OPTIONS_3_3.Wait(cls.DIALOG_CHECK_MS, 0, False)
+        return bool(twoOptions or threeOptions)
+
+    # A click that lands before the buttons settle, or on a reward tile (which opens its detail popup),
+    # leaves the result screen up: click Continue again until it is gone. Stops without clicking
+    # again once a dialog covers it, since a blind click would answer that dialog.
+    @classmethod
+    def ClickContinueUntilLeft(cls, notoriousHunt):
+        start = TickCount()
+        while True:
+            Click(cls.CONTINUE, cls.CLICK_WAIT)
+            Sleep(cls.LEAVE_RESULT_RETRY_MS)
+            if not cls.RESULT_SCREEN.Wait(100, 0, LoggerModule.LOG_WAIT):
+                return
+            if BatteryCheck.IsRestoreDialogShown() or (notoriousHunt and cls.IsConfirmDialogShown()):
+                return
+            if (TickCount() - start) >= cls.LEAVE_RESULT_TIMEOUT:
+                raise RuntimeError(f"PostBattle.RESULT_SCREEN still present after {cls.LEAVE_RESULT_TIMEOUT} ms of clicking on -> PostBattle.CONTINUE!")
+
+    @classmethod
     def ContinueToNextRun(cls):
-        Click(cls.CONTINUE, cls.CLICK_WAIT)
-        if State.GetInstance().GetStageTypeID() != StageType.NOTORIOUS_HUNT:
+        notoriousHunt = (State.GetInstance().GetStageTypeID() == StageType.NOTORIOUS_HUNT)
+        cls.ClickContinueUntilLeft(notoriousHunt)
+        if not notoriousHunt:
             return
         # the restore dialog's Confirm sits inside the 2-options search strip: clicking it blind
         # restores from the game's preselected Backup Battery Charge instead of the refill budget
