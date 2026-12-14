@@ -7,13 +7,11 @@ from zzz_automaton.utils.Lock import Lock
 
 # x2/x3 drop-bonus events (the calendar's bounties and their "multiplier") and the stages they boost
 class Bounty:
-    PLATING_STAGE = 4
-
     # stages: lone [typeID, stageID] pairs boosted without their whole type
     RULES = {
         "AdvancedBounty": {
             "types": [StageType.AREA_PATROL],
-            "stages": [[StageType.BASIC_MATERIAL, PLATING_STAGE]],
+            "stages": [],
         },
         "DataBounty": {
             "types": [StageType.BASIC_MATERIAL, StageType.AGENT_PROMOTION, StageType.WENGINE_MODIFICATION,
@@ -71,7 +69,7 @@ class Bounty:
     def Badge(multiplier) -> str:
         return f"x{multiplier}" if (multiplier > 0) else ""
 
-    # {"types":{"1":"x2"},"stages":{"2:4":"x2"}}, boosted rows only
+    # {"types":{"1":"x2"},"stages":{"1:4":"x2"}}, boosted rows only
     @classmethod
     def BadgesJson(cls, active: dict) -> dict:
         types = {}

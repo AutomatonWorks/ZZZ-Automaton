@@ -66,6 +66,16 @@ def test_FarmingABoostedStageClearsTheBadgesForToday(host):
     assert Bounty.ActiveMultipliers() == {}
 
 
+# Advanced Bounty doubles Area Patrol only; Plating Agent Specialization is Combat Simulation (Data Bounty)
+def test_AdvancedBountyLeavesPlatingAgentUnboosted(host):
+    WriteCalendar([Event("AdvancedBounty", -HOUR, HOUR)])
+    platingStage = 4
+    active = Bounty.ActiveMultipliers()
+    assert Bounty.TypeMultiplier(active, StageType.BASIC_MATERIAL) == 0
+    Bounty.MarkFarmed(StageType.BASIC_MATERIAL, platingStage)
+    assert Bounty.ActiveMultipliers() == {"AdvancedBounty": 2}
+
+
 def test_ReminderListsLiveBountiesWithTheirOwnTexts(reminders):
     WriteCalendar([Event("DataBounty", -HOUR, HOUR), Event("AdvancedBounty", -HOUR, HOUR)])
     text = Reminder.CheckReminders()
