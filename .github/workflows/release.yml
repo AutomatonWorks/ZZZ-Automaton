@@ -1,5 +1,7 @@
 # Manual only: Actions > Release > Run workflow, or Automaton: Release... in VS Code.
-# Tests, builds the exe and publishes it as release v<zzz_automaton/VERSION>; a version already released is refused.
+# Tests, builds the exe and publishes it as release v<zzz_automaton/VERSION>. The notes record the commons, GUI and Yorha
+# commits it was built on: a version already released is bumped to the next patch when one of them moved on since,
+# and refused when none did.
 name: Release
 
 on:
@@ -7,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: release
@@ -45,13 +48,40 @@ jobs:
 
       - name: Version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_FILE: zzz_automaton/VERSION
         run: |
-          $tag = "v" + (Get-Content zzz_automaton/VERSION -Raw).Trim()
-          git ls-remote --exit-code --tags origin "refs/tags/$tag" | Out-Null
-          if ($LASTEXITCODE -eq 0) {
-            throw "$tag is already released: bump zzz_automaton/VERSION first"
+          $built = ("commons", "GUI", "Yorha" | ForEach-Object { "$_ " + (git -C "../$_" rev-parse HEAD) }) -join "`n"
+          $version = (Get-Content $env:VERSION_FILE -Raw).Trim()
+          $target = $env:GITHUB_SHA
+          git ls-remote --exit-code --tags origin "refs/tags/v$version" | Out-Null
+          $released = ($LASTEXITCODE -eq 0)
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($released) {
+            $notes = (gh release view "v$version" --json body --jq .body).Replace("`r", "").Trim()
+            if ($notes -eq $built) {
+              throw "v$version is already released and commons, GUI and Yorha have not moved since: bump $env:VERSION_FILE first"
+            }
+            $parts = $version.Split(".")
+            $parts[-1] = [string]([int]$parts[-1] + 1)
+            $version = $parts -join "."
+            [IO.File]::WriteAllText("$PWD/$env:VERSION_FILE", "$version`n")
+            $title = "${version}: rebuilt on newer commons, GUI or Yorha"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam $title
+            # main takes changes through PRs only: the bump goes through one and is merged at once
+            $branch = "release-$version"
+            git push -q origin "HEAD:refs/heads/$branch"
+            gh pr create --base main --head $branch --title $title --body ""
+            gh pr merge $branch --rebase --delete-branch
+            git fetch -q origin main
+            $target = git rev-parse FETCH_HEAD
           }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP/notes.txt", "$built`n")
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "target=$target" >> $env:GITHUB_OUTPUT
           exit 0
 
       - uses: astral-sh/setup-uv@v6
@@ -71,6 +101,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          TARGET: ${{ steps.version.outputs.target }}
         run: |
           $exe = (Get-ChildItem .compiled/*.exe | Select-Object -First 1).FullName
-          gh release create $env:TAG $exe --title $env:TAG --notes "" --target $env:GITHUB_SHA
+          gh release create $env:TAG $exe --title $env:TAG --notes-file "$env:RUNNER_TEMP/notes.txt" --target $env:TARGET
