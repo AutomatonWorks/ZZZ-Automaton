@@ -56,7 +56,7 @@ class TrainingTarget:
 
             # 2. Scrolling until the target is visibly clickable
             rowsDisplayed = 2
-            scrolls = row - rowsDisplayed
+            scrolls = max(row - rowsDisplayed, 0)
             Logger.Log(f"Scrolling {scrolls} times.", LogLevel.VERBOSE)
             Sleep(500)
             MouseWheel("WheelDown", scrolls)

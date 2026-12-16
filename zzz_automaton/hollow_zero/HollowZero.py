@@ -39,7 +39,12 @@ class HollowZero:
         Resolution.FHD: [2300, 25, Offset.NONE], Resolution.WUXGA: [2300, 85, Offset.NONE],
         Resolution.QHD: [3100, 34, Offset.NONE], Resolution.WQXGA: [3100, 114, Offset.NONE],
     })
-    ZONE_1 = PixelDef("0x78CC00", Position.C, AspectRatio.U, "HollowZero.ZONE_1", {
+    # Zone 01 badge on the Withered Domain map: its colour does not depend on the stages cleared
+    STAGE_MAP = PixelDef("0x7B38D2", Position.C, AspectRatio.U, "HollowZero.STAGE_MAP", {
+        Resolution.FHD: [988, 698, Offset.NONE],
+        Resolution.QHD: [1328, 930, Offset.NONE],
+    })
+    ZONE_1 = PixelDef("", Position.C, AspectRatio.U, "HollowZero.ZONE_1", {
         Resolution.FHD: [985, 836, Offset.NONE],
         Resolution.QHD: [1328, 1116, Offset.NONE],
     })
@@ -47,6 +52,27 @@ class HollowZero:
         Resolution.FHD: [2127, 543, Offset.NONE],
         Resolution.QHD: [2858, 721, Offset.NONE],
     })
+    # The "2500" digits are green once the stage is cleared (or quick completed) and grey before; confirms a quick completion
+    POINTS_2500_CLEARED = PixelDef("0xB9EF01", Position.R, AspectRatio.U, "HollowZero.POINTS_2500_CLEARED", {
+        Resolution.FHD: [2314, 518, 2441, 533, Offset.NONE],
+        Resolution.QHD: [3110, 690, 3280, 710, Offset.NONE],
+    })
+    CLEARED_VARIATION = 40
+    # Bottom-bar label: white while the stage can be quick completed, grey once cleared
+    QUICK_COMPLETE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "HollowZero.QUICK_COMPLETE", {
+        Resolution.FHD: [1771, 1024, 1920, 1035, Offset.NONE],
+        Resolution.QHD: [2380, 1365, 2580, 1380, Offset.NONE],
+    })
+    # Close button of the Quick Complete popup, and its own Quick Complete button
+    QUICK_COMPLETE_POPUP = PixelDef("0xC01C00", Position.C, AspectRatio.U, "HollowZero.QUICK_COMPLETE_POPUP", {
+        Resolution.FHD: [1633, 289, 1693, 326, Offset.NONE],
+        Resolution.QHD: [2195, 385, 2275, 435, Offset.NONE],
+    })
+    QUICK_COMPLETE_CONFIRM = PixelDef("", Position.C, AspectRatio.U, "HollowZero.QUICK_COMPLETE_CONFIRM", {
+        Resolution.FHD: [1501, 770, Offset.NONE],
+        Resolution.QHD: [2017, 1027, Offset.NONE],
+    })
+    QUICK_COMPLETE_TIMEOUT = 15000
     GIVE_UP = PixelDef("0xCB0000", Position.R, AspectRatio.U, "HollowZero.GIVE_UP", {
         Resolution.FHD: [2224, 1018, Offset.NONE],
         Resolution.QHD: [2992, 1360, Offset.NONE]
@@ -62,15 +88,44 @@ class HollowZero:
         Resolution.QHD: [3181, 1371, Offset.NONE],
     })
 
+    # Zone 1 on 2500 picked on the map; the stage list shows whether it is cleared
     @classmethod
-    def HasFarmStageUnlocked(cls):
-        Logger.Log(" +=+=+ HasFarmStageUnlocked +=+=+ ", LogLevel.DEBUG)
-        hasUnlocked = cls.ZONE_1.Wait(2000, 5)
-        if not hasUnlocked:
-            Logger.Log("Unable to continue. Please clear Withered Domain - Zone 1 on 2500 before running this Macro.", LogLevel.ERROR)
-            return False
-        Logger.Log("Stage is unlocked and Macro will procede.", LogLevel.VERBOSE)
-        return True
+    def OpenStage2500(cls):
+        Click(cls.ZONE_1, 500)
+        Click(cls.POINTS_2500, 1000)
+
+    # Any stage can be quick completed with a Service Card: an uncleared 2500 is cleared that way.
+    # None when 2500 is cleared, else why it could not be.
+    @classmethod
+    def EnsureStage2500Cleared(cls):
+        Logger.Log(" +=+=+ EnsureStage2500Cleared +=+=+ ", LogLevel.DEBUG)
+        # a cleared stage greys Quick Complete out
+        if not cls.QUICK_COMPLETE.Wait(1000, 10):
+            return None
+        Logger.Log("Withered Domain - Zone 1 on 2500 is not cleared, quick completing it.", LogLevel.INFO)
+        if DryRun.Skip("quick complete Zone 1 on 2500", cls.QUICK_COMPLETE):
+            return None
+        Click(cls.QUICK_COMPLETE, 300)
+        if not cls.QUICK_COMPLETE_POPUP.Wait(3000, 15):
+            return Report.HOLLOW_ZERO_NOT_CLEARED
+        Click(cls.QUICK_COMPLETE_CONFIRM, 300)
+        return None if cls.WaitForStage2500Cleared() else Report.HOLLOW_ZERO_NOT_CLEARED
+
+    # Closes whatever the quick completion shows; Esc that lands on the map picks the stage again
+    @classmethod
+    def WaitForStage2500Cleared(cls):
+        deadline = TickCount() + cls.QUICK_COMPLETE_TIMEOUT
+        while TickCount() < deadline:
+            Sleep(1000)
+            if cls.POINTS_2500_CLEARED.Wait(300, cls.CLEARED_VARIATION, False):
+                Logger.Log("Zone 1 on 2500 quick completed.", LogLevel.INFO)
+                return True
+            if cls.STAGE_MAP.Wait(300, 5, False):
+                cls.OpenStage2500()
+                continue
+            SendKey("Esc")
+        Logger.Log("Zone 1 on 2500 did not show as cleared after the quick completion.", LogLevel.ERROR)
+        return False
 
     # From anywhere to the Withered Domain stage selection.
     @classmethod
@@ -94,21 +149,23 @@ class HollowZero:
         Logger.Log("Opening Withered Domain", LogLevel.VERBOSE)
         if Back.WaitForBackNormalButton(loadDelay):
             ClickUntil(HollowZero.RIGHT_SIDE, HollowZero.WITHERED_DOMAIN, 500)
-        if not IsInScreen(cls.ZONE_1, 2000, 5):
-            raise ScreenNavError("Couldn't reach the Hollow Zero stage selection (or Withered Domain - Zone 1 on 2500 is not cleared)")
+        if not IsInScreen(cls.STAGE_MAP, 2000, 5):
+            raise ScreenNavError("Couldn't reach the Hollow Zero stage selection")
         Logger.Log("NavigateToHZ End", LogLevel.DEBUG)
 
     # From the Withered Domain stage selection into the run. Quitting a run comes back here.
+    # None once deployed, else why the stage could not be selected.
     @classmethod
     def SelectHZStage(cls):
         Logger.Log("SelectHZStage Start", LogLevel.DEBUG)
 
         # 3. Selecting the Stage
-        if not cls.HasFarmStageUnlocked():
-            return False
         # TODO: Consider adding more waits here if unreliable
-        Click(cls.ZONE_1, 500)
-        Click(cls.POINTS_2500, 1000)
+        cls.OpenStage2500()
+        failure = cls.EnsureStage2500Cleared()
+        if failure:
+            Logger.Log(f"Unable to continue: {failure}", LogLevel.ERROR)
+            return failure
         Click(cls.NEXT, 500)
 
         # TODO: Consider adding a way to check for the selected "Team"
@@ -118,7 +175,7 @@ class HollowZero:
         Confirm.OPTIONS_2.Click(300)
 
         Logger.Log("SelectHZStage End", LogLevel.DEBUG)
-        return True
+        return None
 
     # `runs` 0 keeps going until something fails.
     @classmethod
@@ -139,8 +196,9 @@ class HollowZero:
                 # a killed game reopens asking to resume the run: only from the stage selection is it safe
                 with Uninterruptible(f"Hollow Zero run {done + 1}"):
                     StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
-                    if not cls.SelectHZStage():
-                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", stage selection failed")
+                    failure = cls.SelectHZStage()
+                    if failure:
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", " + failure)
                         return False
                     StatusOverlay.Step(MazeNavigation.stepPrefix + "In the maze")
                     if not MazeNavigation.Run(False, cls.REWARDS_PER_RUN):
@@ -189,7 +247,7 @@ class HollowZero:
         deadline = start + cls.QUIT_TIMEOUT
         completeClicks = 0
         while TickCount() < deadline:
-            if cls.ZONE_1.Wait(300, 5, False):
+            if cls.STAGE_MAP.Wait(300, 5, False):
                 Logger.Log(f"Stage selection back after {TickCount() - start} ms and {completeClicks} Complete clicks", LogLevel.DEBUG)
                 return True
             if cls.COMPLETE.Wait(300, 0, False):

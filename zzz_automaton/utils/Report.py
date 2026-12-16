@@ -30,6 +30,7 @@ class Report(ReportCore):
     ALREADY_CLAIMED = "already claimed"
     NOTHING_TO_CLAIM = "nothing to claim"
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
+    HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
