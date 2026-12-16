@@ -95,7 +95,7 @@ class Outposts:
             Resolution.FHD: [350, 400, Offset.NONE],
             Resolution.QHD: [350, 400, Offset.NONE]
         })
-        CLOSE_COMMISSION = PixelDef("0XC01C00", Position.L, AspectRatio.U, "Commission.CLOSE_COMMISSION", {
+        CLOSE_COMMISSION = PixelDef("0XC01C00", Position.C, AspectRatio.U, "Commission.CLOSE_COMMISSION", {
             Resolution.FHD: [1913, 272, Offset.NONE],
             Resolution.QHD: [2550, 363, Offset.NONE]
         })
