@@ -73,24 +73,29 @@ class Team:
             # Third of her 3 balls; the balls pulse when filled, so only the empty shade is stable
             REMIELLE_LAST_BALL_EMPTY = PixelDef("0x2C303E", Position.L, AspectRatio.U, "ActiveResource.REMIELLE_LAST_BALL_EMPTY", {
                 Resolution.FHD: [192, 135, Offset.NONE],
-                Resolution.QHD: [256, 180, Offset.NONE]
+                Resolution.QHD: [256, 180, Offset.NONE],
+                Resolution.WQXGA: [256, 180, Offset.NONE]
             })
             # Right end of her bar: stays the empty shade until the bar is full
             REMIELLE_BAR_END_EMPTY = PixelDef("0x2C303E", Position.L, AspectRatio.U, "ActiveResource.REMIELLE_BAR_END_EMPTY", {
                 Resolution.FHD: [204, 121, Offset.NONE],
-                Resolution.QHD: [272, 161, Offset.NONE]
+                Resolution.QHD: [272, 161, Offset.NONE],
+                Resolution.WQXGA: [272, 161, Offset.NONE]
             })
             MIYABI_FULL = PixelDef("0xE8FFFF", Position.L, AspectRatio.U, "ActiveResource.MIYABI_FULL", {
                 Resolution.FHD: [230, 124, Offset.NONE],
-                Resolution.QHD: [309, 165, Offset.NONE]
+                Resolution.QHD: [309, 165, Offset.NONE],
+                Resolution.WQXGA: [309, 165, Offset.NONE]
             })
             YSG_FULL = PixelDef("0xFFFFFF", Position.L, AspectRatio.U, "ActiveResource.YSG_FULL", {
                 Resolution.FHD: [217, 130, Offset.NONE],
-                Resolution.QHD: [289, 173, Offset.NONE]
+                Resolution.QHD: [289, 173, Offset.NONE],
+                Resolution.WQXGA: [289, 173, Offset.NONE]
             })
             YSG_FRAME = PixelDef("0x4F5064", Position.L, AspectRatio.U, "ActiveResource.YSG_FRAME", {
                 Resolution.FHD: [250, 131, Offset.NONE],
-                Resolution.QHD: [333, 175, Offset.NONE, "0x4B4C5D"]
+                Resolution.QHD: [333, 175, Offset.NONE, "0x4B4C5D"],
+                Resolution.WQXGA: [333, 175, Offset.NONE, "0x4B4C5D"]
             })
             VERDICT = PixelDef("0x404040", Position.L, AspectRatio.U, "ActiveResource.VERDICT", {
                 Resolution.FHD: [382,  73, Offset.NONE],
@@ -123,34 +128,41 @@ class Team:
         class ActiveResource:
             ASTRA = PixelDef("0xFFFFFF", Position.L, AspectRatio.U, "ActiveResource.ASTRA", {
                 Resolution.FHD: [138, 126, Offset.NONE],
-                Resolution.QHD: [185, 168, Offset.NONE]
+                Resolution.QHD: [185, 168, Offset.NONE],
+                Resolution.WQXGA: [185, 168, Offset.NONE]
             })
             VEIL_100 = PixelDef("0x272A2A", Position.L, AspectRatio.U, "ActiveResource.VEIL_100", {
                 Resolution.FHD: [220, 123, Offset.NONE],
-                Resolution.QHD: [296, 164, Offset.NONE]
+                Resolution.QHD: [296, 164, Offset.NONE],
+                Resolution.WQXGA: [296, 164, Offset.NONE]
             })
             VEIL_75 = PixelDef("0x272A2A", Position.L, AspectRatio.U, "ActiveResource.VEIL_75", {
                 Resolution.FHD: [199, 123, Offset.NONE],
-                Resolution.QHD: [267, 164, Offset.NONE]
+                Resolution.QHD: [267, 164, Offset.NONE],
+                Resolution.WQXGA: [267, 164, Offset.NONE]
             })
             # Right end of the first Windbloom section (90 of 135): empty shade until she can hold E
             # Right end of the long Pyre section (90 of 120): empty shade until she can hold Basic for Purifying Flame
             PHOENIX_PYRE_90_EMPTY = PixelDef("0x262B29", Position.L, AspectRatio.U, "ActiveResource.PHOENIX_PYRE_90_EMPTY", {
                 Resolution.FHD: [183, 125, Offset.NONE],
-                Resolution.QHD: [244, 167, Offset.NONE]
+                Resolution.QHD: [244, 167, Offset.NONE],
+                Resolution.WQXGA: [244, 167, Offset.NONE]
             })
             # Round dot at the end of her gauge: lit while she holds an Ascension (free Blazing Slash)
             PHOENIX_ASCENSION_EMPTY = PixelDef("0x262B29", Position.L, AspectRatio.U, "ActiveResource.PHOENIX_ASCENSION_EMPTY", {
                 Resolution.FHD: [213, 125, Offset.NONE],
-                Resolution.QHD: [284, 167, Offset.NONE]
+                Resolution.QHD: [284, 167, Offset.NONE],
+                Resolution.WQXGA: [284, 167, Offset.NONE]
             })
             VELINA_WINDBLOOM_90_EMPTY = PixelDef("0x313234", Position.L, AspectRatio.U, "ActiveResource.VELINA_WINDBLOOM_90_EMPTY", {
                 Resolution.FHD: [173, 126, Offset.NONE],
-                Resolution.QHD: [230, 169, Offset.NONE]
+                Resolution.QHD: [230, 169, Offset.NONE],
+                Resolution.WQXGA: [230, 169, Offset.NONE]
             })
             VEIL_0 = PixelDef("0x272A2A", Position.L, AspectRatio.U, "ActiveResource.VEIL_0", {
                 Resolution.FHD: [140, 123, Offset.NONE],
-                Resolution.QHD: [188, 164, Offset.NONE]
+                Resolution.QHD: [188, 164, Offset.NONE],
+                Resolution.WQXGA: [188, 164, Offset.NONE]
             })
 
         class OffFieldResource:

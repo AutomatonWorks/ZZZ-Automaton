@@ -30,12 +30,14 @@ class Game:
         # The C letter of character button when the BP when SE is available:
         ICON_1 = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Game.Character.ICON_1", {
             Resolution.FHD: [1920, 134, Offset.NONE],
-            Resolution.QHD: [2588, 179, Offset.NONE]
+            Resolution.QHD: [2588, 179, Offset.NONE],
+            Resolution.WQXGA: [2588, 179, Offset.NONE]
         })
         # The C letter of character button when BP is available and SE is >NOT< available:
         ICON_2 = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Game.Character.ICON_2", {
             Resolution.FHD: [2008, 134, Offset.NONE],
-            Resolution.QHD: [2702, 179, Offset.NONE]
+            Resolution.QHD: [2702, 179, Offset.NONE],
+            Resolution.WQXGA: [2702, 179, Offset.NONE]
         })
 
     class BP:
