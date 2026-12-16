@@ -19,7 +19,7 @@ class Key(KeyCore):
     Characters = _KeyProperty("characters_key", "c")
     Events = _KeyProperty("events_key", "F1")
     Compendium = _KeyProperty("compendium_key", "F2")
-    BattlePass = _KeyProperty("battlepass_key", "F4")
+    BattlePass = _KeyProperty("battlepass_key", "F3")
     Bag = _KeyProperty("bag_key", "b")
     InterKnot = _KeyProperty("inter_knot_key", "j")
     PlaybackSpeed = _KeyProperty("playback_speed_key", "t")

@@ -80,7 +80,7 @@ CONF = IniFile(
             Key("characters_key", "c"),
             Key("events_key", "F1"),
             Key("compendium_key", "F2"),
-            Key("battlepass_key", "F4"),
+            Key("battlepass_key", "F3"),
             Key("bag_key", "b"),
             Key("inter_knot_key", "j"),
             Key("playback_speed_key", "t"),

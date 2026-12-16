@@ -58,7 +58,7 @@ These must be the same as in the game.
 | Characters | `C` |
 | Events | `F1` |
 | Compendium | `F2` |
-| Battle Pass | `F4` |
+| Battle Pass | `F3` |
 | Bag | `B` |
 | Inter-Knot | `J` |
 | Playback speed | `T` |
