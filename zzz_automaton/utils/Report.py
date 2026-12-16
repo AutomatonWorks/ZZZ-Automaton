@@ -33,6 +33,7 @@ class Report(ReportCore):
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
+    OUTPOSTS_NONE_JOINED = "no outposts joined: join one on the Inter-Knot to get commissions"
 
     DAILIES_ENERGY = "Do dailies and battery"
     DAILIES_ENERGY_PRESET = "Do preset stage"

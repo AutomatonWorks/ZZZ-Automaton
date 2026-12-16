@@ -61,10 +61,18 @@ class Outposts:
             Resolution.FHD: [2094, 1017, Offset.NONE],
             Resolution.QHD: [2814, 1356, Offset.NONE]
         })
+        # Hard Commission with MAX_OUTPOST_ROWS rows of joined outposts above it; fewer rows move it up
         LAST_OBJECTIVE = PixelDef("0x1C1C1C", Position.R, AspectRatio.U, "Filter.LAST_OBJECTIVE", {
             Resolution.FHD: [2068,  728, Offset.NONE],
             Resolution.QHD: [2779, 971, Offset.NONE]
         })
+        # Left edge of the first joined outpost button, clear of its label
+        FIRST_OUTPOST = PixelDef("", Position.R, AspectRatio.U, "Filter.FIRST_OUTPOST", {
+            Resolution.FHD: [1952, 323, Offset.NONE],
+            Resolution.QHD: [2630, 430, Offset.NONE]
+        })
+        # Two outposts per row, 10 outposts at most
+        MAX_OUTPOST_ROWS = 5
 
     # set here: a nested class body can't see Filter
     State.NH_FILTER = Filter.States.DISABLED
@@ -177,6 +185,7 @@ class Outposts:
             Click(position)
             Sleep(600)
 
+    # False when the filter shows no joined outposts: without one the board has no commissions
     @classmethod
     def OpenAndFilterIntelBoard(cls):
         Logger.Log("+=+=+ OpenAndFilterIntelBoard +=+=+", LogLevel.DEBUG)
@@ -188,18 +197,40 @@ class Outposts:
         # If everything is true that means that we toggled the status of the filters
         # at least once and we know they are in a good state
         if nhStatus and hcStatus and ecStatus:
-            return
+            return True
 
         cls.OpenIntelBoardFilter()
-        cls.DisableAllOutpostFilters()
-        cls.FilterByCommission()
+        if IsInScreen(cls.Filter.RESET, 1000):
+            outpostRows = cls.CountOutpostRows()
+            if outpostRows == 0:
+                Logger.Log("No outposts joined, there are no commissions to take.", LogLevel.WARN)
+                cls.BackToIntelBoard(10, 1000)
+                return False
+            cls.DisableAllOutpostFilters(outpostRows)
+            cls.FilterByCommission(outpostRows)
         cls.BackToIntelBoard(10, 1000)
+        return True
+
+    # Rows of joined outposts in the filter panel: the first one past the last row lands on the Objective header
+    @classmethod
+    def CountOutpostRows(cls):
+        x0, y0 = cls.Filter.FIRST_OUTPOST.GetCoords()
+        buttonStates = (cls.Filter.States.ENABLED, cls.Filter.States.DISABLED)
+        rows = 0
+        while rows < cls.Filter.MAX_OUTPOST_ROWS:
+            y = y0 + (rows * Offset.FILTER_ROW.Get())
+            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y]))) not in buttonStates:
+                break
+            rows += 1
+        Logger.Log(f"Found {rows} rows of joined outposts in the filter", LogLevel.DEBUG)
+        return rows
 
     @classmethod
-    def FindLastFilterOption(cls):
+    def FindLastFilterOption(cls, outpostRows):
         Logger.Log("+=+=+ FindLastFilterOption +=+=+", LogLevel.DEBUG)
+        missingRows = cls.Filter.MAX_OUTPOST_ROWS - outpostRows
         x0 = cls.Filter.LAST_OBJECTIVE.GetCoords()[0]
-        y0 = cls.Filter.LAST_OBJECTIVE.GetCoords()[1]
+        y0 = cls.Filter.LAST_OBJECTIVE.GetCoords()[1] - (missingRows * Offset.FILTER_ROW.Get())
 
         lastFilter = SimpleNamespace(coords=[x0, y0])
         lfColor = GetColor(lastFilter)
@@ -209,53 +240,51 @@ class Outposts:
         return [x0, y0]
 
     @classmethod
-    def FilterByCommission(cls):
+    def FilterByCommission(cls, outpostRows):
         Logger.Log("+=+=+ FilterByCommission +=+=+", LogLevel.DEBUG)
-        if IsInScreen(cls.Filter.RESET, 1000):
-            lastFilterOption = cls.FindLastFilterOption()
+        lastFilterOption = cls.FindLastFilterOption(outpostRows)
 
-            # HC
-            x0 = lastFilterOption[0]
-            y0 = lastFilterOption[1]
-            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.ENABLED:
-                cls.State.HC_FILTER = cls.Filter.States.DISABLED
-                Click([x0, y0], 200)
-                Logger.Log(f"Setting HC Filter at [{x0},{y0}] to {cls.State.HC_FILTER['text']}", LogLevel.INFO)
+        # HC
+        x0 = lastFilterOption[0]
+        y0 = lastFilterOption[1]
+        if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.ENABLED:
+            cls.State.HC_FILTER = cls.Filter.States.DISABLED
+            Click([x0, y0], 200)
+            Logger.Log(f"Setting HC Filter at [{x0},{y0}] to {cls.State.HC_FILTER['text']}", LogLevel.INFO)
 
-            # EC
-            x0 = lastFilterOption[0] + Offset.FILTER_COLUMN.Get()
-            y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
-            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
-                cls.State.EC_FILTER = cls.Filter.States.ENABLED
-                Click([x0, y0], 200)
-                Logger.Log(f"Setting EC Filter at [{x0},{y0}] to {cls.State.EC_FILTER['text']}", LogLevel.INFO)
+        # EC
+        x0 = lastFilterOption[0] + Offset.FILTER_COLUMN.Get()
+        y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
+        if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
+            cls.State.EC_FILTER = cls.Filter.States.ENABLED
+            Click([x0, y0], 200)
+            Logger.Log(f"Setting EC Filter at [{x0},{y0}] to {cls.State.EC_FILTER['text']}", LogLevel.INFO)
 
-            # NH
-            x0 = lastFilterOption[0]
-            y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
-            if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
-                cls.State.NH_FILTER = cls.Filter.States.ENABLED
-                Click([x0, y0], 200)
-                Logger.Log(f"Setting NH Filter at [{x0},{y0}] to {cls.State.NH_FILTER['text']}", LogLevel.INFO)
+        # NH
+        x0 = lastFilterOption[0]
+        y0 = lastFilterOption[1] - Offset.FILTER_ROW.Get()
+        if cls.GetFilterStateByColor(GetColor(SimpleNamespace(coords=[x0, y0]))) is cls.Filter.States.DISABLED:
+            cls.State.NH_FILTER = cls.Filter.States.ENABLED
+            Click([x0, y0], 200)
+            Logger.Log(f"Setting NH Filter at [{x0},{y0}] to {cls.State.NH_FILTER['text']}", LogLevel.INFO)
 
     @classmethod
-    def DisableAllOutpostFilters(cls):
+    def DisableAllOutpostFilters(cls, outpostRows):
         Logger.Log("+=+=+ DisableAllOutpostFilters +=+=+", LogLevel.DEBUG)
-        if IsInScreen(cls.Filter.RESET, 1000):
-            lastFilterOption = cls.FindLastFilterOption()
-            initialPosition = [lastFilterOption[0], lastFilterOption[1] - Offset.OBJECTIVE_OUTPOST_OFFSET.Get()]
-            enabledColor = cls.Filter.States.ENABLED["color"]
+        lastFilterOption = cls.FindLastFilterOption(outpostRows)
+        initialPosition = [lastFilterOption[0], lastFilterOption[1] - Offset.OBJECTIVE_OUTPOST_OFFSET.Get()]
+        enabledColor = cls.Filter.States.ENABLED["color"]
 
-            # the filter rows go upwards from the last option
-            for row in range(1, 6):
-                for col in range(1, 3):
-                    cell = GridCell(initialPosition, col, row, Offset.FILTER_COLUMN.Get(), -Offset.FILTER_ROW.Get())
-                    x0, y0 = cell[0], cell[1]
-                    outpost = SimpleNamespace(coords=[x0, y0])
-                    outpostColor = GetColor(outpost)
-                    if outpostColor == enabledColor:
-                        Logger.Log(f"Disabling Outpost at [{x0},{y0}] to Disabled", LogLevel.INFO)
-                        Click([x0, y0], 25)
+        # the filter rows go upwards from the last option
+        for row in range(1, outpostRows + 1):
+            for col in range(1, 3):
+                cell = GridCell(initialPosition, col, row, Offset.FILTER_COLUMN.Get(), -Offset.FILTER_ROW.Get())
+                x0, y0 = cell[0], cell[1]
+                outpost = SimpleNamespace(coords=[x0, y0])
+                outpostColor = GetColor(outpost)
+                if outpostColor == enabledColor:
+                    Logger.Log(f"Disabling Outpost at [{x0},{y0}] to Disabled", LogLevel.INFO)
+                    Click([x0, y0], 25)
 
     # ==============================================
     # Outpost Farming functions

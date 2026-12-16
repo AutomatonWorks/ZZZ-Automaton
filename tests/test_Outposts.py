@@ -54,16 +54,80 @@ def test_DisableAllOutpostFiltersClicksOnlyEnabledCells(board, monkeypatch):
         FILTER_ROW = FakeOffset(50)
 
     monkeypatch.setattr(OutpostsModule, "Offset", Offsets)
-    monkeypatch.setattr(OutpostsModule, "IsInScreen", lambda pixels, delay=1250, variation=0, log=None: True)
-    monkeypatch.setattr(Outposts, "FindLastFilterOption", classmethod(lambda cls: [1000, 900]))
+    monkeypatch.setattr(Outposts, "FindLastFilterOption", classmethod(lambda cls, outpostRows: [1000, 900]))
     enabled = {(1300, 750), (1000, 600)}
 
     def Color(point):
         return States.ENABLED["color"] if tuple(point.coords) in enabled else States.DISABLED["color"]
 
     monkeypatch.setattr(OutpostsModule, "GetColor", Color)
-    Outposts.DisableAllOutpostFilters()
+    Outposts.DisableAllOutpostFilters(5)
     assert sorted(tuple(position) for position in board) == sorted(enabled)
+
+
+class Offsets:
+    OBJECTIVE_OUTPOST_OFFSET = FakeOffset(200)
+    FILTER_COLUMN = FakeOffset(300)
+    FILTER_ROW = FakeOffset(77)
+
+
+def FilterPanel(monkeypatch, outpostRows, enabled=()):
+    """Fakes the filter panel: outpost rows of buttons from y 430 down, the Objective header after them, HC at 971 with 5 rows."""
+    monkeypatch.setattr(OutpostsModule, "Offset", Offsets)
+    monkeypatch.setattr(OutpostsModule, "IsInScreen", lambda pixels, delay=1250, variation=0, log=None: True)
+    monkeypatch.setattr(Outposts.Filter.FIRST_OUTPOST, "GetCoords", lambda: [900, 430])
+    monkeypatch.setattr(Outposts.Filter.LAST_OBJECTIVE, "GetCoords", lambda: [1000, 971])
+    rowsY = [430 + (row * 77) for row in range(outpostRows)]
+    objectiveY = (971 - ((5 - outpostRows) * 77)) - 77
+    objectives = {(1000, objectiveY), (1300, objectiveY)}
+
+    def Color(point):
+        x, y = point.coords
+        if tuple(point.coords) in enabled:
+            return States.ENABLED["color"]
+        if ((x == 900) and (y in rowsY)) or (tuple(point.coords) in objectives):
+            return States.DISABLED["color"]
+        return "0x8E8E8E"
+
+    monkeypatch.setattr(OutpostsModule, "GetColor", Color)
+
+
+@pytest.mark.parametrize("outpostRows", [1, 3, 5])
+def test_OutpostRowsAreCountedUpToTheObjectiveHeader(board, monkeypatch, outpostRows):
+    FilterPanel(monkeypatch, outpostRows)
+    assert Outposts.CountOutpostRows() == outpostRows
+
+
+def test_HardCommissionMovesUpWithFewerOutposts(board, monkeypatch):
+    FilterPanel(monkeypatch, 1)
+    assert Outposts.FindLastFilterOption(Outposts.CountOutpostRows()) == [1000, 971 - (4 * 77)]
+
+
+def test_DisableAllOutpostFiltersOnlyScansJoinedRows(board, monkeypatch):
+    # With 2 rows the bottom outpost row is at 740 - 200; a blue pixel 3 rows up is not an outpost
+    lastRowY = (971 - (3 * 77)) - 200
+    FilterPanel(monkeypatch, 2, enabled={(1300, lastRowY), (1000, lastRowY - (3 * 77))})
+    Outposts.DisableAllOutpostFilters(Outposts.CountOutpostRows())
+    assert [tuple(position) for position in board] == [(1300, lastRowY)]
+
+
+def test_NoOutpostsJoinedLeavesTheFilterUntouched(board, monkeypatch):
+    FilterPanel(monkeypatch, 0)
+    monkeypatch.setattr(Outposts, "OpenIntelBoardFilter", classmethod(lambda cls: None))
+    monkeypatch.setattr(Outposts, "BackToIntelBoard", classmethod(lambda cls, loops=10, delay=500: None))
+
+    assert Outposts.OpenAndFilterIntelBoard() is False
+    assert board == []
+
+
+def test_JoinedOutpostsGetFiltered(board, monkeypatch):
+    FilterPanel(monkeypatch, 1)
+    monkeypatch.setattr(Outposts, "OpenIntelBoardFilter", classmethod(lambda cls: None))
+    monkeypatch.setattr(Outposts, "BackToIntelBoard", classmethod(lambda cls, loops=10, delay=500: None))
+
+    assert Outposts.OpenAndFilterIntelBoard() is True
+    assert Outposts.State.NH_FILTER is States.ENABLED
+    assert Outposts.State.EC_FILTER is States.ENABLED
 
 
 def test_WeeklyCapPopupTextSetsTheCap(board, monkeypatch):

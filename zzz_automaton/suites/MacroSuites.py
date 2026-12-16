@@ -102,7 +102,12 @@ class MacroSuites:
             # Proceed if intel board has been reached
             if Outposts.IsInIntelBoard():
                 # The Filters will not be reset after completing any type of commission
-                Outposts.OpenAndFilterIntelBoard()
+                if not Outposts.OpenAndFilterIntelBoard():
+                    GlobalReport.AddItem("failed", Report.OUTPOSTS, Report.OUTPOSTS_NONE_JOINED)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                    Game.EndScreen()
+                    GlobalReport.EndReport()
+                    return
 
                 Outposts.ResetCommissions()  # You have to reset twice for the board to actually reset. Probably a game bug.
                 Sleep(200)
