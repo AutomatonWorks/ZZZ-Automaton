@@ -1,7 +1,8 @@
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.types.PixelGroup import AnyOf
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
@@ -60,9 +61,8 @@ class BattlePass:
 
             # Check if there's a red dot on the battlepass icon
             if Game.BattlePassEXChecker():
-                SendKey(battlepassKey)
-
-                Sleep(500)
+                # A new cycle shows its start popup instead of the menu
+                SendKeyUntil(battlepassKey, AnyOf(Back.NORMAL, cls.START_BATTLEPASS))
                 # There's a new battlepass cycle, click on the "Start the New Eridu City Fund" button
                 if cls.START_BATTLEPASS.Wait(500, 10, LoggerModule.LOG_WAIT):
                     Logger.Log("BP: New BP cycle", LogLevel.DEBUG)

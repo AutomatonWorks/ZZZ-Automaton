@@ -1,4 +1,4 @@
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, SendKey, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
@@ -96,8 +96,7 @@ class LoginManager(LoginCore):
 
     @classmethod
     def LeaveToLoginScreen(cls):
-        SendKey("Esc")
-        Back.WaitForBackNormalButton()
+        SendKeyUntil("Esc", Back.NORMAL)
         Sleep(200)
         FindAndClick(cls.Logout.MORE_BUTTON, Vector.X)
         Sleep(200)

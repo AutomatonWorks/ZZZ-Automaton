@@ -1,7 +1,7 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
-from automaton_commons.LibCommon import AddOffset, Click, MouseWheel, SendKey
+from automaton_commons.LibCommon import AddOffset, Click, MouseWheel, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import IsInScreen
+from automaton_commons.screen.ScreenNav import IsInScreen, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
 from yorha import MouseMove, Sleep
@@ -82,9 +82,8 @@ class VRTraining:
         else:
             LibBattle.WaitingForIsInBattle()
             Logger.Log("Opening Settings", LogLevel.INFO)
-            while not IsInScreen(Back.NORMAL, 25):
-                SendKey("esc")
-                Sleep(1000)
+            if not SendKeyUntil("esc", Back.NORMAL):
+                raise ScreenNavError("Couldn't open Settings")
 
     @staticmethod
     def ChangeSetting(pixel, option, scrolls=0):

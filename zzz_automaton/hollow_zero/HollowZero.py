@@ -1,7 +1,7 @@
 import traceback
 
 from automaton_commons.gui.StatusOverlay import StatusOverlay
-from automaton_commons.LibCommon import Click, ClickUntil, SendKey
+from automaton_commons.LibCommon import Click, ClickUntil, SendKey, SendKeyUntil
 from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
@@ -240,7 +240,7 @@ class HollowZero:
     @classmethod
     def QuitRun(cls):
         Logger.Log("+=+=+ HollowZero.QuitRun +=+=+", LogLevel.DEBUG)
-        SendKey("Esc")
+        SendKeyUntil("Esc", cls.GIVE_UP)
         cls.GIVE_UP.Click(10000)
         Confirm.OPTIONS_2.Click(10000)
         start = TickCount()
