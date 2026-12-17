@@ -24,7 +24,7 @@ class Bounty:
     @classmethod
     def ActiveMultipliers(cls) -> dict:
         active = {}
-        if Lock.IsLocked(Lock.BOUNTY):
+        if cls.FarmedToday():
             return active
         calendar = EventCalendar.Load()
         if calendar is None:
@@ -84,6 +84,10 @@ class Bounty:
                 if stageMultiplier > 0:
                     stages[f"{typeEntry.id}:{stageID}"] = cls.Badge(stageMultiplier)
         return {"types": types, "stages": stages}
+
+    @staticmethod
+    def FarmedToday() -> bool:
+        return Lock.IsLocked(Lock.BOUNTY)
 
     # Farming a boosted stage uses up today's bonus
     @classmethod

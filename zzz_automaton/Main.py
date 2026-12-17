@@ -93,6 +93,7 @@ def AssignHosts() -> None:
         module.CONF_FILE = confFile
     CalendarUpdate.CALENDAR_URL = Constants.App.calendarUrl
     Reminder.BOUNTY_IDS = list(Bounty.RULES)
+    Reminder.BOUNTY_FARMED = Bounty.FarmedToday
     LocaleModule.Lang_en = Lang_en
     MacroStack.GlobalReport = GlobalReport
     LibCommon.ResetRules = ResetRules

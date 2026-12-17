@@ -42,6 +42,7 @@ def reminders(host, monkeypatch):
     """The reminder hosts assigned like Main.AssignHosts does."""
     monkeypatch.setattr(ReminderModule, "CONF_FILE", FileHelper.GetConfFileLocation())
     monkeypatch.setattr(ReminderModule, "BOUNTY_IDS", list(Bounty.RULES))
+    monkeypatch.setattr(ReminderModule, "BOUNTY_FARMED", Bounty.FarmedToday)
     monkeypatch.setattr(LocaleModule, "Lang_en", Lang_en)
     return host
 
@@ -83,3 +84,9 @@ def test_ReminderListsLiveBountiesWithTheirOwnTexts(reminders):
     assert "Data Bounty: Combat Simulation" in text
     assert text.index("Advanced Bounty") < text.index("Data Bounty")
     assert "Ignored title" not in text
+
+
+def test_ReminderDropsBountiesOnceTodaysBonusWasFarmed(reminders):
+    WriteCalendar([Event("DataBounty", -HOUR, HOUR), Event("AdvancedBounty", -HOUR, HOUR)])
+    Bounty.MarkFarmed(StageType.AREA_PATROL, 1)
+    assert Reminder.CheckReminders() == ""
