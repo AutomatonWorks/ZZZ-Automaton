@@ -21,15 +21,17 @@ class AgentScreen:
         Resolution.FHD: [2422, 51, Offset.NONE], Resolution.WUXGA: [2422, 111, Offset.NONE],
         Resolution.QHD: [3258, 67, Offset.NONE], Resolution.WQXGA: [3258, 147, Offset.NONE],
     })
-    BAR_CHEVRON = PixelDef("0x161616", Position.R, AspectRatio.U, "AgentScreen.BAR_CHEVRON", {
-        Resolution.FHD: [1655, 51, Offset.NONE], Resolution.WUXGA: [1655, 111, Offset.NONE],
-        Resolution.QHD: [2234, 68, Offset.NONE], Resolution.WQXGA: [2234, 148, Offset.NONE],
+    # Both stay clear of the Q cap: a hint is capturable while the status overlay is off, and a marker under it
+    # made the hints blink. The "<" chevron is no use either: it turns yellow on hover.
+    BAR_RIM = PixelDef("0x333333", Position.R, AspectRatio.U, "AgentScreen.BAR_RIM", {
+        Resolution.FHD: [1663, 26, Offset.NONE], Resolution.WUXGA: [1663, 86, Offset.NONE],
+        Resolution.QHD: [2244, 35, Offset.NONE], Resolution.WQXGA: [2244, 115, Offset.NONE],
     })
-    BAR = PixelDef("0x2C2C2C", Position.R, AspectRatio.U, "AgentScreen.BAR", {
-        Resolution.FHD: [1644, 51, Offset.NONE], Resolution.WUXGA: [1644, 111, Offset.NONE],
-        Resolution.QHD: [2218, 68, Offset.NONE], Resolution.WQXGA: [2218, 148, Offset.NONE],
+    BAR = PixelDef("0x2E2E2E", Position.R, AspectRatio.U, "AgentScreen.BAR", {
+        Resolution.FHD: [1684, 36, Offset.NONE], Resolution.WUXGA: [1684, 96, Offset.NONE],
+        Resolution.QHD: [2272, 48, Offset.NONE], Resolution.WQXGA: [2272, 128, Offset.NONE],
     })
-    # The chevron and the bar are only 22 shades apart.
+    # The bag's dark panels come within 12 shades of the bar.
     BAR_VARIATION = 10
 
     # AHK built SWITCH_KEYS once at load; it reads the QoL keys, so all() builds it after each settings save.
@@ -44,7 +46,7 @@ class AgentScreen:
 
     @classmethod
     def BarMarker(cls) -> PixelMarker:
-        return PixelMarker([cls.BAR_CHEVRON, cls.BAR], cls.BAR_VARIATION)
+        return PixelMarker([cls.BAR_RIM, cls.BAR], cls.BAR_VARIATION)
 
     @classmethod
     def DiscSlotKeys(cls) -> ButtonKeys:

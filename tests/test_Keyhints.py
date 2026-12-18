@@ -1,7 +1,9 @@
 import numpy as np
 import pytest
 
-from automaton_commons.screen import TabKeys
+from automaton_commons.gui.KeyCapPainter import KeyCapPainter
+from automaton_commons.gui.KeyHints import KeyHints
+from automaton_commons.screen import LibScreen, TabKeys
 from automaton_commons.screen.LibScreen import AspectRatio
 from automaton_commons.screen.OcrMarker import OcrMarker
 from automaton_commons.screen.PixelMarker import PixelMarker
@@ -121,7 +123,7 @@ def OpenOn(monkeypatch, openPixel) -> None:
 
 
 def ShowAgentBar(monkeypatch, shown: bool) -> None:
-    for pixel in (AgentScreen.BAR_CHEVRON, AgentScreen.BAR):
+    for pixel in (AgentScreen.BAR_RIM, AgentScreen.BAR):
         monkeypatch.setattr(pixel, "Wait", lambda timeout, variation, log: shown)
 
 
@@ -159,6 +161,36 @@ def test_AgentScreenNeedsTheAgentBar(qolKeys, monkeypatch):
     ShowAgentBar(monkeypatch, False)
     OpenOn(monkeypatch, AgentTabs.EQUIPMENT_OPEN)
     assert not (switch.IsOnScreen() or slots.IsOnScreen() or tabs.IsOnScreen())
+
+
+def MarkerPixels(marker) -> list:
+    if hasattr(marker, "markers"):
+        return [pixel for part in marker.markers for pixel in MarkerPixels(part)]
+    if hasattr(marker, "pixels"):
+        return [pixel for part in marker.pixels for pixel in MarkerPixels(part)]
+    if hasattr(marker, "members"):
+        return [pixel for part in marker.members for pixel in MarkerPixels(part)]
+    return [marker]
+
+
+# While the status overlay is off the caps are capturable, and a marker pixel under one made the hints blink.
+@pytest.mark.parametrize("size", [(3440, 1440), (2560, 1080)])
+def test_AgentScreenMarkersStayClearOfItsOwnCaps(qolKeys, qapp, monkeypatch, size):
+    monkeypatch.setattr(LibScreen, "_GameWinTitle", lambda: "game")
+    monkeypatch.setattr(LibScreen, "WinGetClientPos", lambda title: (0, 0, *size))
+    sets = AgentScreen.All()
+    scale = size[1] / KeyHints.BASE_HEIGHT
+    caps = []
+    for screenSet in sets:
+        for hint in screenSet.Hints():
+            width, height = KeyCapPainter.Measure(hint, scale)
+            x, y = hint["at"].GetCoords()
+            caps.append((x - (width / 2), y - (height / 2), x + (width / 2), y + (height / 2)))
+    for screenSet in sets:
+        for pixel in MarkerPixels(screenSet.marker):
+            x, y = pixel.GetCoords()
+            covered = [cap for cap in caps if (cap[0] <= x <= cap[2]) and (cap[1] <= y <= cap[3])]
+            assert covered == [], f"{pixel.name} at {x},{y} is under a cap"
 
 
 def test_AgentTabsStepToTheNeighbourTabAndWrap(qolKeys, tabClicks, monkeypatch):
