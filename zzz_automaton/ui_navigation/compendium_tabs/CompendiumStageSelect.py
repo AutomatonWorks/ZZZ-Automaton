@@ -145,7 +145,7 @@ class CompendiumStageSelect:
         message = Lang_en.STRINGS[messageKey].replace("{name}", name)
         Logger.Log(message, LogLevel.ERROR)
         try:
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         except ScreenNavError as navErr:
             GlobalReport.AddError(navErr)
         alertText = Locale.Get(messageKey).replace("{name}", name)

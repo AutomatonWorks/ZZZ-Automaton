@@ -104,7 +104,7 @@ class MacroSuites:
                 # The Filters will not be reset after completing any type of commission
                 if not Outposts.OpenAndFilterIntelBoard():
                     GlobalReport.AddItem("failed", Report.OUTPOSTS, Report.OUTPOSTS_NONE_JOINED)
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
                     Game.EndScreen()
                     GlobalReport.EndReport()
                     return
@@ -179,7 +179,7 @@ class MacroSuites:
                                           Report.Commissions(commissionsDone))
                 # A screen the way back does not know still ends the run, so the end action runs unattended
                 try:
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
                 except ScreenNavError as navErr:
                     GlobalReport.AddError(navErr)
                 Game.EndScreen()
@@ -192,7 +192,7 @@ class MacroSuites:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen("error")
@@ -244,7 +244,7 @@ class MacroSuites:
             GlobalReport.AddError(e)
         finally:
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
 
@@ -309,7 +309,7 @@ class MacroSuites:
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
             Compendium.ClickOnTrainingTab()
             StageSelect.OrchestratorUntilExhausted()
-            BackToScreen(Game.PHONE_CIRCLE, 20, 1000, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
             # Post Combat
             StatusOverlay.Step("Ridu weekly")
@@ -326,7 +326,7 @@ class MacroSuites:
             RestoreSettings()
             # Open end
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             GlobalReport.AddItem("info", Report.MACRO, macroDetail)
@@ -373,27 +373,27 @@ class MacroSuites:
                 StatusOverlay.Step("Combat")
                 TrainingTarget.Toggle(False)
                 StageSelect.Orchestrator()
-                BackToScreen(Game.PHONE_CIRCLE, 20, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
                 # Post Combat - TrainingTarget
                 StatusOverlay.Step("Training target")
                 TrainingTarget.Toggle(True)
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - NotoHunt rewards
                 StatusOverlay.Step("Notorious Hunt rewards")
                 NotoriousHunt.ClaimNotoriousHuntRewards()
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 Game.EndScreen()
-            BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
             Logger.Log("-------------------------Finished FarmMats!--------------------------", LogLevel.DEBUG)
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen("error")
@@ -426,7 +426,7 @@ class MacroSuites:
             StatusOverlay.Step("Picking stage")
             confirmed = RunStageSelect()
             Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.DEBUG)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             if confirmed:
                 # Always start on an empty Report
                 GlobalReport.Clear()
@@ -442,17 +442,17 @@ class MacroSuites:
                 StatusOverlay.Step("Combat")
                 TrainingTarget.Toggle(False)
                 StageSelect.Orchestrator()
-                BackToScreen(Game.PHONE_CIRCLE, 20, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
                 # Post Combat - TrainingTarget
                 StatusOverlay.Step("Training target")
                 TrainingTarget.Toggle(True)
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - NotoHunt rewards
                 StatusOverlay.Step("Notorious Hunt rewards")
                 NotoriousHunt.ClaimNotoriousHuntRewards()
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - Ridu
                 StatusOverlay.Step("Ridu weekly")
@@ -474,7 +474,7 @@ class MacroSuites:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen("error")
@@ -491,16 +491,16 @@ class MacroSuites:
         elif not cls.DoDailiesEnergy(False):
             return
         try:
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             StatusOverlay.Step("Hollow Zero")
             HollowZero.Run(0, False)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             cls.OutpostMacro()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen("error")

@@ -57,7 +57,7 @@ class LauncherSuites(LauncherCore):
             GlobalReport.AddError(e)
         finally:
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen()
@@ -118,17 +118,17 @@ class LauncherSuites(LauncherCore):
         if not cls.PlayGameDailiesEnergyPreset(False):
             return
         try:
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             # Hollow Zero until this week's rewards are all claimed, a failure there does not stop the outposts
             HollowZero.Run(0, False)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             # Last Outpost
             MacroSuites.OutpostMacro()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen("error")

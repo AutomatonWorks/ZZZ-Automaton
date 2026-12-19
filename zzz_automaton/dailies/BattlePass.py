@@ -1,17 +1,18 @@
-from automaton_commons.LibCommon import Click, SendKeyUntil
+from automaton_commons.LibCommon import Click, ClickUntil, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.types.PixelGroup import AnyOf
-from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
 from zzz_automaton.utils.Key import Key
 from zzz_automaton.utils.Report import GlobalReport, Report
+
+# the menu is already up when no new cycle showed; this only covers a slow draw after starting one
+MENU_OPEN_MS = 3000
 
 
 class BattlePass:
@@ -62,17 +63,16 @@ class BattlePass:
             # Check if there's a red dot on the battlepass icon
             if Game.BattlePassEXChecker():
                 # A new cycle shows its start popup instead of the menu
-                SendKeyUntil(battlepassKey, AnyOf(Back.NORMAL, cls.START_BATTLEPASS))
+                opened = AnyOf(Back.NORMAL, cls.START_BATTLEPASS)
+                SendKeyUntil(battlepassKey, opened)
                 # There's a new battlepass cycle, click on the "Start the New Eridu City Fund" button
-                if cls.START_BATTLEPASS.Wait(500, 10, LoggerModule.LOG_WAIT):
+                if opened.matched is cls.START_BATTLEPASS:
                     Logger.Log("BP: New BP cycle", LogLevel.DEBUG)
                     if not DryRun.Skip("start the new battle pass cycle", Confirm.BOTTOM_RIGHT):
-                        Click(Confirm.BOTTOM_RIGHT, 200)
+                        ClickUntil(Confirm.BOTTOM_RIGHT, Back.NORMAL, 1000)
 
-                # Wait for the battlepass menu to open
-                menuOpened = Back.WaitForBackNormalButton(501)
+                menuOpened = Back.WaitForBackNormalButton(MENU_OPEN_MS)
                 if menuOpened:
-                    Sleep(100)
                     Logger.Log("BP: Entered BP menu", LogLevel.DEBUG)
                     levelRewardsChecked = False
                     levelRewardsPending = False
@@ -99,7 +99,7 @@ class BattlePass:
                         Logger.Log("BP: Claiming all level rewards", LogLevel.DEBUG)
                         if not DryRun.Skip("claim all battle pass level rewards", cls.CLAIM_ALL_REWARDS_BUTTON):
                             Click(cls.CLAIM_ALL_REWARDS_BUTTON, 200)
-                BackToScreen(Game.PHONE_CIRCLE, 10, 100, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)
                 if menuOpened:
                     GlobalReport.AddItem("done", Report.BATTLEPASS)
                 else:

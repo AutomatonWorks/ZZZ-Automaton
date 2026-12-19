@@ -44,7 +44,7 @@ class RiduWeekly:
                     # RiduWeeklyRewards:
                     Click(cls.REWARDS)
             Sleep(300)
-            BackToScreen(Compendium.CLOSE_BUTTON, 10, 100, 400, "", "", 10)
+            BackToScreen(Compendium.CLOSE_BUTTON, 10, 500, 0, "", "", 10)
             GlobalReport.AddItem("done", Report.RIDU)
         else:
             GlobalReport.AddItem("nothing", Report.RIDU, Report.NOTHING_TO_CLAIM)
@@ -71,5 +71,5 @@ class RiduWeekly:
         if Game.CompendiumEXChecker():
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
             cls.ClaimRiduWeekly()
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         Logger.Log("<---- DoRidu End", LogLevel.DEBUG)

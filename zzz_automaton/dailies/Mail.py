@@ -63,4 +63,4 @@ class Mail:
                 GlobalReport.AddItem("done", Report.EMAIL)
             else:
                 GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 100, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)

@@ -166,18 +166,18 @@ class Bag:
         if mode == InventoryTab.WENGINES:
             OpenByKey(Key.Bag, cls.BAG, Game.PHONE_CIRCLE, 5000, 500, 500, 500)
             cls.RecycleWengine()
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         elif mode == InventoryTab.DISCS:
             OpenByKey(Key.Bag, cls.BAG, Game.PHONE_CIRCLE, 5000, 500, 500, 500)
             cls.ClickOnStorageTab(InventoryTab.DISCS)
             cls.DismantleDiscs()
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         elif mode == InventoryTab.ALL:
             OpenByKey(Key.Bag, cls.BAG, Game.PHONE_CIRCLE, 5000, 500, 500, 500)
             cls.RecycleWengine()
             cls.ClickOnStorageTab(InventoryTab.DISCS)
             cls.DismantleDiscs()
-            BackToScreen(Game.PHONE_CIRCLE, 10, 500, 400)
+            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         else:
             if IsInScreen(cls.BAG, 107):
                 if IsInScreen(cls.WENGINES, 100):

@@ -230,7 +230,7 @@ class HollowZero:
                     GlobalReport.EndReport()
             else:
                 try:
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
                 except ScreenNavError as navErr:
                     GlobalReport.AddError(navErr)
                 if withEndScreen:
