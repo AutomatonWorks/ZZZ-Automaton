@@ -15,7 +15,7 @@ import threading
 import yorha
 import zzz_automaton
 from automaton_commons import LibCommon
-from automaton_commons.gui import ConfigPayloadCore, MacroMenuCore, StageSelectCore
+from automaton_commons.gui import AccountSelectorCore, ConfigPayloadCore, MacroMenuCore, StageSelectCore
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.gui.StageSelectCore import PrepareStageSelect, PresetStageChosen
 from automaton_commons.gui.StatusOverlay import StatusOverlay
@@ -62,6 +62,7 @@ from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.NewTeamPrompt import NewTeamPrompt
 from zzz_automaton.battle.StageTeams import StageTeams
 from zzz_automaton.gui import GameConf
+from zzz_automaton.gui.AccountDetails import AccountDetails
 from zzz_automaton.gui.ConfigPayload import AccountForm, ConfigBlock
 from zzz_automaton.gui.MacroMenu import MacroMenu
 from zzz_automaton.gui.StageSelectLogic import StageSelectHooks
@@ -113,6 +114,7 @@ def AssignHosts() -> None:
     LauncherCore.Game = Game
     LauncherCore.MacroMenu = MacroMenu
     LauncherCore.LoginManager = LoginManager
+    AccountSelectorCore.AccountDetails = AccountDetails
     LauncherCore.GlobalReport = GlobalReport
     ConfigPayloadCore.LaunchOption = LaunchOption
     ConfigPayloadCore.StageDatabase = StageDatabase

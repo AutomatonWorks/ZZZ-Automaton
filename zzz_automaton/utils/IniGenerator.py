@@ -116,6 +116,7 @@ CONF = IniFile(
             Key("Account7HK", "~NumpadHome"),
             Key("Account8HK", "~NumpadUp"),
             Key("Account9HK", "~NumpadPgUp"),
+            Key("AccountSelectorHK", "+Home"),
             r"""
                 ### Combo macros ###
                 FarmMats = the stage picker, then combat.

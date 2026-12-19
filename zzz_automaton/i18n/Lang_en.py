@@ -13,6 +13,7 @@ class Lang_en:
 
         "area.sixthstreet": "6th Street",
         "area.waifei": "Waifei Peninsula",
+        "account_selector.dailies": "Dailies",
         "area.roscaelifer": "Roscaelifer",
 
         "promoter.column_out_of_range": "Promoter column {value} is not on screen: this aspect ratio shows columns 1 to {max}. Change it in Account settings.",
@@ -82,6 +83,7 @@ class Lang_en:
 
         "gui.macro.title": "ZZZ Automaton | Macro menu",
         "gui.macro.heading": "Macro menu",
+        "gui.macro.account_switcher": "Account switcher",
         "gui.macro.help_button": "HELP",
         "gui.macro.help.window_title": "Help",
         "gui.macro.help.title": "ZZZ - Macro Interface Help",
@@ -229,6 +231,7 @@ class Lang_en:
         "gui.keybinds.account_7": "Account 7",
         "gui.keybinds.account_8": "Account 8",
         "gui.keybinds.account_9": "Account 9",
+        "gui.keybinds.account_selector": "Account switcher",
 
 
 
