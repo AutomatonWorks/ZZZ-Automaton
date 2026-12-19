@@ -1,11 +1,12 @@
 from automaton_commons.LibCommon import Click
+from automaton_commons.screen.GameInput import Send
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Send, Sleep
+from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.Key import Key

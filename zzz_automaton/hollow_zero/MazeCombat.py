@@ -1,8 +1,9 @@
 from automaton_commons.LibCommon import MoveCamByDegree, SendKey
+from automaton_commons.screen.GameInput import Send
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, GetGameClientSize, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Random, Send, SetTimer, Sleep, TickCount
+from yorha import Random, SetTimer, Sleep, TickCount
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.Team_Solo import Team_Solo
 from zzz_automaton.hollow_zero.MazeDotReader import MazeDotReader

@@ -1,6 +1,7 @@
 from automaton_commons.LibCommon import SendKey
+from automaton_commons.screen.GameInput import MouseClick, Send
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseClick, Send, Sleep
+from yorha import Sleep
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.battle.Team__Buffs import Team__Buffs

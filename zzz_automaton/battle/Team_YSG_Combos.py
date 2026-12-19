@@ -1,9 +1,10 @@
 from automaton_commons.LibCommon import SendKey
+from automaton_commons.screen.GameInput import MouseClick, Send
 from automaton_commons.screen.LibScreen import Resolution
 from automaton_commons.screen.OffsetDef import OffsetDef
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseClick, Send, Sleep, TickCount
+from yorha import Sleep, TickCount
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.Team import Team
 from zzz_automaton.utils.Key import Key

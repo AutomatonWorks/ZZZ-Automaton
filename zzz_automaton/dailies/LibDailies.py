@@ -3,11 +3,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.screen.GameInput import MouseMove, Send
 from automaton_commons.screen.LibScreen import AspectRatio, IsUltrawide, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseMove, Send, Sleep, TickCount
+from yorha import Sleep, TickCount
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.State import State

@@ -1,12 +1,13 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, MouseWheel, TestClick
+from automaton_commons.screen.GameInput import MouseMove
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, GetGameClientOrigin, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseMove, Sleep
+from yorha import Sleep
 from zzz_automaton import Constants
 from zzz_automaton.Constants import CombatSimIndex
 from zzz_automaton.i18n.Lang_en import Lang_en

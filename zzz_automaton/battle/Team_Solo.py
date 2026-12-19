@@ -1,6 +1,7 @@
 from automaton_commons.LibCommon import HoldClick
+from automaton_commons.screen.GameInput import MouseClick
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseClick, Sleep
+from yorha import Sleep
 from zzz_automaton.battle.LibBattle import LibBattle
 
 

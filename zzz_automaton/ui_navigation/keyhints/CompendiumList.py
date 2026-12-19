@@ -1,10 +1,10 @@
 import numpy as np
 
+from automaton_commons.screen.GameInput import MouseClick
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseClick
 from zzz_automaton.screen.Offset import Offset
 
 

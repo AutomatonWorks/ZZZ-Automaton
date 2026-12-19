@@ -1,11 +1,12 @@
 from automaton_commons.LibCommon import Click, GridCell, MouseWheel, SendKey
+from automaton_commons.screen.GameInput import MouseMove
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.screen.ScreenNav import OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import MouseMove, Sleep
+from yorha import Sleep
 from zzz_automaton.Constants import TrainingOptions
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium

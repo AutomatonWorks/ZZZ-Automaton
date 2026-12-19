@@ -1,10 +1,11 @@
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import SendKey
+from automaton_commons.screen.GameInput import Send
 from automaton_commons.screen.LibOCR import LibOCR
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Send, Sleep, TickCount
+from yorha import Sleep, TickCount
 from zzz_automaton.hollow_zero.MazePlanner import MazePlanner
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Confirm
