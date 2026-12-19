@@ -1,11 +1,11 @@
-from automaton_commons.LibCommon import Click, SendKey, SendKeyUntil
+from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, SendKey, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import IsInScreen
+from automaton_commons.screen.ScreenNav import IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.types.PixelGroup import AllOf
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.LoginCore import LoginCore
-from yorha import Sleep
+from yorha import Sleep, TickCount
 from zzz_automaton.Constants import Vector
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
@@ -13,6 +13,8 @@ from zzz_automaton.ui_navigation.Navigation import Back, Confirm, FindAndClick, 
 
 
 class LoginManager(LoginCore):
+    MORE_FEATURES_MS = 5000
+
     SERVER_SELECTOR = PixelDef("0x313131", Position.C, AspectRatio.U, "Login.SERVER_SELECTOR", {
         Resolution.FHD: [1300, 972, Offset.NONE],
         Resolution.QHD: [1747, 1296, Offset.NONE]
@@ -58,6 +60,11 @@ class LoginManager(LoginCore):
     EMAIL_FIELD = PixelDef("", Position.C, AspectRatio.U, "Login.EMAIL_FIELD", {
         Resolution.FHD: [1300, 396, Offset.NONE],
         Resolution.QHD: [1747, 528, Offset.NONE]
+    })
+    # empty spot of the dialog's header: a click there takes the focus off the fields without closing anything
+    LOGIN_HEADER = PixelDef("", Position.C, AspectRatio.U, "Login.LOGIN_HEADER", {
+        Resolution.FHD: [1013, 267, Offset.NONE],
+        Resolution.QHD: [1360, 356, Offset.NONE]
     })
     START_GAME = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Login.START_GAME", {
         Resolution.FHD: [1300, 671, Offset.NONE],
@@ -105,16 +112,24 @@ class LoginManager(LoginCore):
     @classmethod
     def LeaveToLoginScreen(cls):
         SendKeyUntil("Esc", Back.NORMAL)
-        Sleep(200)
-        FindAndClick(cls.Logout.MORE_BUTTON, Vector.X)
-        Sleep(200)
+        cls.OpenMoreFeatures()
         cls.FindLogOutButton()
-        Sleep(200)
-        Confirm.OPTIONS_2.Click(300)
-
+        cls.AcceptConfirmPopup()
         IsInScreen(cls.COGWHEEL, 20000)
-        # Sleep for a while until the spinning icon in the middle of the screen disappears.
-        Sleep(2000)
+
+    # The bottom bar slides in after the menu's back button: scan for More again until its menu opens.
+    @classmethod
+    def OpenMoreFeatures(cls):
+        start = TickCount()
+        while not (FindAndClick(cls.Logout.MORE_BUTTON, Vector.X, startDelay=0) and Back.FEATURES_MENU.Wait(1500)):
+            if (TickCount() - start) >= cls.MORE_FEATURES_MS:
+                raise RuntimeError(f"More features menu not open after {cls.MORE_FEATURES_MS} ms")
+
+    # The buttons slide in and drop clicks until they settle: click until the popup is gone.
+    @staticmethod
+    def AcceptConfirmPopup():
+        Confirm.OPTIONS_2.Wait(3000)
+        ClickWhile(Confirm.OPTIONS_2, Confirm.OPTIONS_2, settleMs=250)
 
     @classmethod
     def FindLogOutButton(cls):
@@ -133,9 +148,8 @@ class LoginManager(LoginCore):
         for step in range(1, count + 1):
             i = count - step + 1
             tile = buttonArray[i - 1]
-            Click(tile, 100)
-            Sleep(300)
-            if not Back.FEATURES_MENU.Wait(100):
+            Click(tile)
+            if WaitGone(Back.FEATURES_MENU, 400):
                 Logger.Log(f"Logout button clicked at index {i}", LogLevel.DEBUG)
                 return None
 
@@ -144,28 +158,23 @@ class LoginManager(LoginCore):
 
     @classmethod
     def IsLoginReloaded(cls):
-        return cls.SAVED_LOGIN_BOX.Wait(50) or cls.INPUT_LOGIN_BOX.Wait(50)
+        return cls.SAVED_LOGIN_BOX.Wait(50) or cls.LOGIN_FORM.Wait(50)
 
+    # Right after the logout a spinner swallows clicks: click the switcher until it asks to confirm.
     @classmethod
     def SwitchSavedAccount(cls):
         Logger.Log("Click on the switch button", LogLevel.VERBOSE)
-        Click(cls.ACCOUNT_SWITCHER, 100)
+        ClickUntil(cls.ACCOUNT_SWITCHER, cls.CONFIRM_SWITCH, 500, 0, 10000)
+        Logger.Log("Click on the Confirm button", LogLevel.VERBOSE)
+        ClickUntil(cls.CONFIRM_SWITCH, Confirm.OPTIONS_2, 500)
+        Logger.Log("Click on the OK button", LogLevel.VERBOSE)
+        cls.AcceptConfirmPopup()
 
-        if cls.CONFIRM_SWITCH.Wait(500):
-            Logger.Log("Click on the Confirm button", LogLevel.VERBOSE)
-            Click(cls.CONFIRM_SWITCH, 800)
+        cls.WaitLogOutReload()
 
-            Logger.Log("Click on the OK button", LogLevel.VERBOSE)
-            Confirm.OPTIONS_2.Click(300)
-
-            cls.WaitLogOutReload()
-
-            if cls.SAVED_LOGIN_BOX.Wait(500):
-                Logger.Log("Click on LOG INTO ANOTHER button", LogLevel.VERBOSE)
-                Click(cls.LOG_INTO_ANOTHER)
-                if not cls.LOGIN_FORM.Wait(5000):
-                    Logger.Log("Email form not shown after LOG INTO ANOTHER, clicking again", LogLevel.VERBOSE)
-                    Click(cls.LOG_INTO_ANOTHER)
+        if cls.SAVED_LOGIN_BOX.Wait(500):
+            Logger.Log("Click on LOG INTO ANOTHER button", LogLevel.VERBOSE)
+            ClickUntil(cls.LOG_INTO_ANOTHER, cls.LOGIN_FORM, 1500, 0, 6000)
 
     @classmethod
     def LoginBox(cls):
@@ -183,8 +192,10 @@ class LoginManager(LoginCore):
     def MaintenancePopup(cls):
         return cls.MAINTENANCE_ALERT
 
+    # Clicking into a field only selects its text when it comes from outside: unfocus first.
     @classmethod
     def FocusEmailField(cls):
+        Click(cls.LOGIN_HEADER)
         Click(cls.EMAIL_FIELD)
 
     @classmethod
