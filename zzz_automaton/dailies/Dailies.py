@@ -16,6 +16,7 @@ from automaton_commons.screen.LibScreen import (
 )
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.types.PixelGroup import AnyOf
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
@@ -82,6 +83,18 @@ class Dailies:
     # =======================================
     # Daily grind section
     # =======================================
+
+    # Clicks whichever shows first after Go: the teleport confirm, or a one-button notice. The one clicked, or None.
+    @staticmethod
+    def _ConfirmTeleport():
+        dialog = AnyOf(Confirm.OPTIONS_2, Confirm.OPTION_1)
+        if not dialog.Wait(1000):
+            return None
+        if dialog.matched is Confirm.OPTIONS_2:
+            Confirm.OPTIONS_2.Click(50)
+        else:
+            Confirm.OPTION_1.Click(50, 0, 150)
+        return dialog.matched
 
     # The errand is out of this run; one that cannot be turned off is an error
     @staticmethod
@@ -162,13 +175,17 @@ class Dailies:
                     if isDailiesUnlocked and nextDaily and not DryRun.Skip(f"errand {nextDaily.localeKey}", cls.TP_BUTTON):
                         # Click on Go or > button to open the teleport confirmation dialogue
                         Click(cls.TP_BUTTON, 250)
-                        Click(cls.TP_BUTTON, 100)
+                        # a second click lands outside a "Not yet available" notice and closes it
+                        if not Confirm.OPTION_1.Wait(400):
+                            Click(cls.TP_BUTTON, 100)
 
                         if nextDaily.startsInGame:
                             IsInScreen(Game.PHONE_CIRCLE, 20000)
-                        elif (not Confirm.OPTIONS_2.Click(500)) and Confirm.OPTION_1.Click(1000):
+                        elif cls._ConfirmTeleport() is Confirm.OPTION_1:
                             # no teleport confirm but a one-button notice: "Not yet available"
                             cls._DropUnavailable(nextDaily, areaDailies)
+                            # the compendium comes back once the notice has faded out
+                            IsInScreen(Compendium.CLOSE_BUTTON, 3000, 10)
                             continue
                         Logger.Log("Doing daily: " + nextDaily.localeKey, LogLevel.DEBUG)
                         StatusOverlay.Step("Errand: " + nextDaily.localeKey)
