@@ -64,9 +64,10 @@ class Confirm:
     # - 1 Option: Confirm
     # - 2 Options: Cancel + Confirm
     # AHK names 1_OPTION, 2_OPTIONS, 3_OPTIONS_2 and 3_OPTIONS_3 are not valid Python identifiers
+    # a column: reward screens have their Confirm lower than notices like "Not yet available"
     OPTION_1 = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "Confirm.1_OPTION", {
-        Resolution.FHD: [1169, 717, Offset.NONE],
-        Resolution.QHD: [1571, 956, Offset.NONE]
+        Resolution.FHD: [1160, 500, 1179, 900, Offset.NONE],
+        Resolution.QHD: [1560, 667, 1585, 1200, Offset.NONE]
     })
     OPTIONS_2 = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "Confirm.2_OPTIONS", {
         Resolution.FHD: [1312, 500, 1332, 900, Offset.NONE],

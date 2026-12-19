@@ -70,8 +70,15 @@ class Waifei:
             DailyDescriptor("waifei.video", cls.VideoStore, True),
         ]
         if isManageTemple:
-            dailies.append(DailyDescriptor("waifei.temple", cls.ManageTemple, False))
+            dailies.append(DailyDescriptor("waifei.temple", cls.ManageTemple, False, cls.DisableAutoTemple))
         return dailies
+
+    # The temple is not open on this account yet: stop trying it on every run
+    @staticmethod
+    def DisableAutoTemple():
+        Logger.Log("Suibian Temple is not available yet: turning Auto Temple off", LogLevel.INFO)
+        AccountSettings.Write(0, "auto_temple")
+        GlobalReport.AddItem("failed", Report.TEMPLE, Report.TEMPLE_UNAVAILABLE)
 
     @staticmethod
     def GetCoffee():

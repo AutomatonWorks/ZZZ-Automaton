@@ -83,6 +83,15 @@ class Dailies:
     # Daily grind section
     # =======================================
 
+    # The errand is out of this run; one that cannot be turned off is an error
+    @staticmethod
+    def _DropUnavailable(daily, areaDailies) -> None:
+        Logger.Log(f"Errand {daily.localeKey} is not available yet", LogLevel.DEBUG)
+        if daily.onUnavailable is None:
+            raise RuntimeError(f"Errand {daily.localeKey} is not available yet")
+        daily.onUnavailable()
+        areaDailies.remove(daily)
+
     @classmethod
     def DoDailies(cls):
         Logger.Log("+++ DoDailies Start", LogLevel.DEBUG)
@@ -157,8 +166,10 @@ class Dailies:
 
                         if nextDaily.startsInGame:
                             IsInScreen(Game.PHONE_CIRCLE, 20000)
-                        else:
-                            Confirm.OPTIONS_2.Click(500)
+                        elif (not Confirm.OPTIONS_2.Click(500)) and Confirm.OPTION_1.Click(1000):
+                            # no teleport confirm but a one-button notice: "Not yet available"
+                            cls._DropUnavailable(nextDaily, areaDailies)
+                            continue
                         Logger.Log("Doing daily: " + nextDaily.localeKey, LogLevel.DEBUG)
                         StatusOverlay.Step("Errand: " + nextDaily.localeKey)
                         nextDaily.run()

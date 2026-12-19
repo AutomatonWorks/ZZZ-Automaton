@@ -25,6 +25,8 @@ class DailyDescriptor:
     localeKey: str
     run: Callable[[], None]
     startsInGame: bool
+    # called when the errand's Go gets "Not yet available"; without it that is an error
+    onUnavailable: Callable[[], None] | None = None
 
 
 class LibDailies:
