@@ -16,26 +16,56 @@ class Compendium:
         Resolution.FHD: [2080, 251, Offset.NONE],
         Resolution.QHD: [2795, 335, Offset.NONE]
     })
-    PRIMER_TAB = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.PRIMER_TAB", {
-        Resolution.FHD: [1050, 139, 1215, 214, Offset.NONE],
-        Resolution.QHD: [1400, 185, 1620, 285, Offset.NONE]
+    # Some accounts have no Primer tab, and then the other four tabs are wider. Each layout has a black gap
+    # between two tabs where the other layout has the inside of a tab, so the gap tells them apart.
+    FOUR_TABS_GAP = PixelDef("0x000000", Position.C, AspectRatio.U, "Compendium.FOUR_TABS_GAP", {
+        Resolution.FHD: [1721, 197, 1732, 205, Offset.NONE],
+        Resolution.QHD: [2309, 262, 2322, 274, Offset.NONE]
     })
-    ERRANDS_TAB = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.ERRANDS_TAB", {
-        Resolution.FHD: [1230, 139, 1403, 214, Offset.NONE],
-        Resolution.QHD: [1640, 185, 1870, 285, Offset.NONE]
+    FIVE_TABS_GAP = PixelDef("0x000000", Position.C, AspectRatio.U, "Compendium.FIVE_TABS_GAP", {
+        Resolution.FHD: [1393, 197, 1402, 205, Offset.NONE],
+        Resolution.QHD: [1871, 262, 1882, 274, Offset.NONE]
     })
-    TRAINING_TAB = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.TRAINING_TAB", {
-        Resolution.FHD: [1418, 139, 1590, 214, Offset.NONE],
-        Resolution.QHD: [1890, 185, 2120, 285, Offset.NONE]
-    })
-    COMBAT_TAB = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.COMBAT_TAB", {
-        Resolution.FHD: [1605, 139, 1778, 214, Offset.NONE],
-        Resolution.QHD: [2140, 185, 2370, 285, Offset.NONE]
-    })
-    TACTICS_TAB = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.TACTICS_TAB", {
-        Resolution.FHD: [1793, 139, 1965, 214, Offset.NONE],
-        Resolution.QHD: [2390, 185, 2620, 285, Offset.NONE]
-    })
+
+    class FiveTabs:
+        PRIMER = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FiveTabs.PRIMER", {
+            Resolution.FHD: [1050, 139, 1215, 214, Offset.NONE],
+            Resolution.QHD: [1400, 185, 1620, 285, Offset.NONE]
+        })
+        ERRANDS = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FiveTabs.ERRANDS", {
+            Resolution.FHD: [1230, 139, 1403, 214, Offset.NONE],
+            Resolution.QHD: [1640, 185, 1870, 285, Offset.NONE]
+        })
+        TRAINING = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FiveTabs.TRAINING", {
+            Resolution.FHD: [1418, 139, 1590, 214, Offset.NONE],
+            Resolution.QHD: [1890, 185, 2120, 285, Offset.NONE]
+        })
+        COMBAT = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FiveTabs.COMBAT", {
+            Resolution.FHD: [1605, 139, 1778, 214, Offset.NONE],
+            Resolution.QHD: [2140, 185, 2370, 285, Offset.NONE]
+        })
+        TACTICS = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FiveTabs.TACTICS", {
+            Resolution.FHD: [1793, 139, 1965, 214, Offset.NONE],
+            Resolution.QHD: [2390, 185, 2620, 285, Offset.NONE]
+        })
+
+    class FourTabs:
+        ERRANDS = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FourTabs.ERRANDS", {
+            Resolution.FHD: [1028, 139, 1252, 214, Offset.NONE],
+            Resolution.QHD: [1384, 185, 1683, 285, Offset.NONE]
+        })
+        TRAINING = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FourTabs.TRAINING", {
+            Resolution.FHD: [1263, 139, 1487, 214, Offset.NONE],
+            Resolution.QHD: [1697, 185, 1996, 285, Offset.NONE]
+        })
+        COMBAT = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FourTabs.COMBAT", {
+            Resolution.FHD: [1497, 139, 1721, 214, Offset.NONE],
+            Resolution.QHD: [2010, 185, 2309, 285, Offset.NONE]
+        })
+        TACTICS = PixelDef("0xDFB917", Position.C, AspectRatio.U, "Compendium.FourTabs.TACTICS", {
+            Resolution.FHD: [1732, 139, 1956, 214, Offset.NONE],
+            Resolution.QHD: [2322, 185, 2621, 285, Offset.NONE]
+        })
     OPTION = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Compendium.OPTION", {
         Resolution.FHD: [520, 360, 720, 407, Offset.NONE],
         Resolution.QHD: [735, 475, 953, 527, Offset.NONE],
@@ -79,40 +109,49 @@ class Compendium:
     # Functions to navigate through the compendium top tabs
     # =====================================================
 
+    # With the compendium open, the tab defs of the layout on screen
+    @classmethod
+    def Tabs(cls):
+        if IsInScreen(cls.FOUR_TABS_GAP, 50, 10):
+            return cls.FourTabs
+        return cls.FiveTabs
+
+    # Clicks the tab until it shows as open. The layout is read on every try: the tab bar may still be coming in.
+    @classmethod
+    def _ClickOnTab(cls, name: str) -> None:
+        while True:
+            tab = getattr(cls.Tabs(), name)
+            if IsInScreen(tab, 50, 10):
+                return
+            Click(tab)
+
     @classmethod
     def ClickOnPrimerTab(cls):
         Logger.Log("+=+=+ ClickOnPrimer +=+=+", LogLevel.DEBUG)
-        # With the compendium open, click on Primer
-        while not IsInScreen(cls.PRIMER_TAB, 50, 10):
-            Click(cls.PRIMER_TAB)
+        if cls.Tabs() is cls.FourTabs:
+            Logger.Log("This account has no Primer tab", LogLevel.DEBUG)
+            return
+        cls._ClickOnTab("PRIMER")
 
     @classmethod
     def ClickOnErrandsTab(cls):
         Logger.Log("+=+=+ ClickOnErrands +=+=+", LogLevel.DEBUG)
-        # With the compendium open, click on Errands
-        while not IsInScreen(cls.ERRANDS_TAB, 50, 10):
-            Click(cls.ERRANDS_TAB)
+        cls._ClickOnTab("ERRANDS")
 
     @classmethod
     def ClickOnTrainingTab(cls):
         Logger.Log("+=+=+ ClickOnTraining +=+=+", LogLevel.DEBUG)
-        # With the compendium open, click on Training
-        while not IsInScreen(cls.TRAINING_TAB, 50, 10):
-            Click(cls.TRAINING_TAB)
+        cls._ClickOnTab("TRAINING")
 
     @classmethod
     def ClickOnCombatTab(cls):
         Logger.Log("+=+=+ ClickOnCombat +=+=+", LogLevel.DEBUG)
-        # With the compendium open, click on Combat if anything else is active.
-        while not IsInScreen(cls.COMBAT_TAB, 50, 10):
-            Click(cls.COMBAT_TAB)
+        cls._ClickOnTab("COMBAT")
 
     @classmethod
     def ClickOnTacticsTab(cls):
         Logger.Log("+=+=+ ClickOnTacticsTab +=+=+", LogLevel.DEBUG)
-        # With the compendium open, click on Tactics if anything else is active.
-        while not IsInScreen(cls.TACTICS_TAB, 50, 10):
-            Click(cls.TACTICS_TAB)
+        cls._ClickOnTab("TACTICS")
 
     # ============================================
     # Navigate compendium left side bar (options)
@@ -162,7 +201,7 @@ class Compendium:
     def ClaimWeeklyEndgame(cls):
         Logger.Log("---> ClaimWeeklyEndgame Start", LogLevel.DEBUG)
 
-        if FindExclamation(cls.COMBAT_TAB):
+        if FindExclamation(cls.Tabs().COMBAT):
             Compendium.ClickOnCombatTab()
             Sleep(300)
             shiyu = cls.GetCompendiumOption(CombatOptions.SHIYU_DEFENSE)

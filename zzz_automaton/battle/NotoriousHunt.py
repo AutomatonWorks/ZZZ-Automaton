@@ -239,7 +239,7 @@ class NotoriousHunt(LibBattle):
                     OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
                 else:
                     return
-            if IsInScreen(Compendium.CLOSE_BUTTON, 200, 10) and FindExclamation(Compendium.TRAINING_TAB, 200, 0):
+            if IsInScreen(Compendium.CLOSE_BUTTON, 200, 10) and FindExclamation(Compendium.Tabs().TRAINING, 200, 0):
                 Logger.Log("-- Called During Interactive/Basic auto", LogLevel.DEBUG)
                 Compendium.ClickOnTrainingTab()
                 Compendium.ClickOnCompendiumOption(TrainingOptions.NOTORIOUS_HUNT)

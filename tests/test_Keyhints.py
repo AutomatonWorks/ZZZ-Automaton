@@ -231,8 +231,9 @@ def test_BagWalksItsGridStepsCategoriesAndViews(qolKeys, tabClicks, monkeypatch)
     assert tabClicks == [0, 2]
 
 
-def test_CompendiumStepsItsTabs(qolKeys, tabClicks, monkeypatch):
-    tabs, _ = CompendiumScreen.All()
+@pytest.mark.parametrize(("layout", "wrapTo"), [(0, 4), (1, 3)])
+def test_CompendiumStepsItsTabs(qolKeys, tabClicks, monkeypatch, layout, wrapTo):
+    tabs = CompendiumScreen.All()[layout]
     assert sorted(tabs.Keys()) == ["o", "u"]
     assert [Labels(hint) for hint in tabs.Hints()] == [[["U"]], [["O"]]]
     opens = [openPixel for openPixel, _ in tabs.tabs]
@@ -242,7 +243,7 @@ def test_CompendiumStepsItsTabs(qolKeys, tabClicks, monkeypatch):
         monkeypatch.setattr(pixel, "Wait", lambda timeout, variation, log, shown=(pixel is opens[0]): shown)
     tabs.Keys()["u"]()
     tabs.Keys()["o"]()
-    assert tabClicks == [4, 1]
+    assert tabClicks == [wrapTo, 1]
 
 
 def Column(*runs) -> np.ndarray:
@@ -289,7 +290,7 @@ def ShowColumn(monkeypatch, pixels) -> None:
 
 
 def test_CompendiumListClicksTheEntryBelowAndScrollsUpPastTheTop(qolKeys, listClicks, monkeypatch):
-    _, entries = CompendiumScreen.All()
+    _, _, entries = CompendiumScreen.All()
     assert sorted(entries.Keys()) == ["i", "k"]
     ShowColumn(monkeypatch, Column((6, 148, BLUE)))
     entries.Keys()["k"]()

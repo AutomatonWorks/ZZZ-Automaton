@@ -2,15 +2,16 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.PixelMarker import PixelMarker
 from automaton_commons.screen.TabKeys import TabKeys
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AnyOf
+from automaton_commons.types.PixelGroup import AllOf, AnyOf
 from automaton_commons.utils.QoLKey import QoLKey
 from zzz_automaton.screen.Offset import Offset
+from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.keyhints.CompendiumList import CompendiumList
 from zzz_automaton.ui_navigation.keyhints.KeyCaps import KeyCaps
 
 
-# Previous/Next step through the compendium's Primer / Errands / Training / Combat / Tactics tabs.
-# The compendium is its red close button plus one yellow (open) tab.
+# Previous/Next step through the compendium's Primer / Errands / Training / Combat / Tactics tabs, or the four
+# wider ones of an account without Primer. The compendium is its red close button plus one yellow (open) tab.
 # Up/Down walk the left column on every tab but Errands, which has none.
 class CompendiumScreen:
 
@@ -56,6 +57,41 @@ class CompendiumScreen:
         Resolution.QHD: [2410, 272, Offset.NONE],
     })
 
+    # Accounts without the Primer tab: four wider tabs
+    FOUR_ERRANDS = PixelDef("", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_ERRANDS", {
+        Resolution.FHD: [1140, 181, Offset.NONE],
+        Resolution.QHD: [1533, 241, Offset.NONE],
+    })
+    FOUR_TRAINING = PixelDef("", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_TRAINING", {
+        Resolution.FHD: [1375, 181, Offset.NONE],
+        Resolution.QHD: [1846, 241, Offset.NONE],
+    })
+    FOUR_COMBAT = PixelDef("", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_COMBAT", {
+        Resolution.FHD: [1609, 181, Offset.NONE],
+        Resolution.QHD: [2159, 241, Offset.NONE],
+    })
+    FOUR_TACTICS = PixelDef("", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_TACTICS", {
+        Resolution.FHD: [1844, 181, Offset.NONE],
+        Resolution.QHD: [2471, 241, Offset.NONE],
+    })
+
+    FOUR_ERRANDS_OPEN = PixelDef("0xD2AC09", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_ERRANDS_OPEN", {
+        Resolution.FHD: [1040, 204, Offset.NONE],
+        Resolution.QHD: [1400, 272, Offset.NONE],
+    })
+    FOUR_TRAINING_OPEN = PixelDef("0xD2AC09", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_TRAINING_OPEN", {
+        Resolution.FHD: [1275, 204, Offset.NONE],
+        Resolution.QHD: [1713, 272, Offset.NONE],
+    })
+    FOUR_COMBAT_OPEN = PixelDef("0xD2AC09", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_COMBAT_OPEN", {
+        Resolution.FHD: [1509, 204, Offset.NONE],
+        Resolution.QHD: [2026, 272, Offset.NONE],
+    })
+    FOUR_TACTICS_OPEN = PixelDef("0xD2AC09", Position.C, AspectRatio.U, "CompendiumScreen.FOUR_TACTICS_OPEN", {
+        Resolution.FHD: [1744, 204, Offset.NONE],
+        Resolution.QHD: [2338, 272, Offset.NONE],
+    })
+
     CLOSE_BUTTON = PixelDef("0x931600", Position.C, AspectRatio.U, "CompendiumScreen.CLOSE_BUTTON", {
         Resolution.FHD: [2058, 258, Offset.NONE],
         Resolution.QHD: [2757, 344, Offset.NONE],
@@ -73,13 +109,24 @@ class CompendiumScreen:
     VARIATION = 30
 
     # Built after each settings save: the keys are QoL keys.
+    # The two layouts' open pixels overlap each other's tabs, so each set also needs its layout's gap.
     @classmethod
     def All(cls) -> list:
-        tabs = [(cls.PRIMER_OPEN, cls.PRIMER), (cls.ERRANDS_OPEN, cls.ERRANDS), (cls.TRAINING_OPEN, cls.TRAINING),
-                (cls.COMBAT_OPEN, cls.COMBAT), (cls.TACTICS_OPEN, cls.TACTICS)]
-        marker = PixelMarker([cls.CLOSE_BUTTON, AnyOf(*[openPixel for openPixel, _ in tabs])], cls.VARIATION)
-        listMarker = PixelMarker([cls.CLOSE_BUTTON, AnyOf(cls.PRIMER_OPEN, cls.TRAINING_OPEN, cls.COMBAT_OPEN,
-                                                           cls.TACTICS_OPEN)], cls.VARIATION)
-        return [TabKeys("Compendium tabs", marker, tabs, QoLKey.Previous, QoLKey.Next,
-                        {QoLKey.Previous: cls.PREVIOUS_HINT, QoLKey.Next: cls.NEXT_HINT}, KeyCaps.STYLE, cls.VARIATION),
+        fiveTabs = [(cls.PRIMER_OPEN, cls.PRIMER), (cls.ERRANDS_OPEN, cls.ERRANDS), (cls.TRAINING_OPEN, cls.TRAINING),
+                    (cls.COMBAT_OPEN, cls.COMBAT), (cls.TACTICS_OPEN, cls.TACTICS)]
+        fourTabs = [(cls.FOUR_ERRANDS_OPEN, cls.FOUR_ERRANDS), (cls.FOUR_TRAINING_OPEN, cls.FOUR_TRAINING),
+                    (cls.FOUR_COMBAT_OPEN, cls.FOUR_COMBAT), (cls.FOUR_TACTICS_OPEN, cls.FOUR_TACTICS)]
+        fiveMarker = PixelMarker([cls.CLOSE_BUTTON, Compendium.FIVE_TABS_GAP,
+                                  AnyOf(*[openPixel for openPixel, _ in fiveTabs])], cls.VARIATION)
+        fourMarker = PixelMarker([cls.CLOSE_BUTTON, Compendium.FOUR_TABS_GAP,
+                                  AnyOf(*[openPixel for openPixel, _ in fourTabs])], cls.VARIATION)
+        listMarker = PixelMarker([cls.CLOSE_BUTTON, AnyOf(
+            AllOf(Compendium.FIVE_TABS_GAP, AnyOf(cls.PRIMER_OPEN, cls.TRAINING_OPEN, cls.COMBAT_OPEN, cls.TACTICS_OPEN)),
+            AllOf(Compendium.FOUR_TABS_GAP, AnyOf(cls.FOUR_TRAINING_OPEN, cls.FOUR_COMBAT_OPEN, cls.FOUR_TACTICS_OPEN)),
+        )], cls.VARIATION)
+        hints = {QoLKey.Previous: cls.PREVIOUS_HINT, QoLKey.Next: cls.NEXT_HINT}
+        return [TabKeys("Compendium tabs", fiveMarker, fiveTabs, QoLKey.Previous, QoLKey.Next, hints, KeyCaps.STYLE,
+                        cls.VARIATION),
+                TabKeys("Compendium tabs", fourMarker, fourTabs, QoLKey.Previous, QoLKey.Next, hints, KeyCaps.STYLE,
+                        cls.VARIATION),
                 CompendiumList("Compendium list", listMarker, QoLKey.Up, QoLKey.Down, KeyCaps.STYLE)]
