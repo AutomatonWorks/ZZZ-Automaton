@@ -2,6 +2,7 @@ from automaton_commons.LibCommon import Click, SendKey, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.types.PixelGroup import AllOf
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.LoginCore import LoginCore
 from yorha import Sleep
@@ -44,6 +45,12 @@ class LoginManager(LoginCore):
         Resolution.FHD: [1300, 638, Offset.NONE],
         Resolution.QHD: [1747, 851, Offset.NONE]
     })
+    # the email form's close button: loading screens also read 0x313131 at INPUT_LOGIN_BOX
+    LOGIN_CLOSE = PixelDef("0xC01B00", Position.C, AspectRatio.U, "Login.LOGIN_CLOSE", {
+        Resolution.FHD: [1637, 252, Offset.NONE],
+        Resolution.QHD: [2200, 336, Offset.NONE]
+    })
+    LOGIN_FORM = AllOf(INPUT_LOGIN_BOX, LOGIN_CLOSE)
     LOG_INTO_ANOTHER = PixelDef("0x313131", Position.C, AspectRatio.U, "Login.LOG_INTO_ANOTHER", {
         Resolution.FHD: [1300, 720, Offset.NONE],
         Resolution.QHD: [1747, 960, Offset.NONE]
@@ -64,17 +71,18 @@ class LoginManager(LoginCore):
         })
 
     class EULA:
-        POPUP = PixelDef("0xC01B00", Position.C, AspectRatio.U, "EULA.POPUP", {
-            Resolution.FHD: [1690, 254, Offset.NONE],
-            Resolution.QHD: [2271, 339, Offset.NONE]
+        # the ring of "Agree to all the following": the close button moves with the title's line count
+        POPUP = PixelDef("0xC6FF00", Position.C, AspectRatio.U, "EULA.POPUP", {
+            Resolution.FHD: [940, 550, Offset.NONE],
+            Resolution.QHD: [1263, 733, Offset.NONE]
         })
         AGREE_ALL = PixelDef("", Position.C, AspectRatio.U, "EULA.AGREE_ALL", {
             Resolution.FHD: [940, 550, Offset.NONE],
             Resolution.QHD: [1263, 733, Offset.NONE]
         })
         ACCEPT = PixelDef("", Position.C, AspectRatio.U, "EULA.ACCEPT", {
-            Resolution.FHD: [1440, 800, Offset.NONE],
-            Resolution.QHD: [1935, 1067, Offset.NONE]
+            Resolution.FHD: [1440, 775, Offset.NONE],
+            Resolution.QHD: [1935, 1033, Offset.NONE]
         })
 
     CAPTCHA_POPUP = PixelDef("0x5381FD", Position.C, AspectRatio.U, "Login.CAPTCHA_POPUP", {
@@ -155,12 +163,13 @@ class LoginManager(LoginCore):
             if cls.SAVED_LOGIN_BOX.Wait(500):
                 Logger.Log("Click on LOG INTO ANOTHER button", LogLevel.VERBOSE)
                 Click(cls.LOG_INTO_ANOTHER)
-                cls.SAVED_LOGIN_BOX.Wait(20000)
-                Click(cls.LOG_INTO_ANOTHER)
+                if not cls.LOGIN_FORM.Wait(5000):
+                    Logger.Log("Email form not shown after LOG INTO ANOTHER, clicking again", LogLevel.VERBOSE)
+                    Click(cls.LOG_INTO_ANOTHER)
 
     @classmethod
     def LoginBox(cls):
-        return cls.INPUT_LOGIN_BOX
+        return cls.LOGIN_FORM
 
     @classmethod
     def CaptchaPopup(cls):

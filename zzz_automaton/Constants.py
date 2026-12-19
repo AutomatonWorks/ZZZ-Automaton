@@ -5,7 +5,7 @@
 class App:
     name = "ZZZ-Automaton"
     gameExecutable = "ZenlessZoneZero.exe"
-    minCommons = "2.79.9"
+    minCommons = "2.79.10"
     # GitHub repo whose releases carry the exe (updates.AppUpdater)
     releaseRepo = "AutomatonWorks/ZZZ-Automaton"
     ZOOM_AMOUNT = 50
