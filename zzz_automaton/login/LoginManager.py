@@ -1,8 +1,9 @@
-from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, SendKey, SendKeyUntil
+from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, ResolveClickCoords, SendKey, SendKeyUntil
+from automaton_commons.screen.GameInput import MouseMove
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import IsInScreen, WaitGone
+from automaton_commons.screen.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AllOf
+from automaton_commons.types.PixelGroup import AllOf, AnyOf
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.LoginCore import LoginCore
 from yorha import Sleep, TickCount
@@ -14,6 +15,7 @@ from zzz_automaton.ui_navigation.Navigation import Back, Confirm, FindAndClick, 
 
 class LoginManager(LoginCore):
     MORE_FEATURES_MS = 5000
+    CONFIRM_SWITCH_MS = 5000
 
     SERVER_SELECTOR = PixelDef("0x313131", Position.C, AspectRatio.U, "Login.SERVER_SELECTOR", {
         Resolution.FHD: [1300, 972, Offset.NONE],
@@ -161,20 +163,35 @@ class LoginManager(LoginCore):
         return cls.SAVED_LOGIN_BOX.Wait(50) or cls.LOGIN_FORM.Wait(50)
 
     # Right after the logout a spinner swallows clicks: click the switcher until it asks to confirm.
+    # The "Exit and save login information" popup after it only shows in some states.
     @classmethod
     def SwitchSavedAccount(cls):
         Logger.Log("Click on the switch button", LogLevel.VERBOSE)
         ClickUntil(cls.ACCOUNT_SWITCHER, cls.CONFIRM_SWITCH, 500, 0, 10000)
         Logger.Log("Click on the Confirm button", LogLevel.VERBOSE)
-        ClickUntil(cls.CONFIRM_SWITCH, Confirm.OPTIONS_2, 500)
-        Logger.Log("Click on the OK button", LogLevel.VERBOSE)
-        cls.AcceptConfirmPopup()
+        cls.ConfirmSwitch()
+        afterConfirm = AnyOf(Confirm.OPTIONS_2, cls.SAVED_LOGIN_BOX, cls.LOGIN_FORM)
+        if afterConfirm.Wait(UI_TIMEOUT_MS) and (afterConfirm.matched is Confirm.OPTIONS_2):
+            Logger.Log("Click on the OK button", LogLevel.VERBOSE)
+            ClickWhile(Confirm.OPTIONS_2, Confirm.OPTIONS_2, settleMs=250)
 
         cls.WaitLogOutReload()
 
         if cls.SAVED_LOGIN_BOX.Wait(500):
             Logger.Log("Click on LOG INTO ANOTHER button", LogLevel.VERBOSE)
             ClickUntil(cls.LOG_INTO_ANOTHER, cls.LOGIN_FORM, 1500, 0, 6000)
+
+    # The saved-account box can open right under OK, and its Start game lights up like OK under the cursor
+    # (clicking it logs the same account back in): park the cursor on the switcher after every click.
+    @classmethod
+    def ConfirmSwitch(cls):
+        start = TickCount()
+        while cls.CONFIRM_SWITCH.Wait(500):
+            if (TickCount() - start) >= cls.CONFIRM_SWITCH_MS:
+                raise RuntimeError(f"Switch confirmation still shown after {cls.CONFIRM_SWITCH_MS} ms")
+            Click(cls.CONFIRM_SWITCH)
+            parkX, parkY = ResolveClickCoords(cls.ACCOUNT_SWITCHER)
+            MouseMove(parkX, parkY, 0)
 
     @classmethod
     def LoginBox(cls):
