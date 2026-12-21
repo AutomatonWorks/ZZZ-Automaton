@@ -1,5 +1,5 @@
-from automaton_commons.screen.LibScreen import IsUltrawide, Resolution
-from automaton_commons.screen.OffsetDef import OffsetDef
+from automaton_commons.screen.capture.LibScreen import IsUltrawide, Resolution
+from automaton_commons.screen.resolution.OffsetDef import OffsetDef
 
 
 class _StaticGetter:

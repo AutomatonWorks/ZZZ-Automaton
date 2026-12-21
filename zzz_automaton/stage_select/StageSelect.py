@@ -1,11 +1,11 @@
 from automaton_commons.remote.Uninterruptible import Uninterruptible
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
-from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
-from zzz_automaton.battle.StageTeams import StageTeams
+from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
+from zzz_automaton.battle.team_selection.StageTeams import StageTeams
 from zzz_automaton.Constants import TrainingOptions
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.StageLoadout import StageLoadout
@@ -14,9 +14,9 @@ from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect import CompendiumStageSelect
-from zzz_automaton.utils.BatteryCheck import BatteryCheck
-from zzz_automaton.utils.Bounty import Bounty
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
+from zzz_automaton.utils.calendar.Bounty import Bounty
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 
 class StageSelect(StageLoadout):

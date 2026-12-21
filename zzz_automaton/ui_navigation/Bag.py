@@ -1,20 +1,20 @@
 import itertools
 import traceback
 
-from automaton_commons.gui.StatusOverlay import StatusOverlay
+from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
 from automaton_commons.LibCommon import Click, SendKey
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep
 from zzz_automaton.Constants import InventoryTab
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
-from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.hotkeys.Key import Key
 
 
 # =====================================================

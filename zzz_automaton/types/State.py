@@ -1,9 +1,9 @@
 from automaton_commons.types.StateCore import StateCore
-from automaton_commons.utils.IniFile import IniRead
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.config.IniFile import IniRead
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from zzz_automaton.Constants import Ini
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.RefillPlan import RefillBudget
+from zzz_automaton.utils.battery.RefillPlan import RefillBudget
+from zzz_automaton.utils.config.GameIni import GameIni
 
 
 class State(StateCore):

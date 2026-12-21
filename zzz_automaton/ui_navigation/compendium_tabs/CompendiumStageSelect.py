@@ -1,12 +1,18 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, MouseWheel, TestClick
-from automaton_commons.screen.GameInput import MouseMove
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, GetGameClientOrigin, Position, Resolution
-from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
+from automaton_commons.screen.capture.LibScreen import (
+    AspectRatio,
+    GetGameCenter,
+    GetGameClientOrigin,
+    Position,
+    Resolution,
+)
+from automaton_commons.screen.input.GameInput import MouseMove
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton import Constants
 from zzz_automaton.Constants import CombatSimIndex
@@ -18,7 +24,7 @@ from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.compendium_tabs.StageListReader import StageListReader
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 
 # Scrolls the Compendium stage list to a stage and clicks its Go button

@@ -1,12 +1,12 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.screen.ImageLoader import ImageLoader
 from zzz_automaton.Constants import PURSUIT_OF_THE_DEPTHS_COST
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
-from zzz_automaton.utils.RefillPlan import ETHER_BATTERY_CHARGE, RefillBudget
+from zzz_automaton.utils.battery.RefillPlan import ETHER_BATTERY_CHARGE, RefillBudget
 
 # The refill modal: shown when the battery picked is more than the OCR read (or the read failed).
 # The GUI plans the default split (Energy.PlanRefill: backup charge first, then ether batteries,

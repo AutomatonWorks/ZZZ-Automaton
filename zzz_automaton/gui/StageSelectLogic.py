@@ -1,21 +1,21 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
-from automaton_commons.gui.StageSelectCore import SaveState, StageSelectHooksCore
+from automaton_commons.gui.menus.StageSelectCore import SaveState, StageSelectHooksCore
 from automaton_commons.LibCommon import ActivateGame
 from automaton_commons.remote.RemoteRuns import RemoteRuns
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
-from automaton_commons.utils.Reminder import Reminder
+from automaton_commons.utils.calendar.Reminder import Reminder
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.screen.ImageLoader import ImageLoader
 from yorha import TargetError
 from zzz_automaton.Constants import PURSUIT_OF_THE_DEPTHS_COST, BatteryDefaults, Coffee
 from zzz_automaton.gui.RefillModal import AskRefill
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Lock import Lock
-from zzz_automaton.utils.RefillPlan import RefillBudget
+from zzz_automaton.utils.battery.RefillPlan import RefillBudget
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.locks.Lock import Lock
 
 
 def _IsInteger(value) -> bool:

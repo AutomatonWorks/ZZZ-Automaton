@@ -1,7 +1,7 @@
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.LibBattle import LibBattle
-from zzz_automaton.hollow_zero.MazeBoard import MazeBoard
+from zzz_automaton.hollow_zero.maze.MazeBoard import MazeBoard
 
 # =====================================================
 # The fight of a combat stage, once the enemies are reached: charge, then fight until the board is back.
@@ -17,7 +17,7 @@ class MazeFight:
     # Returns True when the fight is over, False when it did not end within FIGHT_TIMEOUT.
     @classmethod
     def Run(cls, team):
-        from zzz_automaton.hollow_zero.MazeNavigation import MazeNavigation
+        from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
         Logger.Log("+=+=+ MazeFight.Run +=+=+", LogLevel.DEBUG)
         initialBuffs = team["initialBuffs"]
         combatLoop = team["combatLoop"]

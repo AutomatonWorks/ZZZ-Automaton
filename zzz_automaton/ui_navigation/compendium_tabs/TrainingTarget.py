@@ -1,19 +1,19 @@
 from automaton_commons.LibCommon import Click, GridCell, MouseWheel, SendKey
-from automaton_commons.screen.GameInput import MouseMove
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
-from automaton_commons.screen.ScreenNav import OpenByKey
+from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
+from automaton_commons.screen.input.GameInput import MouseMove
+from automaton_commons.screen.navigation.ScreenNav import OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
 from yorha import Sleep
 from zzz_automaton.Constants import TrainingOptions
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.hotkeys.Key import Key
 
 
 # The Training Target switch of the Compendium Training tab

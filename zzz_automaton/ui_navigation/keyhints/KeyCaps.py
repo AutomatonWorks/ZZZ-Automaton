@@ -1,5 +1,5 @@
-from automaton_commons.gui.KeyCapStyle import KeyCapStyle
-from automaton_commons.utils.QoLKey import QoLKey
+from automaton_commons.gui.keyhints.KeyCapStyle import KeyCapStyle
+from automaton_commons.utils.hotkeys.QoLKey import QoLKey
 
 
 class KeyCaps:

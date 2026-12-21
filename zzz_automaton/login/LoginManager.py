@@ -1,12 +1,12 @@
 from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, ResolveClickCoords, SendKey, SendKeyUntil
-from automaton_commons.screen.GameInput import MouseMove
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.input.GameInput import MouseMove
+from automaton_commons.screen.navigation.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
-from yorha.vision.PixelGroup import AllOf, AnyOf
-from automaton_commons.utils.Logger import Logger, LogLevel
-from automaton_commons.utils.LoginCore import LoginCore
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.LoginCore import LoginCore
 from yorha import Sleep, TickCount
+from yorha.vision.PixelGroup import AllOf, AnyOf
 from zzz_automaton.Constants import Vector
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
@@ -94,7 +94,7 @@ class LoginManager(LoginCore):
             Resolution.QHD: [1935, 1033, Offset.NONE]
         })
 
-    CAPTCHA_POPUP = PixelDef("0x5381FD", Position.C, AspectRatio.U, "Login.CAPTCHA_POPUP", {
+    PUZZLE_POPUP = PixelDef("0x5381FD", Position.C, AspectRatio.U, "Login.PUZZLE_POPUP", {
         Resolution.FHD: [1280, 286, Offset.NONE],
         Resolution.QHD: [1720, 381, Offset.NONE]
     })
@@ -198,8 +198,8 @@ class LoginManager(LoginCore):
         return cls.LOGIN_FORM
 
     @classmethod
-    def CaptchaPopup(cls):
-        return cls.CAPTCHA_POPUP
+    def PuzzlePopup(cls):
+        return cls.PUZZLE_POPUP
 
     @classmethod
     def EulaPopup(cls):
@@ -226,7 +226,7 @@ class LoginManager(LoginCore):
 
     @classmethod
     def BeginLogin(cls):
-        ready = AnyOf(cls.CAPTCHA_POPUP, cls.EULA.POPUP, cls.LOGIN_FORM, cls.COGWHEEL)
+        ready = AnyOf(cls.PUZZLE_POPUP, cls.EULA.POPUP, cls.LOGIN_FORM, cls.COGWHEEL)
         if not ready.Wait(cls.LOGIN_SCREEN_MS):
             return False
         if ready.matched is cls.COGWHEEL:

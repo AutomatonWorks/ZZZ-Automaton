@@ -1,9 +1,15 @@
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import MouseWheel
-from automaton_commons.screen.LibOCR import LibOCR
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientOrigin, GetGameClientSize, Position, Resolution
+from automaton_commons.screen.capture.LibOCR import LibOCR
+from automaton_commons.screen.capture.LibScreen import (
+    AspectRatio,
+    GetGameClientOrigin,
+    GetGameClientSize,
+    Position,
+    Resolution,
+)
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep
 from zzz_automaton import Constants
 from zzz_automaton.screen.Offset import Offset

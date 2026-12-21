@@ -1,20 +1,20 @@
 import re
 
-from automaton_commons.utils import ImageLoader
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.DevMode import DevMode
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics.DevMode import DevMode
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.screen import ImageLoader
 from zzz_automaton.battle.LibBattle import LibBattle
-from zzz_automaton.battle.Team import Team
-from zzz_automaton.battle.Team_Miyabi import Team_Miyabi
-from zzz_automaton.battle.Team_Remielle import Team_Remielle
-from zzz_automaton.battle.Team_Test import Team_Test
-from zzz_automaton.battle.Team_YSG import Team_YSG
-from zzz_automaton.battle.Team_YSG_BT import Team_YSG_BT
-from zzz_automaton.battle.Team_YSG_M0 import Team_YSG_M0
-from zzz_automaton.battle.Team_YSG_M1 import Team_YSG_M1
-from zzz_automaton.utils.GameIni import GameIni
+from zzz_automaton.battle.teams.Team import Team
+from zzz_automaton.battle.teams.Team_Miyabi import Team_Miyabi
+from zzz_automaton.battle.teams.Team_Remielle import Team_Remielle
+from zzz_automaton.battle.teams.Team_Test import Team_Test
+from zzz_automaton.battle.teams.ysg.Team_YSG import Team_YSG
+from zzz_automaton.battle.teams.ysg.Team_YSG_BT import Team_YSG_BT
+from zzz_automaton.battle.teams.ysg.Team_YSG_M0 import Team_YSG_M0
+from zzz_automaton.battle.teams.ysg.Team_YSG_M1 import Team_YSG_M1
+from zzz_automaton.utils.config.GameIni import GameIni
 
 
 class _LiveDefaultTeam:

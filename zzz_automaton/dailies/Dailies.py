@@ -1,10 +1,10 @@
 import traceback
 
-from automaton_commons.gui.StatusOverlay import StatusOverlay
+from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.libs.Ocr import OCR
-from automaton_commons.screen.LibScreen import (
+from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
     GetGameClientOrigin,
     GetGameClientSize,
@@ -13,15 +13,15 @@ from automaton_commons.screen.LibScreen import (
     ScaleToScreen,
     ScreenScale,
 )
-from yorha.vision.Geometry import _EntryHeight
-from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
-from yorha.vision.PixelGroup import AnyOf
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TargetError, TickCount
-from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
+from yorha.vision.Geometry import _EntryHeight
+from yorha.vision.PixelGroup import AnyOf
+from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
 from zzz_automaton.dailies.RiduWeekly import RiduWeekly
 from zzz_automaton.dailies.Roscaelifer import Roscaelifer
 from zzz_automaton.dailies.SixthStreet import SixthStreet
@@ -31,10 +31,10 @@ from zzz_automaton.types.DailiesArea import DailiesArea
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Key import Key
-from zzz_automaton.utils.Lock import Lock
-from zzz_automaton.utils.Report import GlobalReport, Report
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.locks.Lock import Lock
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # =======================================
 # Dailies orchestrator

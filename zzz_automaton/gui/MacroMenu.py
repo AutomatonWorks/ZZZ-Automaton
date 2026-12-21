@@ -1,11 +1,11 @@
-from automaton_commons.gui.MacroMenuCore import MacroMenuCore
-from automaton_commons.gui.StageSelectCore import PresetSkipReady
+from automaton_commons.gui.menus.MacroMenuCore import MacroMenuCore
+from automaton_commons.gui.menus.StageSelectCore import PresetSkipReady
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
-from zzz_automaton.battle.Team import Team
+from zzz_automaton.battle.teams.Team import Team
 from zzz_automaton.Constants import InventoryTab
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Lock import Lock
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.locks.Lock import Lock
 
 
 def _Dailies():

@@ -1,9 +1,9 @@
 from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, GridCell
-from automaton_commons.screen.LibOCR import LibOCR
-from automaton_commons.screen.LibScreen import GetGameClientOrigin
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.screen.capture.LibOCR import LibOCR
+from automaton_commons.screen.capture.LibScreen import GetGameClientOrigin
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.LibStageSelect import LibStageSelect

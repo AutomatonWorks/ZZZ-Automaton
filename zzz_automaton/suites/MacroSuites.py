@@ -1,27 +1,26 @@
 import atexit
 import traceback
 
-from automaton_commons.gui.StageSelectCore import PresetStageIDs, RunStageSelect
-from automaton_commons.gui.StatusOverlay import StatusOverlay
+from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs, RunStageSelect
+from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import RunEndAction
 from automaton_commons.remote.RemoteRuns import RemoteRuns
-from automaton_commons.screen.ScreenNav import (
+from automaton_commons.screen.navigation.ScreenNav import (
     BackToScreen,
     IsInScreen,
     OpenByKey,
     ScreenNavError,
 )
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
-
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
-from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
-from zzz_automaton.battle.VRTraining import VRTraining
+from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
+from zzz_automaton.battle.modes.VRTraining import VRTraining
 from zzz_automaton.Constants import (
     BatteryDefaults,
     Coffee,
@@ -40,12 +39,12 @@ from zzz_automaton.ui_navigation.compendium_tabs.TrainingTarget import TrainingT
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back
 from zzz_automaton.ui_navigation.Outposts import Outposts
-from zzz_automaton.utils.BatteryCheck import BatteryCheck
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Key import Key
-from zzz_automaton.utils.Lock import Lock
-from zzz_automaton.utils.RefillPlan import RefillBudget
-from zzz_automaton.utils.Report import GlobalReport, Report
+from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
+from zzz_automaton.utils.battery.RefillPlan import RefillBudget
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.locks.Lock import Lock
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # =======================================
 # Macro functions - For in-game usage
@@ -202,7 +201,6 @@ class MacroSuites:
     @staticmethod
     def EnterVrTraining() -> None:
         from automaton_commons.LibCommon import ClickUntil
-
         from zzz_automaton.stage_select.StageSelect import (
             StageSelect,  # lazy: its class body reads the screen ratio
         )

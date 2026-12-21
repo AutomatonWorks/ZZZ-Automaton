@@ -1,13 +1,13 @@
 """AccountDetails: what the account selector shows under each ZZZ account: its dailies area and preset stage."""
 
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.screen.ImageLoader import ImageLoader
 from zzz_automaton.types.DailiesArea import DailiesArea
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageTypeDatabase
-from zzz_automaton.utils.GameIni import GameIni
+from zzz_automaton.utils.config.GameIni import GameIni
 
 
 def AccountDetails(slot: int) -> dict:

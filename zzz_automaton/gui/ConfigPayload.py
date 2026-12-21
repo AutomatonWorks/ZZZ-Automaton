@@ -1,10 +1,10 @@
 from automaton_commons.gui.ConfigPayloadCore import ConfigBlockCore, StageTablesJson
-from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.PerfTimer import PerfTimer
-from zzz_automaton.battle.StageTeams import StageTeams
+from automaton_commons.utils.diagnostics.PerfTimer import PerfTimer
+from automaton_commons.utils.screen.ImageLoader import ImageLoader
+from zzz_automaton.battle.team_selection.StageTeams import StageTeams
 from zzz_automaton.gui import GameConf
 from zzz_automaton.types.DailiesArea import DailiesArea
-from zzz_automaton.utils.Bounty import Bounty
+from zzz_automaton.utils.calendar.Bounty import Bounty
 
 # ConfigPayload: the shared config block for show_launch/show_macro.
 

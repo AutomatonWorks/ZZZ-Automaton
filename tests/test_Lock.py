@@ -2,17 +2,17 @@
 
 import json
 
-from automaton_commons.utils.LockCore import LockDef
-from zzz_automaton.utils.Lock import Lock
+from automaton_commons.utils.locks.LockCore import LockDef
+from zzz_automaton.utils.locks.Lock import Lock
 
 
 def test_GameDeclaresItsLocks():
     assert [lockDef.id for lockDef in Lock.DEFINITIONS] == [
-        "Dailies", "RiduWeekly", "SuibianTemple", "Bounty", "HollowZero", "Outposts"]
+        "NewPatchBP", "Dailies", "RiduWeekly", "SuibianTemple", "Bounty", "HollowZero", "Outposts"]
     assert [Lock.Def_(lockDef.id).reset for lockDef in Lock.DEFINITIONS] == [
-        LockDef.DAILY, LockDef.DAILY, LockDef.COOLDOWN, LockDef.DAILY, LockDef.WEEKLY, LockDef.WEEKLY]
+        LockDef.DAILY, LockDef.DAILY, LockDef.DAILY, LockDef.COOLDOWN, LockDef.DAILY, LockDef.WEEKLY, LockDef.WEEKLY]
     assert Lock.Def_(Lock.TEMPLE).cooldownHours == 20
-    assert [lockDef.id for lockDef in Lock.DEFINITIONS if lockDef.internal] == [Lock.BOUNTY]
+    assert [lockDef.id for lockDef in Lock.DEFINITIONS if lockDef.internal] == [Lock.NEW_PATCH_BP, Lock.BOUNTY]
     assert all((not lockDef.HasQuota()) for lockDef in Lock.DEFINITIONS)
 
 

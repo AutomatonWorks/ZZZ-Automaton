@@ -1,16 +1,16 @@
 from automaton_commons.LibCommon import Click
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.ScreenNav import BackToScreen, OpenByKey
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, OpenByKey
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
-from zzz_automaton.utils.Key import Key
-from zzz_automaton.utils.Lock import Lock
-from zzz_automaton.utils.Report import GlobalReport, Report
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.locks.Lock import Lock
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 
 class RiduWeekly:

@@ -1,8 +1,8 @@
 from automaton_commons.libs.Ocr import OCR
-from automaton_commons.screen.GameInput import MouseMove
-from automaton_commons.screen.LibOCR import LibOCR
-from automaton_commons.screen.LibScreen import GetGameClientOrigin, GetGameClientSize
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.screen.capture.LibOCR import LibOCR
+from automaton_commons.screen.capture.LibScreen import GetGameClientOrigin, GetGameClientSize
+from automaton_commons.screen.input.GameInput import MouseMove
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import TargetError, TickCount, WinActivate, WinWaitActive
 from zzz_automaton.Constants import App
 

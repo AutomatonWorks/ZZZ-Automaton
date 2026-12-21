@@ -3,15 +3,15 @@ import os
 import tempfile
 
 from automaton_commons.LibCommon import ServerTime
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.FileHelper import FileHelper
-from automaton_commons.utils.LockCore import LockCore, LockDef
-from automaton_commons.utils.Logger import Logger, LogLevel
-from automaton_commons.utils.SettingsCache import SettingsCache
+from automaton_commons.utils.config.SettingsCache import SettingsCache
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.locks.LockCore import LockCore, LockDef
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.storage.FileHelper import FileHelper
 from yorha import ANow, DateAdd, DateDiff, FormatTime, ParseTimestamp, TickCount
 from zzz_automaton.Constants import Ini
-from zzz_automaton.utils.Lock import Lock
-from zzz_automaton.utils.ResetRules import ResetRules
+from zzz_automaton.utils.calendar.ResetRules import ResetRules
+from zzz_automaton.utils.locks.Lock import Lock
 
 
 # Locks of the test suite, so the game's DEFINITIONS and the real Locks.json stay untouched.

@@ -1,19 +1,19 @@
 from functools import partial
 
 from automaton_commons.LibCommon import Click, SendKey
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.FileHelper import FileHelper
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.storage.FileHelper import FileHelper
 from yorha import ClickUntil, ClickWhile
 from zzz_automaton.Constants import CharacterIconPosition
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
-from zzz_automaton.utils.Key import Key
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 # ================================================
 # Functions that happens while you are "In Game"

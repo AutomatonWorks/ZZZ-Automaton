@@ -1,9 +1,9 @@
 from automaton_commons.types.StageDatabaseCore import StageDatabaseCore
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.IniValidator import IniValidator
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.login.AccountSettings import AccountSettings
 from zzz_automaton.types.StageTypeDatabase import StageEntry, StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
-from zzz_automaton.utils.Burnout import Burnout
+from zzz_automaton.utils.battery.Burnout import Burnout
 
 
 class StageDatabase(StageDatabaseCore):

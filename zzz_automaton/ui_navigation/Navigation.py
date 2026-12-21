@@ -2,8 +2,8 @@ import math
 
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, GridCell, SendKey
-from automaton_commons.screen.LibOCR import LibOCR
-from automaton_commons.screen.LibScreen import (
+from automaton_commons.screen.capture.LibOCR import LibOCR
+from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
     ConvertAspectRatio,
     GetGameClientOrigin,
@@ -15,8 +15,8 @@ from automaton_commons.screen.LibScreen import (
 from automaton_commons.types.PixelColor import PixelColor
 from automaton_commons.types.PixelColorArea import PixelColorArea
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.Constants import Vector
 from zzz_automaton.screen.Offset import Offset

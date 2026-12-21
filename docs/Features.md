@@ -99,7 +99,7 @@ While inside, the contextual key (Default side mouse button 1) resets your team'
 - You can set up to 10 accounts, each with its own server, dailies area, coffee, promoter, teams, Outpost options and locks.
 - **Switch account:** **Exit game** (Default `Tab` + `5`) logs out to the login screen and once the email + password prompt is visible, Use the key bound to the account (Default `numpad+0~9` with NumLock off) to log into that account. TODO: Do a proper GUI menu, probably?
 - **Relog** (Default `Tab` + `6`) logs the current account out and back in. Useful to refresh your profile if using a disc optimizer.
-- **Captcha, EULA and terms:** when one of these appear the overlay asks you to resolve them. The login waits up to 30 minutes and, if you resolve the captha and EULA prompts in time, it continues by itself.
+- **Puzzle, EULA and terms:** when one of these appear the overlay asks you to resolve them. The login waits up to 30 minutes and, if you resolve the captha and EULA prompts in time, it continues by itself.
 - Mail and password are stored encrypted on your PC and only used to log in.
 - The server sets the account's reset time, which is what the daily and weekly locks follow.
 

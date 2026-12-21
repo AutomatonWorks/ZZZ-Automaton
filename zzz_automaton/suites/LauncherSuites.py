@@ -1,22 +1,22 @@
 import traceback
 
-from automaton_commons.gui.OverlayNotice import OverlayNotice
-from automaton_commons.gui.StageSelectCore import PresetStageIDs
-from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
-from automaton_commons.utils import FileHelper as FileHelperModule
-from automaton_commons.utils.FileHelper import FileHelper
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.LaunchDisplay import LaunchDisplay
-from automaton_commons.utils.LauncherCore import LauncherCore
-from automaton_commons.utils.Logger import Logger, LogLevel
-from automaton_commons.utils.Reminder import Reminder
-from automaton_commons.utils.SettingsCache import SettingsCache
+from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs
+from automaton_commons.gui.overlay.OverlayNotice import OverlayNotice
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, ScreenNavError
+from automaton_commons.utils.calendar.Reminder import Reminder
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.config.SettingsCache import SettingsCache
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.launch.LaunchDisplay import LaunchDisplay
+from automaton_commons.utils.launch.LauncherCore import LauncherCore
+from automaton_commons.utils.storage import FileHelper as FileHelperModule
+from automaton_commons.utils.storage.FileHelper import FileHelper
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.suites.MacroSuites import MacroSuites
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Game import Game
-from zzz_automaton.utils.Report import GlobalReport, Report
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # =======================================
 # Launcher core functions

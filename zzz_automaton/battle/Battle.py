@@ -1,10 +1,10 @@
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import MacroStopped, SetTimer
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.PostBattle import PostBattle
 from zzz_automaton.Constants import CombatStatus
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 BATTLE_TOGGLE = False
 CURRENTLY_LOCKED = False

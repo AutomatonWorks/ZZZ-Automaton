@@ -1,12 +1,18 @@
 from automaton_commons.LibCommon import MoveCamByDegree, SendKey
-from automaton_commons.screen.GameInput import Send
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, GetGameClientSize, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import (
+    AspectRatio,
+    GetGameCenter,
+    GetGameClientSize,
+    Position,
+    Resolution,
+)
+from automaton_commons.screen.input.GameInput import Send
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Random, SetTimer, Sleep, TickCount
 from zzz_automaton.battle.LibBattle import LibBattle
-from zzz_automaton.battle.Team_Solo import Team_Solo
-from zzz_automaton.hollow_zero.MazeDotReader import MazeDotReader
+from zzz_automaton.battle.teams.Team_Solo import Team_Solo
+from zzz_automaton.hollow_zero.maze.MazeDotReader import MazeDotReader
 from zzz_automaton.hollow_zero.MazeFight import MazeFight
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -183,7 +189,7 @@ class MazeCombat:
     # False only when the approach timed out; the other give-ups fight where the character stands.
     @classmethod
     def WalkToEnemies(cls):
-        from zzz_automaton.hollow_zero.MazeNavigation import MazeNavigation
+        from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
         start = TickCount()
         lastProgress = start
         lastSweep = start

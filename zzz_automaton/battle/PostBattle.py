@@ -1,9 +1,9 @@
 from automaton_commons.LibCommon import Click, ClickWhile, SendKey
 from automaton_commons.remote import Uninterruptible
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import SetTimer, Sleep, TickCount
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.Constants import CombatStatus, Vector
@@ -11,8 +11,8 @@ from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.StageTypeDatabase import StageType
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm, FindAndClick
-from zzz_automaton.utils.BatteryCheck import BatteryCheck
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 # ========================================================
 # Logic battle UI functions to control the flow of battles

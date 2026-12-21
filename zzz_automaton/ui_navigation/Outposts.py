@@ -4,24 +4,30 @@ from types import SimpleNamespace
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import AddOffset, Click, GetColor, GridCell, SendKey
 from automaton_commons.remote.Uninterruptible import Uninterruptible
-from automaton_commons.screen.LibOCR import LibOCR
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientOrigin, GetGameClientSize, Position, Resolution
-from automaton_commons.screen.ScreenNav import IsInScreen, OpenByKey, ScreenNavError
+from automaton_commons.screen.capture.LibOCR import LibOCR
+from automaton_commons.screen.capture.LibScreen import (
+    AspectRatio,
+    GetGameClientOrigin,
+    GetGameClientSize,
+    Position,
+    Resolution,
+)
+from automaton_commons.screen.navigation.ScreenNav import IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.DryRun import DryRun
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
-from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
+from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.LibStageSelect import LibStageSelect
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.StageTypeDatabase import StageType
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
-from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.hotkeys.Key import Key
 
 
 class Outposts:

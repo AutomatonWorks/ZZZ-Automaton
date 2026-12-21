@@ -1,7 +1,7 @@
-from automaton_commons.gui.StageSelectCore import PresetStageIDs
+from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs
 from automaton_commons.types.LaunchOptionCore import LaunchOptionCore
 from zzz_automaton.types.StageDatabase import StageDatabase
-from zzz_automaton.utils.Lock import Lock
+from zzz_automaton.utils.locks.Lock import Lock
 
 
 # ==============================================

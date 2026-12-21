@@ -7,16 +7,16 @@ from pathlib import Path
 
 import numpy as np
 
-from automaton_commons.screen import LibScreen
-from yorha.vision.Capture import Frame, LoadImageBgr
-from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
-from automaton_commons.utils import Logger as LoggerModule
-from automaton_commons.utils.Logger import LogLevel
+from automaton_commons.screen.capture import LibScreen
+from automaton_commons.screen.capture.ScreenSnapshot import ScreenSnapshot
+from automaton_commons.utils.diagnostics import Logger as LoggerModule
+from automaton_commons.utils.diagnostics.Logger import LogLevel
 from yorha import ANow, FormatTime
+from yorha.vision.Capture import Frame, LoadImageBgr
 from zzz_automaton.Constants import MazeTile
-from zzz_automaton.hollow_zero.MazeBoard import MazeBoard
-from zzz_automaton.hollow_zero.MazeIdentifier import MazeIdentifier
-from zzz_automaton.hollow_zero.Mazes import Maze
+from zzz_automaton.hollow_zero.maze.MazeBoard import MazeBoard
+from zzz_automaton.hollow_zero.maze.MazeIdentifier import MazeIdentifier
+from zzz_automaton.hollow_zero.maze.Mazes import Maze
 
 # Screenshots tester for HZ maze screenshots in docs\ that doesn't need a game running
 

@@ -1,17 +1,17 @@
 from automaton_commons.LibCommon import SendKey
-from automaton_commons.screen.GameInput import MouseClick
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientSize, Position, Resolution
-from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
+from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameClientSize, Position, Resolution
+from automaton_commons.screen.capture.ScreenSnapshot import ScreenSnapshot
+from automaton_commons.screen.input.GameInput import MouseClick
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils import ImageLoader as ImageLoaderModule
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.ImageLoader import ImageLoader
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
+from automaton_commons.utils.screen import ImageLoader as ImageLoaderModule
+from automaton_commons.utils.screen.ImageLoader import ImageLoader
 from yorha import Sleep, TickCount
 from zzz_automaton.screen.Offset import Offset
-from zzz_automaton.utils.ImageComparator import ImageComparator
-from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.screen.ImageComparator import ImageComparator
 
 
 class LibBattle:

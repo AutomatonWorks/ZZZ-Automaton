@@ -1,16 +1,16 @@
 import copy
 
 from automaton_commons.LibCommon import Click, ClickUntil, SendKey
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import AllOf, AnyOf, Sleep
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.dailies.LibDailies import DailyDescriptor, LibDailies
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
-from zzz_automaton.utils.Key import Key
+from zzz_automaton.utils.hotkeys.Key import Key
 
 
 # TODO

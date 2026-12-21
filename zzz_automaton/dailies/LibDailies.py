@@ -3,18 +3,18 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from automaton_commons.LibCommon import Click, ClickUntil, SendKey
-from automaton_commons.screen.GameInput import MouseMove, Send
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, IsUltrawide, Position, Resolution
+from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameCenter, IsUltrawide, Position, Resolution
+from automaton_commons.screen.input.GameInput import MouseMove, Send
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.AccountSettings import AccountSettings
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.login.AccountSettings import AccountSettings
 from yorha import AnyOf, MacroStopped, RequestStop, Sleep, TickCount
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm
-from zzz_automaton.utils.GameIni import GameIni
-from zzz_automaton.utils.Report import GlobalReport
+from zzz_automaton.utils.config.GameIni import GameIni
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 # =======================================
 # Shared daily helpers (cross-area)

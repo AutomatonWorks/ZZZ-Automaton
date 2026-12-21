@@ -2,10 +2,15 @@ import ctypes
 import os
 import platform
 
-from automaton_commons.screen.LibScreen import GetGameClientOrigin, GetGameClientSize, IsUltrawide, _GameWinTitle
-from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
-from automaton_commons.utils.FileHelper import FileHelper
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.screen.capture.LibScreen import (
+    GetGameClientOrigin,
+    GetGameClientSize,
+    IsUltrawide,
+    _GameWinTitle,
+)
+from automaton_commons.screen.capture.ScreenSnapshot import ScreenSnapshot
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.storage.FileHelper import FileHelper
 from yorha import (
     ANow,
     CoordModePixel,
@@ -19,9 +24,9 @@ from yorha import (
     WinGetClientPos,
     WinGetPos,
 )
-from zzz_automaton.hollow_zero.MazeBoard import MazeBoard
-from zzz_automaton.hollow_zero.MazePlayback import MazePlayback
-from zzz_automaton.hollow_zero.Mazes import Maze
+from zzz_automaton.hollow_zero.maze.MazeBoard import MazeBoard
+from zzz_automaton.hollow_zero.maze.MazePlayback import MazePlayback
+from zzz_automaton.hollow_zero.maze.Mazes import Maze
 
 LOGPIXELSX = 88
 BMP_FILE_HEADER_SIZE = 14

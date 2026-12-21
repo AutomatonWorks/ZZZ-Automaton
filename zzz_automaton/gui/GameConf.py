@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from automaton_gui.I18n import T
-from automaton_gui.Inischema import FindSchema, LoadSchema
-from automaton_gui.screens.GeneralTabs import GeneralTabs, LaunchDisplaySettings
-from automaton_gui.screens.QolSettings import QolButtonsTab
-from automaton_gui.screens.SettingsSchema import (
+from automaton_gui.config.Inischema import FindSchema, LoadSchema
+from automaton_gui.runtime.I18n import T
+from automaton_gui.screens.settings.GeneralTabs import GeneralTabs, LaunchDisplaySettings
+from automaton_gui.screens.settings.QolSettings import QolButtonsTab
+from automaton_gui.screens.settings.schema.SettingsSchema import (
     BoolSetting,
     ChoiceSetting,
     GameKeySetting,
@@ -19,7 +19,7 @@ from automaton_gui.screens.SettingsSchema import (
     SettingTab,
     TextSetting,
 )
-from automaton_gui.screens.SharedSettings import (
+from automaton_gui.screens.settings.schema.SharedSettings import (
     AccountSwitcherSection,
     AutomatonControlsTab,
     GameKeysTab,
@@ -37,7 +37,7 @@ APP_NAME = "ZZZ-Automaton"
 # the file names the game executable may have; the setup and General settings refuse any other
 GAME_EXE_NAMES = ("ZenlessZoneZero.exe",)
 
-# defaults come from the INI schema, app/utils/IniGenerator.py
+# defaults come from the INI schema, app/utils/config/IniGenerator.py
 INI_FILES = LoadSchema(FindSchema(__file__)).FILES
 CONF = INI_FILES["conf"]
 ACCOUNTS = INI_FILES["accounts"]

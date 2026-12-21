@@ -1,12 +1,12 @@
-from automaton_commons.screen.AllMarkers import AllMarkers
-from automaton_commons.screen.ButtonKeys import ButtonKeys
-from automaton_commons.screen.ItemGrid import ItemGrid
-from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
-from automaton_commons.screen.PixelMarker import PixelMarker
-from automaton_commons.screen.TabKeys import TabKeys
+from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
+from automaton_commons.screen.markers.AllMarkers import AllMarkers
+from automaton_commons.screen.markers.PixelMarker import PixelMarker
+from automaton_commons.screen.navigation.ButtonKeys import ButtonKeys
+from automaton_commons.screen.navigation.ItemGrid import ItemGrid
+from automaton_commons.screen.navigation.TabKeys import TabKeys
 from automaton_commons.types.PixelDef import PixelDef
+from automaton_commons.utils.hotkeys.QoLKey import QoLKey
 from yorha.vision.PixelGroup import AnyOf
-from automaton_commons.utils.QoLKey import QoLKey
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.keyhints.KeyCaps import KeyCaps
 from zzz_automaton.ui_navigation.Navigation import Back

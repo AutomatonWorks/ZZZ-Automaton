@@ -3,24 +3,24 @@ import sys
 
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.LibCommon import Click, SendKey, TestClick
-from automaton_commons.screen.LibScreen import AspectRatio, GetGameClientSize, Position
-from automaton_commons.screen.ScreenNav import BackToScreen, OpenByKey
+from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameClientSize, Position
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, OpenByKey
 from automaton_commons.types.PixelColor import PixelColor
-from automaton_commons.utils.IniValidator import IniValidator
-from automaton_commons.utils.Logger import Logger, LogLevel
+from automaton_commons.utils.config.IniValidator import IniValidator
+from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton import Constants
 from zzz_automaton.battle import PostBattle as post_battle_module
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.LibBattle import LibBattle
-from zzz_automaton.battle.NotoriousHunt import NotoriousHunt
-from zzz_automaton.battle.Team import Team
+from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
+from zzz_automaton.battle.teams.Team import Team
 from zzz_automaton.Constants import CombatSimIndex, TrainingOptions
 from zzz_automaton.gui.StageSelectLogic import RoundBattery
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
+from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
 from zzz_automaton.hollow_zero.MazeCombat import MazeCombat
-from zzz_automaton.hollow_zero.MazeNavigation import MazeNavigation
 from zzz_automaton.login.LoginManager import LoginManager
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.LibStageSelect import LibStageSelect
@@ -35,8 +35,8 @@ from zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect import Co
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back
 from zzz_automaton.ui_navigation.Outposts import Outposts
-from zzz_automaton.utils.Key import Key
-from zzz_automaton.utils.Lock import Lock
+from zzz_automaton.utils.hotkeys.Key import Key
+from zzz_automaton.utils.locks.Lock import Lock
 
 # =======================================
 # What the HOTKEY calls
