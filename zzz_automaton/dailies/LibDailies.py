@@ -2,9 +2,9 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, ClickUntil, SendKey
 from automaton_commons.screen.GameInput import MouseMove, Send
-from automaton_commons.screen.LibScreen import AspectRatio, IsUltrawide, Position, Resolution
+from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, IsUltrawide, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.Logger import Logger, LogLevel
@@ -106,7 +106,9 @@ class LibDailies:
     @classmethod
     def OpenVideoStore(cls):
         # Wait for the reward screen to appear
-        if cls.Store.REWARDS.Wait(3000):
+        destination = AnyOf(cls.Store.REWARDS, cls.Store.OPEN)
+        ClickUntil(GetGameCenter(), destination, 300, timeout=20000)
+        if destination.matched is cls.Store.REWARDS:
             Sleep(850)
             SendKey("esc")
         # Check if we are in the store screen

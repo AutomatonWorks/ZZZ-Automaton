@@ -31,7 +31,7 @@ def ConfigBlock() -> dict:
 
     extras = {
         "dailies_areas": dailiesAreas,
-        "dailies_default": DailiesArea.SIXTH_STREET,
+        "dailies_default": GameConf.DAILIES_AREA_DEFAULT,
         "types": tables["types"],
         "stages": tables["stages"],
         "badges": badges,
@@ -51,4 +51,4 @@ def _ConfigDailiesAreasJson() -> list[list]:
 
 # The account form with the choices the config block sends, for the settings the manager may change.
 def AccountForm(strings: dict | None) -> list:
-    return GameConf.AccountSchema(_ConfigDailiesAreasJson(), DailiesArea.SIXTH_STREET, strings=strings)
+    return GameConf.AccountSchema(_ConfigDailiesAreasJson(), GameConf.DAILIES_AREA_DEFAULT, strings=strings)

@@ -1,6 +1,6 @@
 import traceback
 
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, ClickUntil, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
@@ -95,7 +95,7 @@ class Waifei:
         # Talk to Coff
         SendKey(Key.Interact)
         # Wait for the coffee choices to appear
-        if LibDailies.COFFEE_CHOICE.Wait(1003):
+        if ClickUntil(GetGameCenter(), LibDailies.COFFEE_CHOICE, 300, timeout=20000):
             Sleep(350)
             if coffeeSelection == Coffee.SPECIAL:
                 SendKey("1")
@@ -112,7 +112,7 @@ class Waifei:
         # Talk to the Doggo
         SendKey(Key.Interact)
         # Wait for the doggo screen
-        if Back.WaitForBackNormalButton():
+        if ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000):
             Sleep(350)
             # Click on the chinese dice box
             Click(cls.Dog.DICE_BOX, 400)
@@ -138,7 +138,7 @@ class Waifei:
         # Talk to Twentie
         SendKey(Key.Interact)
         # Wait for Twentie to stop yapping
-        if cls.Store.CHOICE.Wait(3000):
+        if ClickUntil(GetGameCenter(), cls.Store.CHOICE, 300, timeout=20000):
             Sleep(350)
             SendKey("1")
             LibDailies.OpenVideoStore()

@@ -42,7 +42,7 @@ class Roscaelifer:
         # Talk to Tin Master
         SendKey(Key.Interact)
         # Wait for the coffee choices to appear
-        if ClickUntil(GetGameCenter(), LibDailies.COFFEE_CHOICE, 100):
+        if ClickUntil(GetGameCenter(), LibDailies.COFFEE_CHOICE, 300, timeout=20000):
             Sleep(350)
             if coffeeSelection == Coffee.SPECIAL:
                 SendKey("1")
@@ -61,7 +61,7 @@ class Roscaelifer:
         # Talk to the Mr. Roar
         SendKey(Key.Interact)
         # Wait for the snackbox selection screen
-        if Back.WaitForBackNormalButton():
+        if ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000):
             Sleep(350)
             # Click on the snackbox
             Click(cls.MrRoar.SNACK_BOX, 400)
@@ -79,7 +79,7 @@ class Roscaelifer:
         SendKey(Key.Interact)
         Sleep(300)
         # Click until Ninne stops yapping
-        if ClickUntil(GetGameCenter(), cls.Store.CHOICE, 100):
+        if ClickUntil(GetGameCenter(), cls.Store.CHOICE, 300, timeout=20000):
             Sleep(350)
             SendKey("1")
             LibDailies.OpenVideoStore()

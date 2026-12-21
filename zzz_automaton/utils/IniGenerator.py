@@ -31,6 +31,8 @@ from automaton_gui.SharedKeys import (
     XxmiKeys,
 )
 
+from zzz_automaton.types.DailiesArea import DailiesArea
+
 TEAM_SLOT_KEYS = ("MiyabiTeam", "YsgTeam", "YsgTeam2", "RemielleTeam")
 
 
@@ -227,7 +229,7 @@ ACCOUNTS = IniFile(
             Key("passwd", "", secret=True),
             Key("Server", "europe"),
             Key("coffee", 80),
-            Key("DailiesArea", 1),
+            Key("DailiesArea", DailiesArea.Max()),
             Key("trainingTarget_column", 0),
             Key("trainingTarget_row", 0),
             Key("promoter_column", 1),

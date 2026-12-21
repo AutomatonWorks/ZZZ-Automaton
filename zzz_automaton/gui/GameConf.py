@@ -174,7 +174,7 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
 # ---- editor factories (callback-based; the channel adapter is S16) -----------
 
 
-DAILIES_AREA_DEFAULT = ACCOUNTS.Default("Account", "DailiesArea")  # DailiesArea.SIXTH_STREET
+DAILIES_AREA_DEFAULT = ACCOUNTS.Default("Account", "DailiesArea")  # Latest region
 
 # The account-level keys the preset launch modes (4/7) and the launch window's
 # account selector read - renamed with a PresetMode prefix so they cannot
@@ -200,7 +200,7 @@ BATTLE_KEYS = "battle"
 
 MAIL_FIELD_WIDTH = 210
 COFFEE_FIELD_WIDTH = 64
-# DailiesArea.WAIFEI, which cannot be imported here: it pulls in commons before the game is registered
+# Matches DailiesArea.WAIFEI.
 WAIFEI_AREA = 2
 
 

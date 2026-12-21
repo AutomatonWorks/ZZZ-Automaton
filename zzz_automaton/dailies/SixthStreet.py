@@ -4,7 +4,7 @@ from automaton_commons.LibCommon import Click, ClickUntil, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep, TickCount
+from yorha import AllOf, AnyOf, Sleep
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.dailies.LibDailies import DailyDescriptor, LibDailies
 from zzz_automaton.screen.Offset import Offset
@@ -72,7 +72,7 @@ class SixthStreet:
 
         coffeeCoords = cls.Coffee.COFFEE_1 if coffeeSelection == Coffee.SPECIAL else cls.Coffee.COFFEE_2
         # Wait for the coffee choices to appear
-        if Back.WaitForBackNormalButton():
+        if ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000):
             Sleep(350)
             # Defaulting to coffee1 in case the Special coffee wasn't unlocked.
             if cls.Coffee.LOCKED.Wait(201):
@@ -86,20 +86,16 @@ class SixthStreet:
 
     @classmethod
     def _WaitForNewsstand(cls):
-        deadline = TickCount() + 20000
         prompt = cls.Howl.SLEEP_PROMPT
-        while TickCount() < deadline:
-            if Back.NORMAL.Wait(200):
-                return True
-            if not cls.Howl.SLEEP_LEFT.Wait(50, 10, False):
-                continue
-            if not cls.Howl.SLEEP_RIGHT.Wait(50, 10, False):
-                continue
-            Click(prompt)
-            Sleep(700)
-            SendKey("1")
-            return ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000)
-        return False
+        sleeping = AllOf(cls.Howl.SLEEP_LEFT, cls.Howl.SLEEP_RIGHT)
+        destination = AnyOf(Back.NORMAL, sleeping)
+        ClickUntil(GetGameCenter(), destination, 300, variation=10, timeout=20000)
+        if destination.matched is Back.NORMAL:
+            return True
+        Click(prompt)
+        Sleep(700)
+        SendKey("1")
+        return ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000)
 
     @classmethod
     def ClaimHowl(cls):

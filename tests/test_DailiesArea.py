@@ -1,4 +1,4 @@
-from zzz_automaton.types import DailiesArea as DailiesAreaModule
+from automaton_commons.i18n.Locale import Locale
 from zzz_automaton.types.DailiesArea import DailiesArea
 
 
@@ -8,7 +8,7 @@ def test_MaxIsTheHighestAreaId():
 
 
 def test_ChoicesFollowTheDropdownOrder(monkeypatch):
-    monkeypatch.setattr(DailiesAreaModule.Locale, "Get", staticmethod(lambda key: "text of " + key))
+    monkeypatch.setattr(Locale, "Get", staticmethod(lambda key: "text of " + key))
 
     assert DailiesArea.Choices() == [
         [DailiesArea.SIXTH_STREET, "text of area.sixthstreet"],

@@ -1,5 +1,3 @@
-from automaton_commons.i18n.Locale import Locale
-
 # ==============================================
 # DailiesArea: the daily locales plus their display names.
 #
@@ -26,6 +24,8 @@ class DailiesArea:
 
     @staticmethod
     def Choices():
+        from automaton_commons.i18n.Locale import Locale
+
         out = []
         for areaID, localeKey in DailiesArea.AREAS.items():
             out.append([areaID, Locale.Get(localeKey)])
