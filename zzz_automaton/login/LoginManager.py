@@ -225,8 +225,13 @@ class LoginManager(LoginCore):
         Click(cls.EULA.ACCEPT, 300)
 
     @classmethod
-    def OnLoginScreen(cls):
-        Click(cls.VCR)
+    def BeginLogin(cls):
+        ready = AnyOf(cls.CAPTCHA_POPUP, cls.EULA.POPUP, cls.LOGIN_FORM, cls.COGWHEEL)
+        if not ready.Wait(cls.LOGIN_SCREEN_MS):
+            return False
+        if ready.matched is cls.COGWHEEL:
+            Click(cls.VCR)
+        return True
 
     @classmethod
     def AdvanceLogin(cls):
