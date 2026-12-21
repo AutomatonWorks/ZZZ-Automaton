@@ -2,7 +2,7 @@ from automaton_commons.LibCommon import Click, ClickUntil, SendKeyUntil
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AllOf, AnyOf
+from yorha.vision.PixelGroup import AllOf, AnyOf
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel
 from zzz_automaton.screen.Offset import Offset

@@ -3,7 +3,7 @@ from automaton_commons.screen.GameInput import MouseMove
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AllOf, AnyOf
+from yorha.vision.PixelGroup import AllOf, AnyOf
 from automaton_commons.utils.Logger import Logger, LogLevel
 from automaton_commons.utils.LoginCore import LoginCore
 from yorha import Sleep, TickCount

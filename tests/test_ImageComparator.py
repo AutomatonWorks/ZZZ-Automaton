@@ -8,7 +8,8 @@ if sys.platform != "win32":
 import numpy as np  # noqa: E402
 from PySide6.QtGui import QImage  # noqa: E402
 
-from automaton_commons.screen.ScreenSnapshot import Frame, ScreenSnapshot  # noqa: E402
+from yorha.vision.Capture import Frame  # noqa: E402
+from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot  # noqa: E402
 from zzz_automaton.battle.Team import Agent  # noqa: E402
 from zzz_automaton.utils.ImageComparator import ImageComparator  # noqa: E402
 

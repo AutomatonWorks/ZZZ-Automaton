@@ -2,7 +2,7 @@ from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.PixelMarker import PixelMarker
 from automaton_commons.screen.TabKeys import TabKeys
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AnyOf
+from yorha.vision.PixelGroup import AnyOf
 from automaton_commons.utils.QoLKey import QoLKey
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.keyhints.KeyCaps import KeyCaps

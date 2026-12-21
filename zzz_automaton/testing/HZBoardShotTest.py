@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 
 from automaton_commons.screen import LibScreen
-from automaton_commons.screen.ScreenSnapshot import Frame, LoadImageBgr, ScreenSnapshot
+from yorha.vision.Capture import Frame, LoadImageBgr
+from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
 from automaton_commons.utils import Logger as LoggerModule
 from automaton_commons.utils.Logger import LogLevel
 from yorha import ANow, FormatTime

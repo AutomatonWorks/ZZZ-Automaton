@@ -3,7 +3,8 @@ import os
 
 import numpy as np
 
-from automaton_commons.screen.ScreenSnapshot import LoadImageBgr, ScreenSnapshot
+from yorha.vision.Capture import LoadImageBgr
+from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
 from automaton_commons.utils.ImageLoader import ImageLoader
 from automaton_commons.utils.Logger import Logger, LogLevel
 

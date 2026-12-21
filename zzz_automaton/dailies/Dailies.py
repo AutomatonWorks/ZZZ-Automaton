@@ -12,11 +12,11 @@ from automaton_commons.screen.LibScreen import (
     Resolution,
     ScaleToScreen,
     ScreenScale,
-    _EntryHeight,
 )
+from yorha.vision.Geometry import _EntryHeight
 from automaton_commons.screen.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.types.PixelGroup import AnyOf
+from yorha.vision.PixelGroup import AnyOf
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.DryRun import DryRun
 from automaton_commons.utils.Logger import Logger, LogLevel

@@ -69,7 +69,8 @@ def stageDB(monkeypatch):
 def gameScreen(host, monkeypatch):
     """The game window is a picture: Show(pixels) makes a height x width x 4 (B, G, R, unused) array the client area."""
     from automaton_commons.screen import LibScreen
-    from automaton_commons.screen.ScreenSnapshot import Frame, ScreenSnapshot
+    from yorha.vision.Capture import Frame
+    from automaton_commons.screen.ScreenSnapshot import ScreenSnapshot
 
     shown = {}
 
