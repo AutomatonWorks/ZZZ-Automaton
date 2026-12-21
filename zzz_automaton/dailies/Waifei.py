@@ -98,7 +98,7 @@ class Waifei:
             else:
                 SendKey("2")
             # Wait for the coffee reward screen to appear
-            Confirm.OPTION_1.Wait(5005)
+            LibDailies.WaitForCoffee()
         Logger.Log("<---- GetCoffee Waifei End", LogLevel.DEBUG)
 
     @classmethod

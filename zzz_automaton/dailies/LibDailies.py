@@ -8,12 +8,13 @@ from automaton_commons.screen.LibScreen import AspectRatio, IsUltrawide, Positio
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep, TickCount
+from yorha import AnyOf, MacroStopped, RequestStop, Sleep, TickCount
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm
 from zzz_automaton.utils.GameIni import GameIni
+from zzz_automaton.utils.Report import GlobalReport
 
 # =======================================
 # Shared daily helpers (cross-area)
@@ -30,6 +31,15 @@ class DailyDescriptor:
 
 
 class LibDailies:
+    # A normal reward uses the same Confirm button, lower down.
+    COFFEE_NOTICE = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "LibDailies.COFFEE_NOTICE", {
+        Resolution.FHD: [1160, 595, 1179, 660, Offset.NONE],
+        Resolution.QHD: [1560, 793, 1585, 880, Offset.NONE]
+    })
+    COFFEE_REWARD = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "LibDailies.COFFEE_REWARD", {
+        Resolution.FHD: [1160, 680, 1179, 900, Offset.NONE],
+        Resolution.QHD: [1560, 907, 1585, 1200, Offset.NONE]
+    })
     COFFEE_CHOICE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "LibDailies.COFFEE_CHOICE", {
         Resolution.FHD: [2096, 587, Offset.NONE], Resolution.WUXGA: [2096, 707, Offset.NONE],
         Resolution.QHD: [2816, 783, Offset.NONE], Resolution.WQXGA: [2816, 943, Offset.NONE]
@@ -68,6 +78,23 @@ class LibDailies:
             coffeeSelection = Coffee.ESPRESSO if gameState.IsEspresso() else Coffee.SPECIAL
         Logger.Log(f"Coffee choice: {coffeeSelection}", LogLevel.DEBUG)
         return coffeeSelection
+
+    @classmethod
+    def WaitForCoffee(cls, skip=None):
+        targets = [cls.COFFEE_NOTICE, cls.COFFEE_REWARD]
+        if skip is not None:
+            targets.append(skip)
+        outcome = AnyOf(*targets)
+        if not outcome.Wait(5005):
+            return False
+        if outcome.matched is cls.COFFEE_NOTICE:
+            GlobalReport.AddItem("failed", "Battery full", "Spend some battery before trying coffee again.")
+            GlobalReport.EndReport(forceShow=True)
+            RequestStop()
+            raise MacroStopped()
+        if outcome.matched is skip:
+            return bool(skip.Click(300, 0, 300))
+        return False
 
     PROMOTER_ROWS = 3
 

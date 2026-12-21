@@ -7,7 +7,7 @@ from zzz_automaton.Constants import Coffee
 from zzz_automaton.dailies.LibDailies import DailyDescriptor, LibDailies
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
-from zzz_automaton.ui_navigation.Navigation import Back, Confirm
+from zzz_automaton.ui_navigation.Navigation import Back
 from zzz_automaton.utils.Key import Key
 
 
@@ -49,9 +49,9 @@ class Roscaelifer:
             else:
                 SendKey("2")
             # Wait for the coffee animation to start and become skippable
-            Game.Dialogue.SKIP.Click(5005, 0, 300)
-            # Necessary to avoid IsIngame being detected prior to the Confirm appearing
-            Confirm.OPTION_1.Wait(5000)
+            if LibDailies.WaitForCoffee(Game.Dialogue.SKIP):
+                # Necessary to avoid IsIngame being detected prior to the Confirm appearing
+                LibDailies.WaitForCoffee()
         Logger.Log("<---- GetCoffee Roscaelifer End", LogLevel.DEBUG)
 
     @classmethod

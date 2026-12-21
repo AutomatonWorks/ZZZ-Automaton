@@ -1,10 +1,10 @@
 import copy
 
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, ClickUntil, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, GetGameCenter, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.Logger import Logger, LogLevel
-from yorha import Sleep
+from yorha import Sleep, TickCount
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.dailies.LibDailies import DailyDescriptor, LibDailies
 from zzz_automaton.screen.Offset import Offset
@@ -34,7 +34,19 @@ class SixthStreet:
         })
 
     class Howl:
-        SCRATCH_CARD = PixelDef("", Position.R, AspectRatio.U, "Howl.SCRATCH_CARD", {
+        SLEEP_PROMPT = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Howl.SLEEP_PROMPT", {
+            Resolution.FHD: [800, 878, 1760, 975, Offset.NONE],
+            Resolution.QHD: [1080, 1170, 2360, 1300, Offset.NONE]
+        })
+        SLEEP_LEFT = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Howl.SLEEP_LEFT", {
+            Resolution.FHD: [895, 878, 1020, 975, Offset.NONE],
+            Resolution.QHD: [1205, 1170, 1373, 1300, Offset.NONE]
+        })
+        SLEEP_RIGHT = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Howl.SLEEP_RIGHT", {
+            Resolution.FHD: [1410, 878, 1535, 975, Offset.NONE],
+            Resolution.QHD: [1893, 1170, 2060, 1300, Offset.NONE]
+        })
+        SCRATCH_CARD = PixelDef("", Position.L, AspectRatio.U, "Howl.SCRATCH_CARD", {
             Resolution.FHD: [140,  937, Offset.NONE],
             Resolution.QHD: [185, 1250, Offset.NONE]
         })
@@ -69,8 +81,25 @@ class SixthStreet:
             Click(copy.copy(coffeeCoords), 300)
             Click(cls.Coffee.ORDER, 500)
             # Wait for the coffee animation to start and become skippable
-            Game.Dialogue.SKIP.Click(5005, 0, 300)
+            LibDailies.WaitForCoffee(Game.Dialogue.SKIP)
         Logger.Log("<---- GetCoffee 6th Street End", LogLevel.DEBUG)
+
+    @classmethod
+    def _WaitForNewsstand(cls):
+        deadline = TickCount() + 20000
+        prompt = cls.Howl.SLEEP_PROMPT
+        while TickCount() < deadline:
+            if Back.NORMAL.Wait(200):
+                return True
+            if not cls.Howl.SLEEP_LEFT.Wait(50, 10, False):
+                continue
+            if not cls.Howl.SLEEP_RIGHT.Wait(50, 10, False):
+                continue
+            Click(prompt)
+            Sleep(700)
+            SendKey("1")
+            return ClickUntil(GetGameCenter(), Back.NORMAL, 300, timeout=20000)
+        return False
 
     @classmethod
     def ClaimHowl(cls):
@@ -80,17 +109,17 @@ class SixthStreet:
         # Talk to the Doggo
         SendKey(Key.Interact)
         # Wait for the doggo screen
-        if Back.WaitForBackNormalButton():
+        if cls._WaitForNewsstand():
             Sleep(350)
             # Click on the scratch card
             Click(cls.Howl.SCRATCH_CARD, 400)
-            Sleep(200)
+            Sleep(800)
 
             # Scratch the card!
             center = GetGameCenter()
             centerW = center[0]
             centerH = center[1] + 25
-            LibDailies.MouseSpiral(centerW, centerH, 8, 10, 0, 1, 250)
+            LibDailies.MouseSpiral(centerW, centerH, 8, 10, 0, 1, round(center[1] * 250 / 720))
 
             # Wait for the dog reward screen to appear
             Confirm.OPTION_1.Wait(5006)
