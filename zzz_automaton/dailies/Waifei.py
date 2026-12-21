@@ -26,6 +26,10 @@ class Waifei:
             Resolution.FHD: [1960, 450, Offset.NONE],
             Resolution.QHD: [2634, 600, Offset.NONE]
         })
+        SWIPE_PROMPT = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "Dog.SWIPE_PROMPT", {
+            Resolution.FHD: [1250, 972, 1310, 993, Offset.NONE],
+            Resolution.QHD: [1680, 1296, 1760, 1324, Offset.NONE]
+        })
 
     class Store:
         CHOICE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Store.CHOICE", {
@@ -112,6 +116,10 @@ class Waifei:
             Sleep(350)
             # Click on the chinese dice box
             Click(cls.Dog.DICE_BOX, 400)
+            if not cls.Dog.SWIPE_PROMPT.Wait(5000, 12):
+                return
+            # The prompt fades in while the box is still dropping.
+            Sleep(500)
             # Shake the box!
             center = GetGameCenter()
             centerW = center[0]
