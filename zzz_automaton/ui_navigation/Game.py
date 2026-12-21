@@ -1,4 +1,6 @@
-from automaton_commons.LibCommon import ClickWhile, SendKey
+from functools import partial
+
+from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils import Logger as LoggerModule
@@ -6,6 +8,7 @@ from automaton_commons.utils.AccountSettings import AccountSettings
 from automaton_commons.utils.FileHelper import FileHelper
 from automaton_commons.utils.IniValidator import IniValidator
 from automaton_commons.utils.Logger import Logger, LogLevel
+from yorha import ClickUntil, ClickWhile
 from zzz_automaton.Constants import CharacterIconPosition
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
@@ -196,29 +199,43 @@ class Game:
     def SkipDialogue(cls):
         Logger.Log(" ---> SkipDialogue", LogLevel.DEBUG)
 
+        click = partial(Click, speed=0, postDelay=0)
+
         # For Dialogue Scenes
         if cls.Dialogue.SKIP.Wait(25, 0, LoggerModule.LOG_WAIT):
             Logger.Log("Found a possible Skip for an normal Dialogue.", LogLevel.DEBUG)
             SendKey("Esc")
-            # Click again and again until button is responsive
-            ClickWhile(Confirm.OPTIONS_2, Confirm.OPTIONS_2, 300, 0, 5000, 25)
+            if not Confirm.OPTIONS_2.Wait(600):
+                return
         # For Dialogue Scenes that contain a SKIP button within a Menu
         elif cls.Dialogue.MENU.Wait(25, 0, LoggerModule.LOG_WAIT):
             Logger.Log("Found a Menu.", LogLevel.DEBUG)
-            cls.Dialogue.MENU.Click(25, 0, 25)
-            cls.Dialogue.SKIP.Click(300, 0, 500)
-            # Click again and again until button is responsive
-            ClickWhile(Confirm.OPTIONS_2, Confirm.OPTIONS_2, 600, 0, 5000, 25)
+            if not ClickUntil(cls.Dialogue.MENU, cls.Dialogue.SKIP, 40, timeout=1000, click=click, raiseOnTimeout=False):
+                return
+            if not ClickUntil(cls.Dialogue.SKIP, Confirm.OPTIONS_2, 40, timeout=1800, click=click, raiseOnTimeout=False):
+                return
+        else:
+            cls._HandleOtherScreens(click)
+            return
+
+        # Click again and again until button is responsive
+        ClickWhile(Confirm.OPTIONS_2, Confirm.OPTIONS_2, 60, click=click)
+        Logger.Log(" <--- SkipDialogue", LogLevel.DEBUG)
+
+    @classmethod
+    def _HandleOtherScreens(cls, click):
         # Go back!
-        elif Back.NORMAL.Wait(25):
+        if Back.NORMAL.Wait(25):
             SendKey("Esc")
         # Skip tutorials
         elif cls.Dialogue.Tutorial.CLOSE_DISABLED.Wait(25, 0, LoggerModule.LOG_WAIT) or cls.Dialogue.Tutorial.CLOSE_ENABLED.Wait(25, 0, LoggerModule.LOG_WAIT):
             Logger.Log("Found a possible Skip for a Tutorial", LogLevel.DEBUG)
-            ClickWhile(cls.Dialogue.Tutorial.NEXT, cls.Dialogue.Tutorial.CLOSE_DISABLED, 25, 0, 15000, 0, 200)
-            SendKey("Esc")
+            tutorial = cls.Dialogue.Tutorial
+            ClickWhile(tutorial.NEXT, tutorial.CLOSE_DISABLED, 25, timeout=15000, click=click, retryMs=200)
+            if tutorial.CLOSE_ENABLED.Wait(300):
+                SendKey("Esc")
         # Sometimes, a popup appears in the middle when you unlock or complete things
-        elif Confirm.DEFAULT.Wait(200, 0, LoggerModule.LOG_WAIT):
+        elif Confirm.DEFAULT.Wait(1, 0, LoggerModule.LOG_WAIT):
             return
 
         Logger.Log(" <--- SkipDialogue", LogLevel.DEBUG)
