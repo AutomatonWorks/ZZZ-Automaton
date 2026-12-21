@@ -217,6 +217,6 @@ class Compendium:
                 Click(cls.Combat.CHALLENGE_REWARDS, 200)
                 if not DryRun.Skip("claim the Deadly Assault rewards", cls.Combat.CLAIM_ALL):
                     Click(cls.Combat.CLAIM_ALL, 200)
-            BackToScreen(Compendium.CLOSE_BUTTON, 10, 100, 400, "", "", 10)
+            BackToScreen(Compendium.CLOSE_BUTTON, 10, 500, 0, "", "", 10)
             Sleep(200)
         Logger.Log("<--- ClaimWeeklyEndgame End", LogLevel.DEBUG)

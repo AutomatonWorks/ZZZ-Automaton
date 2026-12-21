@@ -183,14 +183,14 @@ class Waifei:
             #     GlobalReport.Add(Report.TEMPLE Report.DONE)
             #     Lock.UpdateLock(Lock.TEMPLE)
             # }
-            BackToScreen(Game.PHONE_CIRCLE, 4, 500, 400)  # end in game
+            BackToScreen(Game.PHONE_CIRCLE, 4, 900, 0)  # end in game
 
             Logger.Log("<---- ManageTemple End", LogLevel.DEBUG)
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen()

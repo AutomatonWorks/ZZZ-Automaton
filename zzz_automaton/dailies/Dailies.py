@@ -191,7 +191,7 @@ class Dailies:
                         StatusOverlay.Step("Errand: " + nextDaily.localeKey)
                         nextDaily.run()
 
-                        BackToScreen(Game.PHONE_CIRCLE, 10, 600, 400)
+                        BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 0)
                     else:
                         # All dailies are done so we go do other things:
                         StatusOverlay.Step("Claiming rewards")
@@ -207,7 +207,7 @@ class Dailies:
                             GlobalReport.AddItem("locked", Report.RIDU, Report.ALREADY_CLAIMED)
                         Compendium.ClaimWeeklyEndgame()
                         NotoriousHunt.ClaimNotoriousHuntRewards()
-                        BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                        BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                         Logger.Log("~~~~~~Breaking Dailies Loop!!!", LogLevel.DEBUG)
                         break
@@ -215,7 +215,7 @@ class Dailies:
                 Logger.Log(str(e), LogLevel.ERROR)
                 Logger.Log(traceback.format_exc(), LogLevel.ERROR)
                 try:
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
                 except ScreenNavError as navErr:
                     GlobalReport.AddError(navErr)
                 Game.EndScreen()

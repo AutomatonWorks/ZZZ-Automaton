@@ -146,6 +146,7 @@ class LibDailies:
             x = cx + radius * math.cos(angle)
             y = cy + radius * math.sin(angle)
             MouseMove(x, y, speed)
+            Sleep(16)
         Logger.Log(f"MouseSpiral Took: {TickCount() - startTime} ms", LogLevel.DEBUG)
 
         Send("{LButton up}")
@@ -168,6 +169,7 @@ class LibDailies:
             x = cx + r * math.cos(angle)
             y = cy + r * math.sin(angle)
             MouseMove(x, y, speed)
+            Sleep(8)
 
         # back to start
         MouseMove(cx + r, cy, speed)

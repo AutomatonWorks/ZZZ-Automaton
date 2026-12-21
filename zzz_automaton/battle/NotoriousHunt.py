@@ -266,7 +266,7 @@ class NotoriousHunt(LibBattle):
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 400)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
             Game.EndScreen()
