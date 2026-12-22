@@ -172,7 +172,7 @@ class Lang_en:
         "gui.account.remove_confirm": "Remove {section} and all its settings?",
 
         "gui.general_settings.title": "ZZZ Automaton | General settings",
-        "gui.general_settings.section_event_reminders": "EventReminders",
+        "gui.general_settings.section_event_reminders": "Event reminders",
         "gui.general_settings.game_exe.label": "Game executable",
         "gui.general_settings.game_exe.help": "Path to your ZZZ installation exe.",
         "gui.general_settings.log_level.label": "Log level",

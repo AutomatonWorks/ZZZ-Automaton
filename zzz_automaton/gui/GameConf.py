@@ -74,7 +74,7 @@ def GeneralSchema(
         automatonSections=[
             LabeledSection(
                 "EventReminders",
-                Gt("section_event_reminders", "EventReminders"),
+                Gt("section_event_reminders", "Event reminders"),
                 BoolSetting(
                     "pre_combat_reminder",
                     Gt("pre_combat_reminder.label", "Pre-combat event reminder"),
