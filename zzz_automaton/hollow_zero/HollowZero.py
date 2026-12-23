@@ -10,6 +10,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
+from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium
@@ -168,7 +169,10 @@ class HollowZero:
             return failure
         Click(cls.NEXT, 500)
 
-        # TODO: Consider adding a way to check for the selected "Team"
+        failure = HollowZeroSquad.Check()
+        if failure:
+            Logger.Log(f"Unable to deploy: {failure}", LogLevel.ERROR)
+            return failure
         Logger.Log("Deploying team.", LogLevel.VERBOSE)
         DryRun.End("deploy into a Withered Domain run", cls.NEXT)
         Click(cls.NEXT, 1000)  # Clicks on Deploy

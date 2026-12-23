@@ -4,7 +4,6 @@ from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.diagnostics.DevMode import DevMode
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from automaton_commons.utils.screen import ImageLoader
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.teams.Team import Team
 from zzz_automaton.battle.teams.Team_Miyabi import Team_Miyabi
@@ -14,6 +13,7 @@ from zzz_automaton.battle.teams.ysg.Team_YSG import Team_YSG
 from zzz_automaton.battle.teams.ysg.Team_YSG_BT import Team_YSG_BT
 from zzz_automaton.battle.teams.ysg.Team_YSG_M0 import Team_YSG_M0
 from zzz_automaton.battle.teams.ysg.Team_YSG_M1 import Team_YSG_M1
+from zzz_automaton.types.AgentDatabase import AgentDatabase
 from zzz_automaton.utils.config.GameIni import GameIni
 
 
@@ -142,14 +142,10 @@ class BattleMaster:
     def AgentName(char) -> str:
         return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", char.name)
 
-    # The team's agents (its charOrder) in squad order, each with its portrait
+    # The team's agents (its charOrder) in squad order, each with its picture
     @classmethod
     def TeamAgents(cls, charOrder) -> list[dict]:
-        imgDir = ImageLoader.IMAGE_DIR
-        agents = []
-        for char in charOrder:
-            agents.append({"name": cls.AgentName(char), "image": f"{imgDir}\\characters\\{char.name}1.png"})
-        return agents
+        return [{"name": cls.AgentName(char), "image": AgentDatabase.ImageOf(char.id)} for char in charOrder]
 
     # "X, Y and Z" from the team's charOrder
     @classmethod

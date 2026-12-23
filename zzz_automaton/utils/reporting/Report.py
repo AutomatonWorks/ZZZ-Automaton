@@ -34,6 +34,7 @@ class Report(ReportCore):
     TEMPLE_UNAVAILABLE = "not available yet on this account: Auto Temple administration was turned off"
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
     HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"
+    HOLLOW_ZERO_NOT_ONE_AGENT = "select only one agent in the Withered Domain squad"
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
@@ -46,6 +47,10 @@ class Report(ReportCore):
     @staticmethod
     def Runs(amount):
         return f"{amount} " + ("run" if amount == 1 else "runs")
+
+    @staticmethod
+    def HollowZeroAgentNotEnabled(name):
+        return f"select another agent in the Withered Domain squad, '{name}' is not enabled in Account settings, Hollow Zero agents"
 
     @staticmethod
     def Commissions(amount):

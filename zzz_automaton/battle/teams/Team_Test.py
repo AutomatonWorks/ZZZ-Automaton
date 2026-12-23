@@ -1,9 +1,9 @@
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.teams.Team import Agent
 
-CORIN = Agent("Corin")
-NEKOMATA = Agent("Nekomata")
-PIPER = Agent("Piper")
+CORIN = Agent("Corin", 1061)
+NEKOMATA = Agent("Nekomata", 1021)
+PIPER = Agent("Piper", 1281)
 
 
 # Dev mode only: a squad that never acts, so every fight ends in defeat and the whole

@@ -363,7 +363,12 @@ class MazeNavigation:
     def ClassifyScreen(cls, screen, from_):
         fought = False
         grid = False
-        if MazeBoard.SKIP_ICON.Wait(25, MazeBoard.ICON_VARIATION, False):
+        # Before the board: the agent portrait overlaps the >>| icon area, and light hair passes for the icon
+        if LibBattle.IsInBattle(25):
+            screen = cls.LogScreen(screen, "battlefield")
+            cls.Fight()
+            fought = True
+        elif MazeBoard.SKIP_ICON.Wait(25, MazeBoard.ICON_VARIATION, False):
             MazeCombat.lastFightEnd = 0
             grid = cls.ReadCurrentBoard()
             nextMaze = cls.ReadNextMaze(grid)
@@ -377,10 +382,6 @@ class MazeNavigation:
                 MazeEvents.Dismiss()
             else:
                 screen = cls.LogScreen(screen, "board" if grid else "board without a player dot")
-        elif LibBattle.IsInBattle(25):
-            screen = cls.LogScreen(screen, "battlefield")
-            cls.Fight()
-            fought = True
         elif MazePlayback.DisableAcceleration():
             screen = cls.LogScreen(screen, "accelerated playback")
         elif MazeDotReader.IsDotVisible():

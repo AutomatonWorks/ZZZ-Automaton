@@ -9,6 +9,7 @@ from zzz_automaton.screen.Offset import Offset
 @dataclass(frozen=True)
 class Agent:
     name: str
+    id: int  # its AgentDatabase entry
 
 
 # Team slot positions; module level so the nested classes below can key their maps by them
@@ -65,9 +66,9 @@ class Team:
     class DPS:
         # Portrait area (QHD): 200,68 to 265,133. Images: {name_lowercase}*.png in .img folder.
         # No spaces allowed in the name. Name is used in the left side of the conf ini for mindscape detection.
-        MIYABI = Agent("Miyabi")
-        YSG = Agent("YeShunguang")
-        REMIELLE = Agent("Remielle")
+        MIYABI = Agent("Miyabi", 1091)
+        YSG = Agent("YeShunguang", 1431)
+        REMIELLE = Agent("Remielle", 1581)
 
         class ActiveResource:
             # Third of her 3 balls; the balls pulse when filled, so only the empty shade is stable
@@ -117,13 +118,13 @@ class Team:
 
     class SUPPORT:
         # Portrait area (QHD): 200,68 to 265,133. Images: {name_lowercase}*.png in .img folder.
-        YUZUHA = Agent("Yuzuha")
-        ASTRA = Agent("Astra")
-        LUCIA = Agent("Lucia")
-        ZHAO = Agent("Zhao")
-        SUNNA = Agent("Sunna")
-        PHOENIX = Agent("Phoenix")
-        VELINA = Agent("Velina")
+        YUZUHA = Agent("Yuzuha", 1411)
+        ASTRA = Agent("Astra", 1311)
+        LUCIA = Agent("Lucia", 1451)
+        ZHAO = Agent("Zhao", 1341)
+        SUNNA = Agent("Sunna", 1491)
+        PHOENIX = Agent("Phoenix", 1641)
+        VELINA = Agent("Velina", 1561)
 
         class ActiveResource:
             ASTRA = PixelDef("0xFFFFFF", Position.L, AspectRatio.U, "ActiveResource.ASTRA", {

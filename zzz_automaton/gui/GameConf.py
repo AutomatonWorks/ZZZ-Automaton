@@ -14,6 +14,8 @@ from automaton_gui.screens.settings.schema.SettingsSchema import (
     LabeledSection,
     NumberSetting,
     PasswordSetting,
+    RosterItem,
+    RosterSetting,
     Setting,
     SettingGroup,
     SettingTab,
@@ -27,6 +29,7 @@ from automaton_gui.screens.settings.schema.SharedSettings import (
     ModsToggleKeySetting,
     XxmiSettings,
 )
+from zzz_automaton.types.AgentDatabase import AgentDatabase
 
 # Per-game conf schema: the field lists conf_common.py's general_editor/
 # KeybindsEditor wrap into IniEditors, plus AccountSchema (used directly by
@@ -186,6 +189,7 @@ PRESET_TYPE_KEY = "PresetModeStageTypeID"
 PRESET_STAGE_KEY = "PresetModeStageID"
 PRESET_SKIP_KEY = "PresetModeSkipSelect"
 ACCOUNT_NAME_KEY = "AccountName"
+HOLLOW_ZERO_AGENTS_KEY = "HollowZeroAgents"
 OUTPOST_LOCK_KEY = "OutpostLockWeekly"
 OUTPOST_MAX_KEY = "OutpostMaxCommissions"
 OUTPOST_ACTION_KEY = "OutpostEndAction"
@@ -229,7 +233,7 @@ def AccountSchema(
         _DailiesGroup(At, dailiesAreas, dailiesDefault),
         _TrainingTargetGroup(At),
         _RunGroup(At),
-        _OutpostGroup(At),
+        _HollowZeroAndOutpostsGroup(At),
         Group(At("group.auto_farm", "Preset stage"), [BoolSetting(
             PRESET_SKIP_KEY,
             At("preset_skip.label", "Skip stage picker"),
@@ -352,23 +356,32 @@ def _RunGroup(At) -> SettingGroup:
     return Group(At("group.run", "Run options"), [maxCards, endScreen])
 
 
-def _OutpostGroup(At) -> SettingGroup:
+def _HollowZeroAndOutpostsGroup(At) -> SettingGroup:
+    newestFirst = [RosterItem(agent.id, agent.name, agent.image, agent.rank, agent.hollowZero)
+                   for agent in reversed(AgentDatabase.AGENTS)]
+    hollowZeroAgents = RosterSetting(
+        HOLLOW_ZERO_AGENTS_KEY,
+        At("hollow_zero_agents.label", "Hollow Zero agents"),
+        newestFirst,
+        default=ACCOUNTS.Default("Account", HOLLOW_ZERO_AGENTS_KEY),
+        help=At("hollow_zero_agents.help", "Agents that can do Hollow Zero alone."),
+    )
     outpostLock = BoolSetting(
         OUTPOST_LOCK_KEY,
-        At("outpost_lock.label", "Lock at weekly cap"),
+        At("outpost_lock.label", "Lock Outposts at weekly cap"),
         default=ACCOUNTS.Default("Account", OUTPOST_LOCK_KEY),
         help=At("outpost_lock.help", "Stop at 1000 weekly points."),
     )
     outpostMax = NumberSetting(
         OUTPOST_MAX_KEY,
-        At("outpost_max.label", "Commissions per run"),
+        At("outpost_max.label", "Outposts per run"),
         default=ACCOUNTS.Default("Account", OUTPOST_MAX_KEY), min=0, max=999,
         help=At("outpost_max.help", "Commissions per run. 0 = no limit."),
         disabledBy=OUTPOST_LOCK_KEY,
     )
     outpostAction = ChoiceSetting(
         OUTPOST_ACTION_KEY,
-        At("outpost_action.label", "When finished"),
+        At("outpost_action.label", "After Outposts"),
         [
             [0, At("outpost_action.option_nothing", "Nothing")],
             [1, At("outpost_action.option_sleep", "Sleep computer")],
@@ -380,4 +393,9 @@ def _OutpostGroup(At) -> SettingGroup:
         help=At("outpost_action.help", "Do this when finished."),
         disabledBy=OUTPOST_LOCK_KEY,
     )
-    return Group(At("group.outposts", "Outpost Commissions"), [outpostMax, outpostAction], [outpostLock])
+    return Group(
+        At("group.outposts", "Hollow Zero and Outposts"),
+        [hollowZeroAgents],
+        [outpostMax, outpostAction],
+        [outpostLock],
+    )

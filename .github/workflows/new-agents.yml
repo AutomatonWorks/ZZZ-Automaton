@@ -1,0 +1,59 @@
+name: New agents
+
+on:
+  schedule:
+    # After the API's daily publish at 23:05 UTC, and after New stages
+    - cron: "55 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - run: pip install pillow
+
+      - name: Propose the agents and skins the game has and the automaton lacks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # One at a time: a second pull request would carry the first one's agents too
+          open=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("new-agents-"))] | length')
+          if [ "$open" != "0" ]; then
+            echo "A new agents pull request is still open"
+            exit 0
+          fi
+
+          curl -sfL https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json -o "$RUNNER_TEMP/calendar.json"
+          found=$(python .github/scripts/new_agents.py "$RUNNER_TEMP/calendar.json" "$RUNNER_TEMP/body.md")
+          if [ -z "$found" ]; then
+            echo "No new agents or skins"
+            exit 0
+          fi
+          branch="new-agents-$found"
+          if [ -n "$(gh pr list --state all --head "$branch" --json state --jq '.[0].state // ""')" ]; then
+            echo "$branch was already proposed"
+            exit 0
+          fi
+
+          old=$(tr -d '\r\n' < zzz_automaton/VERSION)
+          new="${old%.*}.$(( ${old##*.} + 1 ))"
+          printf '%s\n' "$new" > zzz_automaton/VERSION
+          git switch -c "$branch"
+          git add -A zzz_automaton
+          git commit -qm "$new: New agents and skins"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "New agents and skins" --body-file "$RUNNER_TEMP/body.md"

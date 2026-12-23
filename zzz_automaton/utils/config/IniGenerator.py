@@ -237,6 +237,8 @@ ACCOUNTS = IniFile(
             Key("auto_temple", 0),
             Key("max_cards_per_run", 5),
             Key("end_screen", 1),
+            # changes from the default Hollow Zero agents, by game id: +1011 enables Anby, -1261 disables Jane
+            Key("HollowZeroAgents", ""),
             Key("OutpostLockWeekly", 0),
             Key("OutpostMaxCommissions", 50),
             Key("OutpostEndAction", 0),

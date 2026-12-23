@@ -62,6 +62,7 @@ There's a mechanism that retries / rewinds battles several times until it gives 
 **Do Hollow Zero** (No default key) farms the Withered Domain for Z-Merits: it enters Zone 1 on 2500 points, solves the TV maze until it claims Z-merits two times (30 + 120), then leaves and starts again until the weekly reward cap is reached. Reaching the cap locks this macro so it cannot run until the weekly reset, since there's no point running this after said cap is reached...
 
 - Zone 1 on 2500 must be cleared by you once, otherwise the stage can't be selected.
+- Select only one agent in the Withered Domain squad, one that is enabled in Account settings -> Hollow Zero and Outposts -> Hollow Zero agents. The macro doesn't start a run with more than one, or with an agent that isn't enabled. The ones known to do it alone are enabled by default.
 - The **Playback speed** key in Game keys must match the game's, because the bot turns accelerated playback off to read the maze reliably.
 - A failed run stops the macro and the report says which run it was. You might want to open an issue with logs attached if that happens.
 
@@ -69,13 +70,13 @@ There's a mechanism that retries / rewinds battles several times until it gives 
 
 **Do Outposts** (Default `Tab` + `7`) filters the Intel Board to Notorious Hunt and Expert Challenge commissions and completes battles until the cap is reached. It stops when the board is empty, a limit is hit, or the team dies four times on the same commission.
 
-Options in Account settings -> Outpost Commissions:
+Options in Account settings -> Hollow Zero and Outposts:
 
 | Option | What it does |
 |--------|--------------|
-| Lock at weekly cap | Stops at 1000 weekly points and locks Outposts until the weekly reset. While it's on, the two options below are ignored. |
-| Commissions per run | Maximum commissions per run, 50 by default. `0` means no limit. Use this if you want to help people clear their commissions. :) |
-| When finished | `Nothing`, `Sleep the PC`, `Shut down the PC`, `Minimize the game` or `Close the game`. |
+| Lock Outposts at weekly cap | Stops at 1000 weekly points and locks Outposts until the weekly reset. While it's on, the two options below are ignored. |
+| Outposts per run | Maximum commissions per run, 50 by default. `0` means no limit. Use this if you want to help people clear their commissions. :) |
+| After Outposts | `Nothing`, `Sleep the PC`, `Shut down the PC`, `Minimize the game` or `Close the game`. |
 
 ## Temple
 

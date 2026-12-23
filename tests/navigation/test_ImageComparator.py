@@ -67,14 +67,14 @@ def imgDir(tmp_path):
 
 def test_DetectsThePortraitOnScreen(screen, imgDir):
     screen[4:(4 + SIZE), 6:(6 + SIZE), :3] = PortraitPixels()
-    found = ImageComparator.Detect(Agent("Hero"), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir))
+    found = ImageComparator.Detect(Agent("Hero", 1), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir))
     assert found == str(imgDir / "characters" / "Hero1.png")
 
 
 def test_AnotherPictureIsNoMatch(screen, imgDir):
     screen[4:(4 + SIZE), 6:(6 + SIZE), :3] = 200
-    assert ImageComparator.Detect(Agent("Hero"), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir)) is False
+    assert ImageComparator.Detect(Agent("Hero", 1), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir)) is False
 
 
 def test_AnAgentWithoutPortraitsIsNoMatch(screen, imgDir):
-    assert ImageComparator.Detect(Agent("Nobody"), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir)) is False
+    assert ImageComparator.Detect(Agent("Nobody", 1), Area(6, 4, 6 + SIZE, 4 + SIZE), 1080, str(imgDir)) is False
