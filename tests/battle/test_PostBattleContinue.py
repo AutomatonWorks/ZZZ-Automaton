@@ -3,10 +3,12 @@ import pytest
 from automaton_commons.utils.diagnostics.Logger import Logger
 from zzz_automaton.battle import PostBattle as PostBattleModule
 from zzz_automaton.battle.PostBattle import PostBattle
+from zzz_automaton.Constants import CombatStatus
 from zzz_automaton.types.StageTypeDatabase import StageType
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm
 from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
+from zzz_automaton.utils.reporting.Report import GlobalReport
 
 
 class FakeResultScreen:
@@ -91,6 +93,38 @@ def test_ALoneGreenPixelIsNotAConfirmDialog(monkeypatch):
     monkeypatch.setattr(PostBattle, "ClickOnPursuit", staticmethod(lambda: None))
     PostBattle.ContinueToNextRun()
     assert screen.clicks == [PostBattle.CONTINUE] * 3
+
+
+def test_CompleteIsClickedWhenTheResultScreenComesBackLateAfterACancelledRestore(monkeypatch):
+    # seen in game: the screen was still covered 100 ms after Cancel, so Complete was never clicked
+    cancelled = []
+    clicks = []
+
+    def ResultWait(timeout=50, variation=0, log=True):
+        if clicks:
+            return False
+        return (not cancelled) or (timeout >= 2000)
+
+    def CancelRestore(retry):
+        cancelled.append(True)
+        return 2
+
+    def ClickWhile(target, whileShown, delay, *args):
+        # the wait before it left the screen uncovered
+        clicks.append(target)
+
+    waits = []
+    monkeypatch.setattr(PostBattle.RESULT_SCREEN, "Wait", lambda *args: waits.append(ResultWait(*args)) or waits[-1])
+    monkeypatch.setattr(PostBattleModule, "SetTimer", lambda *args: None)
+    monkeypatch.setattr(PostBattleModule, "Sleep", lambda ms: None)
+    monkeypatch.setattr(PostBattleModule, "ClickWhile", ClickWhile)
+    monkeypatch.setattr(PostBattleModule.Uninterruptible, "IsHeld", lambda: False)
+    monkeypatch.setattr(PostBattle, "ContinueToNextRun", lambda: None)
+    monkeypatch.setattr(BatteryCheck, "ResolveRestore", CancelRestore)
+    monkeypatch.setattr(GlobalReport, "AddCombatRun", lambda: None)
+    assert PostBattle.EndBattle(100, 1) == CombatStatus.BATTLE_COMPLETED
+    assert waits == [True, True]
+    assert clicks == [PostBattle.COMPLETED]
 
 
 def test_TheClicksGiveUpWithAnErrorWhenTheResultScreenNeverLeaves(monkeypatch):

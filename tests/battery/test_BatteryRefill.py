@@ -14,6 +14,7 @@ class FakeScreen:
         self.keys = []
         self.selected = "bbc"
         self.quantity = quantity
+        self.cancelsNeeded = 1
         texts = {
             BatteryRefill.BBC_OWNED: lambda: owned[0],
             BatteryRefill.EB_OWNED: lambda: owned[1],
@@ -23,6 +24,7 @@ class FakeScreen:
         }
         monkeypatch.setattr(BatteryRefill, "ReadText", lambda area, pattern="": texts[area]())
         monkeypatch.setattr(BatteryRefill, "Click", self.Click)
+        monkeypatch.setattr(BatteryRefill, "ClickWhile", self.ClickWhile)
         monkeypatch.setattr(BatteryRefill, "SendKey", self.keys.append)
         monkeypatch.setattr(BatteryRefill, "Sleep", lambda ms: None)
         monkeypatch.setattr(BatteryRefill.QUICK_USE_CLOSE, "Wait", lambda timeout=50, variation=0, log=True: True)
@@ -33,6 +35,11 @@ class FakeScreen:
             self.selected = "eb"
         if target is BatteryRefill.BBC_SLOT:
             self.selected = "bbc"
+
+    def ClickWhile(self, target, whileShown, **options):
+        assert whileShown is BatteryRefill.RESTORE_CONFIRM
+        while self.clicks.count(BatteryRefill.RESTORE_CANCEL) < self.cancelsNeeded:
+            self.Click(target)
 
 
 SUBTITLES = {"bbc": "Extract Backup Battery Charge", "eb": "Use to restore 60 Battery Charge"}
@@ -54,6 +61,14 @@ def test_AnEmptyBudgetCancelsTheRestore(monkeypatch):
     Budget(0, 0)
     assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
     assert screen.clicks == [BatteryRefill.RESTORE_CANCEL]
+
+
+def test_CancelIsClickedAgainWhileTheDialogStaysUp(monkeypatch):
+    screen = FakeScreen(monkeypatch, SUBTITLES, "Backup Battery Charge x 79", "Quantity 38")
+    screen.cancelsNeeded = 2
+    Budget(0, 0)
+    assert BatteryRefill.Restore() == BatteryRefill.CANCELLED
+    assert screen.clicks == [BatteryRefill.RESTORE_CANCEL] * 2
 
 
 def test_TheGamesQuantityIsConfirmedWhenTheBudgetCoversIt(monkeypatch):

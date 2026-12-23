@@ -16,6 +16,7 @@ from zzz_automaton.ui_navigation.Navigation import Back, Confirm
 
 # StageSelect is imported inside the methods: stageSelect.py subclasses this class (AHK #Include cycle).
 class LibStageSelect:
+    NEXT_RETRY_MS = 1500
 
     @classmethod
     def IsInMaintenanceWarningScreen(cls):
@@ -31,7 +32,8 @@ class LibStageSelect:
         Logger.Log("ClickOnNextHIA", LogLevel.DEBUG)
         # Click on "next" after loading in; ClickWhile keeps clicking until the screen changes, so no settle wait first
         cls.RequireHIACombatSimStageScreen()
-        ClickWhile(StageSelect.BOTTOM_RIGHT_CONFIRM, Back.NORMAL, 200, clickDelay=200)
+        # a second click while the restore dialog is still opening closes it again
+        ClickWhile(StageSelect.BOTTOM_RIGHT_CONFIRM, Back.NORMAL, 200, clickDelay=200, retryMs=cls.NEXT_RETRY_MS)
 
     @classmethod
     def ClickOnNoReward(cls):

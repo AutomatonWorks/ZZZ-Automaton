@@ -27,6 +27,7 @@ class PostBattle:
     # the results screen takes clicks only once its buttons finish sliding in
     LEAVE_RESULT_RETRY_MS = 1000
     LEAVE_RESULT_TIMEOUT = 10000
+    RESULT_BACK_TIMEOUT = 10000
     DIALOG_CHECK_MS = 50
     # the game allows 3 rewinds; the death after them retreats
     MAX_RETRIES = 3
@@ -119,6 +120,9 @@ class PostBattle:
                 GlobalReport.AddCombatRun()
                 restoreBattery = BatteryCheck.ResolveRestore(cls.ContinueToNextRun)
                 if restoreBattery == 2:
+                    # the results screen takes a moment to show again from under the cancelled dialog
+                    if not cls.RESULT_SCREEN.Wait(cls.RESULT_BACK_TIMEOUT, 0, LoggerModule.LOG_WAIT):
+                        Logger.Log("The results screen did not come back after cancelling the restore", LogLevel.ERROR)
                     cls.LeaveResultScreen(cls.COMPLETED)
                     return CombatStatus.BATTLE_COMPLETED
                 return CombatStatus.BATTLE_CONTINUE

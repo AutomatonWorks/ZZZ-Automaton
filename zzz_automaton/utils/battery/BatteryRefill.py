@@ -1,6 +1,6 @@
 import re
 
-from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.LibCommon import Click, ClickWhile, SendKey
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
@@ -77,6 +77,8 @@ QUANTITY_DIGITS = 4  # BBC tops out at 2400
 RESTORED = 1
 CANCELLED = 2
 
+CANCEL_RETRY_MS = 1000
+
 
 def ReadText(area: PixelDef, pattern: str = "") -> str:
     """OCR of a PixelDef area, "" when nothing was read."""
@@ -102,7 +104,8 @@ def ReadQuantity() -> int | None:
 
 def Cancel(reason: str) -> int:
     Logger.Log(f"Battery refill: {reason}. Cancelling the restore.", LogLevel.WARN)
-    Click(RESTORE_CANCEL, 300)
+    # a click that lands while the dialog slides in does nothing
+    ClickWhile(RESTORE_CANCEL, RESTORE_CONFIRM, clickDelay=300, retryMs=CANCEL_RETRY_MS)
     Sleep(800)
     return CANCELLED
 
