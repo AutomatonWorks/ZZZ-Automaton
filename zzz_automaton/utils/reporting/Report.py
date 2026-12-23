@@ -29,6 +29,8 @@ class Report(ReportCore):
 
     ALREADY_CLAIMED = "already claimed"
     NOTHING_TO_CLAIM = "nothing to claim"
+    WHEEL_NOT_OPENED = "the shortcut wheel did not open"
+    MAIL_NOT_OPENED = "the mail screen did not open"
     TEMPLE_UNAVAILABLE = "not available yet on this account: Auto Temple administration was turned off"
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
     HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"

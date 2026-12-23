@@ -12,8 +12,20 @@ from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.hotkeys.Key import Key
 from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
+WHEEL_ATTEMPTS = 4
+WHEEL_OPEN_MS = 1000
+WHEEL_RETRY_MS = 250
+# the icons fade in just after the wheel
+NO_MAIL_MS = 400
+
 
 class Mail:
+    # The yellow arrow in the middle of the open wheel, there whatever the shortcuts are
+    WHEEL_OPEN = PixelDef("0xFFFF00", Position.C, AspectRatio.U, "Mail.WHEEL_OPEN", {
+        Resolution.FHD: [1280, 511, Offset.NONE],
+        Resolution.QHD: [1720, 681, Offset.NONE]
+    })
+    # The mail icon in the wheel is this grey only when there is no new mail
     TAB_WHEEL = PixelDef("0xD1D3D0", Position.C, AspectRatio.U, "Mail.TAB_WHEEL", {
         Resolution.FHD: [1150, 400, Offset.NONE],
         Resolution.QHD: [1545, 533, Offset.NONE]
@@ -33,16 +45,26 @@ class Mail:
 
         if IsInScreen(Game.PHONE_CIRCLE, 20000):
             wheelKey = Key.ShortcutWheel
-            Send("{" + wheelKey + " down}")
-            Sleep(400)
-            if not cls.TAB_WHEEL.Wait(100):
-                Click(cls.TAB_WHEEL)
-                Send("{" + wheelKey + " up}")
-                return True
-            else:
-                Send("{" + wheelKey + " up}")
-                GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
-                return False
+            # The game drops the key for a moment after coming back from a menu
+            for _ in range(WHEEL_ATTEMPTS):
+                Send("{" + wheelKey + " down}")
+                try:
+                    if cls.WHEEL_OPEN.Wait(WHEEL_OPEN_MS):
+                        return cls._OpenFromWheel()
+                finally:
+                    Send("{" + wheelKey + " up}")
+                Sleep(WHEEL_RETRY_MS)
+            Logger.Log("The shortcut wheel did not open, mail not checked", LogLevel.ERROR)
+            GlobalReport.AddItem("failed", Report.EMAIL, Report.WHEEL_NOT_OPENED)
+        return False
+
+    @classmethod
+    def _OpenFromWheel(cls):
+        if cls.TAB_WHEEL.Wait(NO_MAIL_MS):
+            GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
+            return False
+        Click(cls.TAB_WHEEL)
+        return True
 
     # Dead code: nothing calls it
     @classmethod
@@ -61,6 +83,9 @@ class Mail:
                 if not DryRun.Skip("claim all mail", cls.CLAIM_ALL):
                     Click(cls.CLAIM_ALL, 300)
                 GlobalReport.AddItem("done", Report.EMAIL)
+            elif IsInScreen(Game.PHONE_CIRCLE, 100):
+                Logger.Log("The mail screen did not open, mail not checked", LogLevel.ERROR)
+                GlobalReport.AddItem("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)
             else:
                 GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
             BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)
