@@ -8,8 +8,11 @@ from zzz_automaton.utils.reporting.Report import Report
 class FakeGame:
     """Ignores the first `deafPresses` presses of the wheel key, as the game does right after a menu."""
 
-    def __init__(self, deafPresses: int, newMail: bool) -> None:
+    def __init__(self, deafPresses: int, newMail: bool, missedClicks: int = 0) -> None:
         self.deafPresses = deafPresses
+        self.missedClicks = missedClicks
+        self.mailOpen = False
+        self.heldUntilGone = []
         self.newMail = newMail
         self.presses = 0
         self.held = False
@@ -28,15 +31,19 @@ class FakeGame:
 
     def Click(self, target, *_) -> None:
         self.clicks.append((target, self.WheelOpen()))
+        self.mailOpen = self.mailOpen or (len(self.clicks) > self.missedClicks)
+
+    def WheelGone(self, *_) -> bool:
+        self.heldUntilGone.append(self.held)
+        return self.mailOpen
 
 
 @pytest.fixture
 def play(host, monkeypatch):
-    def Play(deafPresses: int, newMail: bool, claimAll: bool = True, mailStaysClosed: bool = False) -> FakeGame:
-        game = FakeGame(deafPresses, newMail)
-        # the first look is for the HUD the mail starts from, a later one for the HUD still being there
-        looks = iter([True])
-        monkeypatch.setattr(module, "IsInScreen", lambda *args: next(looks, mailStaysClosed))
+    def Play(deafPresses: int, newMail: bool, claimAll: bool = True, missedClicks: int = 0) -> FakeGame:
+        game = FakeGame(deafPresses, newMail, missedClicks)
+        monkeypatch.setattr(module, "IsInScreen", lambda *args: not game.mailOpen)
+        monkeypatch.setattr(module, "WaitGone", game.WheelGone)
         monkeypatch.setattr(module, "BackToScreen", lambda *args: True)
         monkeypatch.setattr(module, "Sleep", lambda ms: None)
         monkeypatch.setattr(module, "Send", game.Send)
@@ -45,7 +52,7 @@ def play(host, monkeypatch):
         monkeypatch.setattr(module.GlobalReport, "AddItem", lambda *item: game.report.append(item))
         monkeypatch.setattr(Mail.WHEEL_OPEN, "Wait", game.WheelOpen)
         monkeypatch.setattr(Mail.TAB_WHEEL, "Wait", game.NoMailIcon)
-        monkeypatch.setattr(Mail.CLAIM_ALL, "Wait", lambda *args: claimAll)
+        monkeypatch.setattr(Mail.CLAIM_ALL, "Wait", lambda *args: claimAll and game.mailOpen)
         Mail.ClaimAllMail()
         assert not game.held
         return game
@@ -68,13 +75,23 @@ def test_NoNewMailClicksNothing(play, deafPresses):
     assert game.report == [("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)]
 
 
-@pytest.mark.parametrize(("mailStaysClosed", "reported"), [
-    (True, ("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)),
-    (False, ("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)),
-])
-def test_AMailScreenThatNeverOpensIsNotAnEmptyOne(play, mailStaysClosed, reported):
-    game = play(0, newMail=True, claimAll=False, mailStaysClosed=mailStaysClosed)
-    assert game.report == [reported]
+@pytest.mark.parametrize("missedClicks", [1, 2])
+def test_AMissedClickOpensTheWheelAgain(play, missedClicks):
+    game = play(0, newMail=True, missedClicks=missedClicks)
+    assert game.clicks == ([(Mail.TAB_WHEEL, True)] * (missedClicks + 1)) + [(Mail.CLAIM_ALL, False)]
+    assert game.heldUntilGone == [True] * (missedClicks + 1)
+    assert game.report == [("done", Report.EMAIL)]
+
+
+def test_AMailScreenThatNeverOpensIsReportedOnce(play):
+    game = play(0, newMail=True, missedClicks=99)
+    assert game.clicks == [(Mail.TAB_WHEEL, True)] * module.MAIL_ATTEMPTS
+    assert game.report == [("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)]
+
+
+def test_AnOpenMailScreenWithoutClaimAllHasNothingToClaim(play):
+    game = play(0, newMail=True, claimAll=False)
+    assert game.report == [("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)]
 
 
 def test_AWheelThatNeverOpensIsReportedAndNothingIsClicked(play):

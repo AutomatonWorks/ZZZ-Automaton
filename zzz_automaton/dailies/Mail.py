@@ -1,7 +1,7 @@
 from automaton_commons.LibCommon import Click
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.input.GameInput import Send
-from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen
+from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics import Logger as LoggerModule
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
@@ -17,6 +17,10 @@ WHEEL_OPEN_MS = 1000
 WHEEL_RETRY_MS = 250
 # the icons fade in just after the wheel
 NO_MAIL_MS = 400
+# lets the icon settle: a click right after the wheel opens was lost once
+ICON_READY_MS = 1000
+WHEEL_GONE_MS = 2000
+MAIL_ATTEMPTS = 3
 
 
 class Mail:
@@ -63,7 +67,10 @@ class Mail:
         if cls.TAB_WHEEL.Wait(NO_MAIL_MS):
             GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
             return False
+        Sleep(ICON_READY_MS)
         Click(cls.TAB_WHEEL)
+        # the key stays held meanwhile: letting go early can close the wheel without opening the mail
+        WaitGone(cls.WHEEL_OPEN, WHEEL_GONE_MS)
         return True
 
     # Dead code: nothing calls it
@@ -75,7 +82,9 @@ class Mail:
 
     @classmethod
     def ClaimAllMail(cls):
-        if cls._CheckMail():
+        for _ in range(MAIL_ATTEMPTS):
+            if not cls._CheckMail():
+                return
             Logger.Log("+++ ClaimAllMail Start", LogLevel.DEBUG)
 
             # Waits until the "Claim all" button is visible
@@ -84,8 +93,11 @@ class Mail:
                     Click(cls.CLAIM_ALL, 300)
                 GlobalReport.AddItem("done", Report.EMAIL)
             elif IsInScreen(Game.PHONE_CIRCLE, 100):
-                Logger.Log("The mail screen did not open, mail not checked", LogLevel.ERROR)
-                GlobalReport.AddItem("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)
+                Logger.Log("The mail screen did not open", LogLevel.DEBUG)
+                continue
             else:
                 GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
             BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)
+            return
+        Logger.Log("The mail screen did not open, mail not checked", LogLevel.ERROR)
+        GlobalReport.AddItem("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)

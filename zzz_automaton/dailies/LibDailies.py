@@ -8,13 +8,13 @@ from automaton_commons.screen.input.GameInput import MouseMove, Send
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from yorha import AnyOf, MacroStopped, RequestStop, Sleep, TickCount
+from yorha import AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm
 from zzz_automaton.utils.config.GameIni import GameIni
-from zzz_automaton.utils.reporting.Report import GlobalReport
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # =======================================
 # Shared daily helpers (cross-area)
@@ -28,6 +28,10 @@ class DailyDescriptor:
     startsInGame: bool
     # called when the errand's Go gets "Not yet available"; without it that is an error
     onUnavailable: Callable[[], None] | None = None
+
+
+class BatteryFull(Exception):
+    """The game serves no coffee on a full battery: that errand stays undone, the others go on."""
 
 
 class LibDailies:
@@ -88,10 +92,9 @@ class LibDailies:
         if not outcome.Wait(5005):
             return False
         if outcome.matched is cls.COFFEE_NOTICE:
-            GlobalReport.AddItem("failed", "Battery full", "Spend some battery before trying coffee again.")
-            GlobalReport.EndReport(forceShow=True)
-            RequestStop()
-            raise MacroStopped()
+            GlobalReport.AddItem("failed", Report.COFFEE, Report.BATTERY_FULL)
+            cls.COFFEE_NOTICE.Click(300, 0, 300)
+            raise BatteryFull()
         if outcome.matched is skip:
             return bool(skip.Click(300, 0, 300))
         return False

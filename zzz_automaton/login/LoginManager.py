@@ -103,6 +103,12 @@ class LoginManager(LoginCore):
         Resolution.QHD: [1767, 873, Offset.NONE]
     })
 
+    # the black banner at the top where the login says what went wrong; its text scrolls, so any part of it counts
+    LOGIN_NOTICE = PixelDef("", Position.C, AspectRatio.U, "Login.LOGIN_NOTICE", {
+        Resolution.FHD: [1031, 63, 1529, 102, Offset.NONE],
+        Resolution.QHD: [1388, 84, 2052, 136, Offset.NONE]
+    })
+
     @classmethod
     def IsInLoginScreen(cls, delay):
         return cls.COGWHEEL.Wait(delay)

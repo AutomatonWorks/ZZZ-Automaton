@@ -241,6 +241,8 @@ class Lang_en:
         "gui.account_settings.mail.help": "Game login mail.",
         "gui.account_settings.password.label": "Password",
         "gui.account_settings.password.help": "Encrypted for this Windows user.",
+        "gui.account_settings.uid.label": "UID",
+        "gui.account_settings.uid.help": "Checked in game before a run on this account.",
         "gui.account_settings.server.label": "Server",
         "gui.account_settings.server.help": "Sets the reset time zone.",
         "gui.account_settings.server.america": "America (UTC-5)",

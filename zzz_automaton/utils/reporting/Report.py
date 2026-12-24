@@ -17,6 +17,7 @@ class Report(ReportCore):
         self.combatOpen = False
 
     DAILIES = "Dailies"
+    COFFEE = "Coffee"
     BATTLEPASS = "BattlePass"
     EMAIL = "E-Mail"
     TEMPLE = "Temple"
@@ -29,6 +30,8 @@ class Report(ReportCore):
 
     ALREADY_CLAIMED = "already claimed"
     NOTHING_TO_CLAIM = "nothing to claim"
+    BATTERY_FULL = "the battery is full, spend some and run it again"
+    DAILIES_NOT_FULL = "the 400 points were not reached"
     WHEEL_NOT_OPENED = "the shortcut wheel did not open"
     MAIL_NOT_OPENED = "the mail screen did not open"
     TEMPLE_UNAVAILABLE = "not available yet on this account: Auto Temple administration was turned off"

@@ -1,6 +1,7 @@
 from functools import partial
 
 from automaton_commons.LibCommon import Click, SendKey
+from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.config.IniValidator import IniValidator
@@ -179,8 +180,10 @@ class Game:
         charactersKey = Key.Characters
         logMsg = "Ending the Macro in the "
 
+        if RemoteRuns.IsFollowed():
+            Logger.Log("The queue goes on in this game: no end screen", LogLevel.DEBUG)
         # Everything ends in a screen that is nice to the CPU (checked via Task Manager)
-        if endScreen == 1:
+        elif endScreen == 1:
             # Advantages: Focus on playing the game
             Logger.Log(logMsg + "Event Screen.", LogLevel.DEBUG)
             SendKey(eventsKey)

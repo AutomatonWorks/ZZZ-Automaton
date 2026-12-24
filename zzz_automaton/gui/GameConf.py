@@ -278,7 +278,10 @@ def _AccountGroup(At) -> SettingGroup:
         default=ACCOUNTS.Default("Account", "Server"),
         help=At("server.help", "Sets the reset time zone."),
     )
-    return Group(At("group.account", "Account"), [accountName, mail], [server, password])
+    uid = TextSetting(
+        "uid", At("uid.label", "UID"), digitsOnly=True, help=At("uid.help", "Checked in game before a run on this account."),
+    )
+    return Group(At("group.account", "Account"), [accountName, mail], [server, password], [uid])
 
 
 def _DailiesGroup(At, dailiesAreas: list, dailiesDefault: object) -> SettingGroup:

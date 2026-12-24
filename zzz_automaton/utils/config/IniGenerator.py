@@ -227,6 +227,7 @@ ACCOUNTS = IniFile(
             Key("AccountName", ""),
             Key("mail", ""),
             Key("passwd", "", secret=True),
+            Key("uid", ""),
             Key("Server", "europe"),
             Key("coffee", 80),
             Key("DailiesArea", DailiesArea.Max()),
