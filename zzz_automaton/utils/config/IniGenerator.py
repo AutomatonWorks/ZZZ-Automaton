@@ -28,6 +28,7 @@ from automaton_gui.config.SharedKeys import (
     QoLKeys,
     RemoteKeys,
     SetupKeys,
+    TeamHoverKeys,
     XxmiKeys,
 )
 
@@ -68,6 +69,7 @@ CONF = IniFile(
                       everything - Do everything"""),
             Key("show_report", 1, "Show a report at the end of a macro to see what it has done"),
             *OverlayKeys(),
+            *TeamHoverKeys(),
             Key("activeAccount", 0, "Which account the automaton runs as. Value: 0-9"),
             *RemoteKeys(),
             Key("localStageChosen", 0, "Set by the launch window for one run, the automaton clears it"),

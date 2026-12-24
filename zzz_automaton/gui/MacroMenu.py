@@ -7,6 +7,8 @@ from zzz_automaton.Constants import InventoryTab
 from zzz_automaton.utils.config.GameIni import GameIni
 from zzz_automaton.utils.locks.Lock import Lock
 
+SHORT_NAMES = {Team.DPS.YSG.name: "YSG"}
+
 
 def _Dailies():
     from zzz_automaton.dailies.Dailies import Dailies
@@ -52,11 +54,17 @@ def _TeamPortraits(teamID: int) -> list[str]:
     return [agent["image"] for agent in BattleMaster.TeamAgents(charOrder)]
 
 
+# In squad order like the portraits, which can change with the mindscape
+def _TeamTooltip(teamID: int) -> str:
+    charOrder = BattleMaster.GetCallbacksFor(teamID)["charOrder"]
+    return " - ".join(SHORT_NAMES.get(char.name, char.name) for char in charOrder)
+
+
 # A combat button shows only its team's portraits; the label stays for the overlay and Ultra
 def _TeamButton(id_: str, label: str, teamID: int) -> dict:
     return {"id": id_, "label": label, "run": lambda: _Battle(teamID),
             "visible": lambda: BattleMaster.IsTeamEnabled(teamID),
-            "portraits": lambda: _TeamPortraits(teamID), "tooltip": label.replace("-", " - ")}
+            "portraits": lambda: _TeamPortraits(teamID), "tooltip": lambda: _TeamTooltip(teamID)}
 
 
 def _Suites():

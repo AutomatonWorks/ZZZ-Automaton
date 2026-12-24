@@ -27,6 +27,7 @@ from automaton_gui.screens.settings.schema.SharedSettings import (
     GameKeysTab,
     MacrosTab,
     ModsToggleKeySetting,
+    TeamHoverSetting,
     XxmiSettings,
 )
 from zzz_automaton.types.AgentDatabase import AgentDatabase
@@ -74,6 +75,7 @@ def GeneralSchema(
         ),
         languageHelp="Language for errand detection strings and labels.",
         launchExtras=[*XxmiSettings(strings), _Dx12Setting(strings)],
+        advancedExtras=[TeamHoverSetting(CONF, strings)],
         automatonSections=[
             LabeledSection(
                 "EventReminders",

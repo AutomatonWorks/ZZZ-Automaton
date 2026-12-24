@@ -31,6 +31,7 @@ def test_GeneralHasEverySetting(qapp, tmp_path):
         "General.launchMode",
         "General.show_report",
         "General.overlay_enabled",
+        "General.team_hover",
         "General.dx12_support",
         "General.activeAccount",
         "EventReminders.pre_combat_reminder",
@@ -43,6 +44,7 @@ def test_GeneralDefaults(qapp, tmp_path):
     assert editor._controls["General.log_level"].currentText() == game_conf.CONF.Default("General", "log_level")
     assert editor._controls["General.activeAccount"].currentData() == "0"
     assert editor._controls["General.show_report"].isChecked()
+    assert editor._controls["General.team_hover"].currentText() == "One bar per portrait"
     assert not editor._controls["General.dx12_support"].isChecked()
     # the conf starts on "Ask every time"
     assert editor._controls["General.launchMode"].currentData() == game_conf.CONF.Default("General", "launchMode")
