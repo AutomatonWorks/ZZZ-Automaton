@@ -25,6 +25,7 @@ class Report(ReportCore):
     NOTOHUNT = "Notorious Hunt rewards"
     HOLLOW_ZERO = "Hollow Zero"
     OUTPOSTS = "Outposts"
+    OUTPOST_REWARDS = "Outpost rewards"
     COMBAT = "Combat"
     MACRO = "Macro"
 
@@ -38,6 +39,7 @@ class Report(ReportCore):
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
     HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"
     HOLLOW_ZERO_NOT_ONE_AGENT = "select only one agent in the Withered Domain squad"
+    OUTPOST_REWARD_NOT_CLAIMED = "a reward could not be claimed"
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
     OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"

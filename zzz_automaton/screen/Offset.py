@@ -113,6 +113,15 @@ class Offset:
         Resolution.FHD: 305,
         Resolution.QHD: 406  # multiplied
     })
+    # From the red mark of a Manage Commission row to the row itself
+    CLAIM_ROW_X = OffsetDef({
+        Resolution.FHD: 150,
+        Resolution.QHD: 200
+    })
+    CLAIM_ROW_Y = OffsetDef({
+        Resolution.FHD: 45,
+        Resolution.QHD: 60
+    })
     # Residual screen-width correction (pre-new-system legacy - to be removed)
     SCREEN_RATIO = OffsetDef({
         Resolution.FHD: 65,

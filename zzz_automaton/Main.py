@@ -231,6 +231,7 @@ def HotkeyDefs() -> list[dict]:
     from zzz_automaton.dailies.Dailies import Dailies
     from zzz_automaton.dailies.Mail import Mail
     from zzz_automaton.suites.MacroSuites import MacroSuites
+    from zzz_automaton.suites.OutpostSuite import OutpostSuite
     from zzz_automaton.ui_navigation.Bag import Bag
 
     defs = [
@@ -238,7 +239,7 @@ def HotkeyDefs() -> list[dict]:
         {"name": "BattlePassHK", "default": "~Tab & 2", "opt": "P0 T1", "func": _Run("Claim BP", lambda: BattlePass.Claim())},
         {"name": "MailHK", "default": "~Tab & 3", "opt": "P0 T1", "func": _Run("Claim Mail", lambda: Mail.ClaimAllMail())},
         {"name": "CleanInventoryHK", "default": "~Tab & 4", "opt": "P0 T1", "func": _Run("Clean Inventory", lambda: Bag.CleanInventory())},
-        {"name": "OutpostHK", "default": "~Tab & 7", "opt": "P0 T1", "func": _Run("Do Outposts", lambda: MacroSuites.OutpostMacro())},
+        {"name": "OutpostHK", "default": "~Tab & 7", "opt": "P0 T1", "func": _Run("Do Outposts", lambda: OutpostSuite.Run())},
 
         {"name": "FarmMatsHK", "default": "~F5", "opt": "P0 T1", "func": _Run("Farm Mats", lambda: MacroSuites.FarmMats())},
         {"name": "DoDailiesHK", "default": "~F7", "opt": "P0 T1", "func": _Run("Do dailies", lambda: MacroSuites.DoDailies())},

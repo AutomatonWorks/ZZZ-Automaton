@@ -13,6 +13,7 @@ from automaton_commons.utils.storage import FileHelper as FileHelperModule
 from automaton_commons.utils.storage.FileHelper import FileHelper
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.suites.MacroSuites import MacroSuites
+from zzz_automaton.suites.OutpostSuite import OutpostSuite
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Game import Game
@@ -101,7 +102,7 @@ class LauncherSuites(LauncherCore):
         if not cls.EnterGameOrEnd():
             return
         # Last Outpost
-        MacroSuites.OutpostMacro()
+        OutpostSuite.Run()
 
     @classmethod
     def PlayGameHollowZero(cls) -> None:
@@ -123,7 +124,7 @@ class LauncherSuites(LauncherCore):
             HollowZero.Run(0, False)
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             # Last Outpost
-            MacroSuites.OutpostMacro()
+            OutpostSuite.Run()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)

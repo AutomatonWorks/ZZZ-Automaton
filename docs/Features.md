@@ -70,6 +70,8 @@ There's a mechanism that retries / rewinds battles several times until it gives 
 
 **Do Outposts** (Default `Tab` + `7`) filters the Intel Board to Notorious Hunt and Expert Challenge commissions and completes battles until the cap is reached. It stops when the board is empty, a limit is hit, or the team dies four times on the same commission.
 
+Rewards of finished commissions still waiting in the Intel Board's **Manage** screen are collected before the first battle, after each one and before leaving. **Do dailies** collects them too.
+
 Options in Account settings -> Hollow Zero and Outposts:
 
 | Option | What it does |

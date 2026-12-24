@@ -433,7 +433,7 @@ class Outposts:
             cls.BackToIntelBoard(10, 1000)
             return False
 
-        # a give-up ends the outposts (MacroSuites.OutpostMacro)
+        # a give-up ends the outposts (OutpostSuite)
         if stage.type.id == StageType.NOTORIOUS_HUNT:
             Logger.Log("Starting OUTPOST Notorious Hunt battle!", LogLevel.INFO)
             result = NotoriousHunt.DoNotoriousHunt(stage.id, 1, stopsRun=True)

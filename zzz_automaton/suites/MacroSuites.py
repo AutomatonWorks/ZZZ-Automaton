@@ -4,18 +4,14 @@ import traceback
 from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs, RunStageSelect
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.LibCommon import RunEndAction
-from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.navigation.ScreenNav import (
     BackToScreen,
     IsInScreen,
     OpenByKey,
     ScreenNavError,
 )
-from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
@@ -32,18 +28,18 @@ from zzz_automaton.dailies.Dailies import Dailies
 from zzz_automaton.dailies.Mail import Mail
 from zzz_automaton.dailies.RiduWeekly import RiduWeekly
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
+from zzz_automaton.suites.OutpostSuite import OutpostSuite
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Bag import Bag
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.compendium_tabs.TrainingTarget import TrainingTarget
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back
-from zzz_automaton.ui_navigation.Outposts import Outposts
+from zzz_automaton.ui_navigation.OutpostRewards import OutpostRewards
 from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
 from zzz_automaton.utils.battery.RefillPlan import RefillBudget
 from zzz_automaton.utils.config.GameIni import GameIni
 from zzz_automaton.utils.hotkeys.Key import Key
-from zzz_automaton.utils.locks.Lock import Lock
 from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # =======================================
@@ -78,127 +74,6 @@ class MacroSuites:
             cls.HandleCurrentContext()
 
     @staticmethod
-    def OutpostMacro() -> None:
-        Logger.Log("--------------------------------OutpostMacro--------------------------------", LogLevel.INFO)
-
-        lockWeekly = IniValidator.ValidateBool(AccountSettings.Read("OutpostLockWeekly", 0))
-        maxCommissions = IniValidator.ValidateNumberOption(AccountSettings.Read("OutpostMaxCommissions", 50), 999, 0)
-        endAction = IniValidator.ValidateNumberOption(AccountSettings.Read("OutpostEndAction", 0), 4, 0)
-
-        if lockWeekly:
-            StatusOverlay.SetLock("Weekly lock: " + ("locked" if Lock.IsLocked(Lock.OUTPOSTS) else "open"))
-        if lockWeekly and Lock.IsLocked(Lock.OUTPOSTS):
-            Logger.Log("Outpost weekly cap already reached, nothing to do until the weekly reset.", LogLevel.INFO)
-            GlobalReport.AddItem("locked", Report.OUTPOSTS, Report.OUTPOSTS_LOCKED)
-            Game.EndScreen()
-            GlobalReport.EndReport()
-            return
-
-        try:
-            # Open Intel Board if neccesary
-            Outposts.OpenIntelBoard()
-
-            # Proceed if intel board has been reached
-            if Outposts.IsInIntelBoard():
-                # The Filters will not be reset after completing any type of commission
-                if not Outposts.OpenAndFilterIntelBoard():
-                    GlobalReport.AddItem("failed", Report.OUTPOSTS, Report.OUTPOSTS_NONE_JOINED)
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
-                    Game.EndScreen()
-                    GlobalReport.EndReport()
-                    return
-
-                Outposts.ResetCommissions()  # You have to reset twice for the board to actually reset. Probably a game bug.
-                Sleep(200)
-
-                stage = {}
-                filtered = False  # noqa: F841  (kept from the AHK version)
-                commissionsDone = 0
-                limitReached = False
-                weeklyCapped = False
-                noCommissionsLeft = False
-                gaveUp = False
-                Outposts.State.WEEKLY_CAPPED = False
-                iteration = 0
-                while Outposts.IsInIntelBoard():
-                    iteration += 1
-                    Logger.Log(f"=============== Starting iteration {iteration} !!!!", LogLevel.INFO)
-                    StatusOverlay.Step(f"Commission {commissionsDone + 1}")
-                    Outposts.ResetCommissions()
-                    if Outposts.ClickOnFirstCommission():
-                        Sleep(250)
-                        stage = Outposts.DetectEnemy()
-                        # If no enemy was detected via OCR, proceed along via default settings
-                        stage = stage if stage else Outposts.CreateDefaultStage()
-                        # Sleep(300)
-                        outcome = Outposts.TakeCommission(stage, commissionsDone + 1)
-                        if outcome == Outposts.CommissionOutcome.NOT_ACCEPTED:
-                            Logger.Log("No commission found or got an error screen.", LogLevel.WARN)
-                            Outposts.OpenAndFilterIntelBoard()
-                        elif outcome == Outposts.CommissionOutcome.DRY_RUN:
-                            break
-                        elif outcome == Outposts.CommissionOutcome.GAVE_UP:
-                            Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
-                            gaveUp = True
-                            break
-                        else:
-                            commissionsDone += 1
-                            # ClaimCommissionReward usually closed it already; only look again when it did not
-                            if not Outposts.State.WEEKLY_CAPPED:
-                                Outposts.DismissWeeklyCapPopup()
-                            if Outposts.State.WEEKLY_CAPPED:
-                                Outposts.State.WEEKLY_CAPPED = False
-                                if lockWeekly:
-                                    Lock.UpdateLock(Lock.OUTPOSTS)
-                                    Logger.Log(f"Outpost weekly cap reached after {commissionsDone} commissions, locked until the weekly reset.", LogLevel.INFO)
-                                    GlobalReport.AddItem("done", Report.OUTPOSTS, Report.Commissions(commissionsDone) + ", " + Report.OUTPOSTS_CAPPED)
-                                    weeklyCapped = True
-                                    break
-                            if (not lockWeekly) and maxCommissions and (commissionsDone >= maxCommissions):
-                                limitReached = True
-                                break
-                    else:
-                        Logger.Log("No commissions left", LogLevel.INFO)
-                        noCommissionsLeft = True
-                    Logger.Log(f"==== Finishing iteration {iteration} and resetting available commissions", LogLevel.INFO)
-                    Sleep(500)
-                    Outposts.BackToIntelBoard(10, 1000)
-
-                    if noCommissionsLeft:
-                        break
-
-                # Every way out of the board closes the same way: report, end screen, end action
-                if limitReached:
-                    Logger.Log(f"Outpost commission limit of {maxCommissions} reached.", LogLevel.INFO)
-                if gaveUp:
-                    GlobalReport.AddItem("failed", Report.OUTPOSTS,
-                                          Report.Commissions(commissionsDone) + ", " + Report.OUTPOSTS_GAVE_UP)
-                elif not weeklyCapped:
-                    GlobalReport.AddItem("done" if (commissionsDone > 0) else "nothing", Report.OUTPOSTS,
-                                          Report.Commissions(commissionsDone))
-                # A screen the way back does not know still ends the run, so the end action runs unattended
-                try:
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
-                except ScreenNavError as navErr:
-                    GlobalReport.AddError(navErr)
-                Game.EndScreen()
-                GlobalReport.EndReport()
-                if RemoteRuns.IsRemoteRun():
-                    Logger.Log("Outpost end action skipped: the manager's finish action applies", LogLevel.INFO)
-                elif not DryRun.Skip("the outposts end action"):
-                    RunEndAction(endAction)
-        except Exception as e:
-            Logger.Log(str(e), LogLevel.ERROR)
-            Logger.Log(traceback.format_exc(), LogLevel.ERROR)
-            try:
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
-            except ScreenNavError as navErr:
-                GlobalReport.AddError(navErr)
-            Game.EndScreen("error")
-            GlobalReport.AddError(e)
-            GlobalReport.EndReport()
-
-    @staticmethod
     def EnterVrTraining() -> None:
         from automaton_commons.LibCommon import ClickUntil
         from zzz_automaton.stage_select.StageSelect import (
@@ -224,7 +99,7 @@ class MacroSuites:
 
         Logger.Log("<-- EnterVrTraining End", LogLevel.DEBUG)
 
-    # Errands, mail and Battle Pass, then back to the phone screen.
+    # Errands, mail, Battle Pass and outpost rewards, then back to the phone screen.
     @staticmethod
     def DoDailies() -> None:
         Logger.Log("--------------------------Launching DoDailies--------------------------", LogLevel.DEBUG)
@@ -236,6 +111,7 @@ class MacroSuites:
             Mail.ClaimAllMail()
             StatusOverlay.Step("Battle Pass")
             BattlePass.Claim()
+            OutpostRewards.Claim()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -248,9 +124,17 @@ class MacroSuites:
 
         Logger.Log("----------------------------Finished DoDailies!----------------------------", LogLevel.DEBUG)
 
+    @staticmethod
+    def _ClaimAfterCombat() -> None:
+        StatusOverlay.Step("Ridu weekly")
+        RiduWeekly._DoRidu()
+        StatusOverlay.Step("Battle Pass")
+        BattlePass.Claim()
+        OutpostRewards.Claim()
+
     # Saved stage, no battery read: errands and mail, farms until the battery runs out
     # (OrchestratorUntilExhausted, Combat Sim and Area Patrol only, PresetModeCoffee), then
-    # Ridu and Battle Pass. No Training Target or Notorious Hunt rewards, on purpose.
+    # Ridu, Battle Pass and outpost rewards. No Training Target or Notorious Hunt rewards, on purpose.
     @staticmethod
     def DoDailiesEnergyPreset(withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> bool:
         from zzz_automaton.stage_select.StageSelect import (
@@ -310,10 +194,7 @@ class MacroSuites:
             BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
             # Post Combat
-            StatusOverlay.Step("Ridu weekly")
-            RiduWeekly._DoRidu()
-            StatusOverlay.Step("Battle Pass")
-            BattlePass.Claim()
+            MacroSuites._ClaimAfterCombat()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -398,7 +279,7 @@ class MacroSuites:
             GlobalReport.AddError(e)
 
     # Reads the battery, the picker plans the runs (Orchestrator), every stage type: errands and
-    # mail, combat, then Training Target, Notorious Hunt rewards, Ridu and Battle Pass.
+    # mail, combat, then Training Target, Notorious Hunt rewards, Ridu, Battle Pass and outpost rewards.
     @staticmethod
     def DoDailiesEnergy(withEndScreen: bool = True):
         from zzz_automaton.stage_select.StageSelect import (
@@ -453,10 +334,7 @@ class MacroSuites:
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - Ridu
-                StatusOverlay.Step("Ridu weekly")
-                RiduWeekly._DoRidu()
-                StatusOverlay.Step("Battle Pass")
-                BattlePass.Claim()
+                MacroSuites._ClaimAfterCombat()
 
                 if withEndScreen:
                     Game.EndScreen()
@@ -493,7 +371,7 @@ class MacroSuites:
             StatusOverlay.Step("Hollow Zero")
             HollowZero.Run(0, False)
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
-            cls.OutpostMacro()
+            OutpostSuite.Run()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)

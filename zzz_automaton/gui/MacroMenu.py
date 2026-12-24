@@ -38,6 +38,11 @@ def _HollowZero():
     return HollowZero.Run()
 
 
+def _Outposts():
+    from zzz_automaton.suites.OutpostSuite import OutpostSuite
+    return OutpostSuite.Run()
+
+
 def _Battle(teamID: int):
     return Battle.DoBattle(teamID)
 
@@ -76,7 +81,7 @@ class MacroMenu(MacroMenuCore):
                 {"id": "recycle_w_engines", "label": "Recycle W-Engines", "run": lambda: _CleanInventory(InventoryTab.WENGINES)},
                 {"id": "dismantle_discs", "label": "Dismantle Discs", "run": lambda: _CleanInventory(InventoryTab.DISCS)},
                 {"id": "do_hollow_zero", "label": "Do Hollow Zero", "run": _HollowZero},
-                {"id": "do_outposts", "label": "Do Outposts", "run": lambda: _Suites().OutpostMacro()},
+                {"id": "do_outposts", "label": "Do Outposts", "run": _Outposts},
                 {"id": "enter_vr_training", "label": "Enter VR Training", "run": lambda: _Suites().EnterVrTraining()},
             ]},
             {"title": "Combination macros", "cols": 4, "items": [

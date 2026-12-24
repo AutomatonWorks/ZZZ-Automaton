@@ -106,7 +106,7 @@ If the game is closed when you open the automaton, the launch menu shows up. Cli
 |--------|--------------|
 | Open the game | Opens the game and stops at the login screen. |
 | Log in | Opens the game, logs in and leaves you in-game. |
-| Do dailies | Logs in, does errands, claims mail and Battle Pass. |
+| Do dailies | Logs in, does errands, claims mail, Battle Pass and finished Outpost commissions. |
 | Do dailies and battery | Logs in, does dailies, then spends all your battery on your saved stage. |
 | Do outpost | Logs in and does Outpost commissions. |
 | Do HZ Withered Domain | Logs in and does Hollow Zero until the week is done. |
@@ -137,8 +137,8 @@ Press `Home` in the game (or double click the tray icon next to the clock) to op
 
 | Button | What it does |
 |--------|--------------|
-| Do dailies | Errands, mail and Battle Pass. |
-| Do dailies and battery | Errands, mail, spending battery on the stage you pick, Ridu weekly and Battle Pass. |
+| Do dailies | Errands, mail, Battle Pass and the rewards of finished Outpost commissions. |
+| Do dailies and battery | Errands, mail, spending battery on the stage you pick, Ridu weekly, Battle Pass and the rewards of finished Outpost commissions. |
 | Do everything | The one above, then Hollow Zero and Outposts. |
 | Clean Inventory | Recycles W-Engines and dismantles Discs. |
 
