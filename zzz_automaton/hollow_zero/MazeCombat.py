@@ -13,6 +13,7 @@ from yorha import Random, SetTimer, Sleep, TickCount
 from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.teams.Team_Solo import Team_Solo
 from zzz_automaton.hollow_zero.maze.MazeDotReader import MazeDotReader
+from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.hollow_zero.MazeFight import MazeFight
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -107,6 +108,9 @@ class MazeCombat:
             ["wa", 2700]
         ]
     }
+    # Walls stand between the spawn and this boss, and the hardcoded walk only fits one character's speed
+    VISION_BOSS = 2
+    VISION_ATTEMPTS = 2
 
     lastFightEnd = 0
     lastUnstick = ""
@@ -117,7 +121,9 @@ class MazeCombat:
     @classmethod
     def Run(cls):
         Logger.Log("+=+=+ MazeCombat.Run +=+=+", LogLevel.DEBUG)
-        if cls.route and len(cls.route):
+        if cls.route is cls.BOSS_ROUTES[cls.VISION_BOSS]:
+            cls.WalkByVision(cls.route)
+        elif cls.route and len(cls.route):
             cls.FollowRoute(cls.route)
         elif cls.lastFightEnd and ((TickCount() - cls.lastFightEnd) < cls.REENTRY_MS):
             Logger.Log("Back on the battlefield right after a fight, fighting on.", LogLevel.DEBUG)
@@ -149,6 +155,20 @@ class MazeCombat:
             raise RuntimeError("The confirmation of Restart did not show up")
         if not LibBattle.IsInBattle(cls.RESTART_BATTLE_TIMEOUT):
             raise RuntimeError(f"No battlefield {cls.RESTART_BATTLE_TIMEOUT} ms after restarting the fight")
+
+    # The hardcoded walk is what is left while the vision pack is not there, or when vision did not arrive.
+    @classmethod
+    def WalkByVision(cls, route):
+        if not MazeVisionWalk.IsReady():
+            Logger.Log("Walk: the vision pack is not ready", LogLevel.WARN)
+            cls.FollowRoute(route)
+            return
+        for _ in range(cls.VISION_ATTEMPTS):
+            if MazeVisionWalk.Walk(cls.THREAT_ALERT, cls.ALERT_VARIATION):
+                return
+            Logger.Log("Boss not reached by vision: restarting the fight", LogLevel.WARN)
+            cls.RestartFight()
+        cls.FollowRoute(route)
 
     @classmethod
     def FollowRoute(cls, route):

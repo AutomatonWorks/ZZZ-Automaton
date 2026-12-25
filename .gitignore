@@ -25,3 +25,6 @@ build/
 # exe built by automaton_commons.tools.Compiler
 .compiled/
 backups/
+
+# downloaded libraries (commons VisionPack)
+/lib/

@@ -12,6 +12,7 @@ from yorha import Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
+from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
@@ -193,6 +194,7 @@ class HollowZero:
                 Logger.Log("Hollow Zero rewards are already capped this week, nothing to farm.", LogLevel.INFO)
                 GlobalReport.AddItem("locked", Report.HOLLOW_ZERO, Report.HOLLOW_ZERO_CAPPED)
                 return False
+            MazeVisionWalk.Prepare()
             StatusOverlay.Step("Navigating to Hollow Zero")
             cls.NavigateToHZ()
             while (not runs) or (done < runs):
@@ -228,18 +230,19 @@ class HollowZero:
             GlobalReport.AddError(e)
             return False
         finally:
-            if alreadyLocked:
-                if withEndScreen:
-                    Game.EndScreen()
-                    GlobalReport.EndReport()
-            else:
-                try:
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
-                except ScreenNavError as navErr:
-                    GlobalReport.AddError(navErr)
-                if withEndScreen:
-                    Game.EndScreen()
-                    GlobalReport.EndReport()
+            cls.Finish(alreadyLocked, withEndScreen)
+
+    @classmethod
+    def Finish(cls, alreadyLocked, withEndScreen):
+        MazeVisionWalk.Release()
+        if not alreadyLocked:
+            try:
+                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+            except ScreenNavError as navErr:
+                GlobalReport.AddError(navErr)
+        if withEndScreen:
+            Game.EndScreen()
+            GlobalReport.EndReport()
 
     @classmethod
     def QuitRun(cls):

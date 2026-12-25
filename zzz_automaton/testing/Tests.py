@@ -20,6 +20,7 @@ from zzz_automaton.Constants import CombatSimIndex, TrainingOptions
 from zzz_automaton.gui.StageSelectLogic import RoundBattery
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
+from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.hollow_zero.MazeCombat import MazeCombat
 from zzz_automaton.login.LoginManager import LoginManager
 from zzz_automaton.screen.Offset import Offset
@@ -319,6 +320,8 @@ def TestAllClickOnStageType():
 
 
 def TestHZBossRoute(boss):
+    if boss == MazeCombat.VISION_BOSS:
+        MazeVisionWalk.Load()
     MazeCombat.route = MazeCombat.BOSS_ROUTES[boss]
     MazeCombat.Run()
 
