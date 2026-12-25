@@ -1,14 +1,13 @@
 from functools import partial
 
 from automaton_commons.LibCommon import Click, SendKey
-from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.diagnostics import Logger as LoggerModule
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from automaton_commons.utils.launch.GameCore import GameCore
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from automaton_commons.utils.storage.FileHelper import FileHelper
 from yorha import ClickUntil, ClickWhile
 from zzz_automaton.Constants import CharacterIconPosition
 from zzz_automaton.screen.Offset import Offset
@@ -24,7 +23,9 @@ from zzz_automaton.utils.reporting.Report import GlobalReport
 # ================================================
 
 
-class Game:
+class Game(GameCore):
+    REPORT = GlobalReport
+
     PHONE_CIRCLE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Game.PHONE_CIRCLE", {
         Resolution.FHD: [2464, 83, Offset.NONE],
         Resolution.QHD: [3311, 111, Offset.NONE]
@@ -170,33 +171,25 @@ class Game:
 
         return bool(compExPos.Wait(53, 0, LoggerModule.LOG_WAIT))
 
+    # Everything ends in a screen that is nice to the CPU (checked via Task Manager)
     @classmethod
-    def EndScreen(cls, status="completed"):
-        Logger.Log("+=+=+ EndScreen +=+=+", LogLevel.DEBUG)
-
+    def OpenEndScreen(cls) -> str:
         endScreen = IniValidator.ValidateNumberOption(AccountSettings.Read("end_screen", 1), 2)
         bagKey = Key.Bag
         eventsKey = Key.Events
         charactersKey = Key.Characters
-        logMsg = "Ending the Macro in the "
 
-        if RemoteRuns.IsFollowed():
-            Logger.Log("The queue goes on in this game: no end screen", LogLevel.DEBUG)
-        # Everything ends in a screen that is nice to the CPU (checked via Task Manager)
-        elif endScreen == 1:
+        if endScreen == 1:
             # Advantages: Focus on playing the game
-            Logger.Log(logMsg + "Event Screen.", LogLevel.DEBUG)
             SendKey(eventsKey)
-        elif endScreen == 2:
+            return "Event Screen"
+        if endScreen == 2:
             # Advantages: After farming -> can upgrade a character or their discs
-            Logger.Log(logMsg + "Characters Screen.", LogLevel.DEBUG)
             SendKey(charactersKey)
-        else:
-            # Advantages: Battery in view, Materials in view
-            Logger.Log(logMsg + "Bag.", LogLevel.DEBUG)
-            SendKey(bagKey)
-
-        FileHelper.WriteEndStatus(GlobalReport.EndStatus(status))
+            return "Characters Screen"
+        # Advantages: Battery in view, Materials in view
+        SendKey(bagKey)
+        return "Bag"
 
     @classmethod
     def SkipDialogue(cls):
