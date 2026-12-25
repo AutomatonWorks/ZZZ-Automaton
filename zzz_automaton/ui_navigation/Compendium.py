@@ -9,6 +9,7 @@ from yorha import Sleep
 from zzz_automaton.Constants import CombatOptions
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Confirm
+from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 
 class Compendium:
@@ -165,13 +166,15 @@ class Compendium:
         optionButton.SetName("OPTION_" + str(position))
         return optionButton
 
+    # False when the option does not show as selected
     @classmethod
-    def ClickOnCompendiumOption(cls, position):
+    def ClickOnCompendiumOption(cls, position) -> bool:
         Logger.Log("+=+=+ ClickOnCompendiumOption +=+=+", LogLevel.DEBUG)
         optionButton = cls.GetCompendiumOption(position)
         Click(optionButton, 200)
-        optionButton.Wait(1000)
+        isSelected = bool(optionButton.Wait(1000))
         Sleep(200)
+        return isSelected
 
     # ============================================
     # Navigate compendium main area (StageType)
@@ -198,25 +201,32 @@ class Compendium:
         Logger.Log("<--- ClickOnCombatStageType End", LogLevel.DEBUG)
 
     @classmethod
+    def _ClaimEndgameMode(cls, option: int, reportName: str) -> None:
+        if not cls.ClickOnCompendiumOption(option):
+            GlobalReport.AddItem("failed", reportName, Report.ENDGAME_NOT_OPENED)
+            return
+        if not FindExclamation(cls.Combat.OPTION_1, 1000):
+            GlobalReport.AddItem("nothing", reportName, Report.NOTHING_TO_CLAIM)
+            return
+        Click(cls.Combat.CHALLENGE_REWARDS, 200)
+        if not DryRun.Skip(f"claim the {reportName}", cls.Combat.CLAIM_ALL):
+            Click(cls.Combat.CLAIM_ALL, 200)
+        # The reward popup would swallow the click on the next mode
+        BackToScreen(Compendium.CLOSE_BUTTON, 10, 500, 0, "", "", 10)
+        GlobalReport.AddItem("done", reportName)
+
+    @classmethod
     def ClaimWeeklyEndgame(cls):
         Logger.Log("---> ClaimWeeklyEndgame Start", LogLevel.DEBUG)
 
         if FindExclamation(cls.Tabs().COMBAT):
             Compendium.ClickOnCombatTab()
             Sleep(300)
-            shiyu = cls.GetCompendiumOption(CombatOptions.SHIYU_DEFENSE)
-            Click(shiyu.GetCoords(), 200)
-            if FindExclamation(cls.Combat.OPTION_1):
-                Click(cls.Combat.CHALLENGE_REWARDS, 200)
-                if not DryRun.Skip("claim the Shiyu Defense rewards", cls.Combat.CLAIM_ALL):
-                    Click(cls.Combat.CLAIM_ALL, 200)
-
-            deadass = cls.GetCompendiumOption(CombatOptions.DEADLY_ASSAULT)
-            Click(deadass.GetCoords(), 200)
-            if FindExclamation(cls.Combat.OPTION_1):
-                Click(cls.Combat.CHALLENGE_REWARDS, 200)
-                if not DryRun.Skip("claim the Deadly Assault rewards", cls.Combat.CLAIM_ALL):
-                    Click(cls.Combat.CLAIM_ALL, 200)
+            cls._ClaimEndgameMode(CombatOptions.SHIYU_DEFENSE, Report.SHIYU_DEFENSE)
+            cls._ClaimEndgameMode(CombatOptions.DEADLY_ASSAULT, Report.DEADLY_ASSAULT)
             BackToScreen(Compendium.CLOSE_BUTTON, 10, 500, 0, "", "", 10)
             Sleep(200)
+        else:
+            GlobalReport.AddItem("nothing", Report.SHIYU_DEFENSE, Report.NOTHING_TO_CLAIM)
+            GlobalReport.AddItem("nothing", Report.DEADLY_ASSAULT, Report.NOTHING_TO_CLAIM)
         Logger.Log("<--- ClaimWeeklyEndgame End", LogLevel.DEBUG)
