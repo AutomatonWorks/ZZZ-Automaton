@@ -37,7 +37,7 @@ jobs:
             exit 0
           fi
 
-          curl -sfL https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json -o "$RUNNER_TEMP/calendar.json"
+          curl -sSfL --retry 5 --retry-delay 5 https://raw.githubusercontent.com/AutomatonWorks/API/main/zzz-calendar.json -o "$RUNNER_TEMP/calendar.json"
           found=$(python .github/scripts/new_agents.py "$RUNNER_TEMP/calendar.json" "$RUNNER_TEMP/body.md")
           if [ -z "$found" ]; then
             echo "No new agents or skins"
