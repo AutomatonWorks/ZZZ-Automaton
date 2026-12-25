@@ -1,13 +1,26 @@
+from dataclasses import dataclass
+
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import AspectRatio, GetGameClientOrigin, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
 from automaton_gui.config.Roster import EnabledIds
-from yorha import Sleep
+from yorha import Sleep, TickCount
 from zzz_automaton.screen.Offset import Offset
-from zzz_automaton.types.AgentDatabase import AgentDatabase
+from zzz_automaton.types.AgentDatabase import AgentDatabase, AgentEntry
 from zzz_automaton.utils.reporting.Report import Report
+
+
+@dataclass(frozen=True)
+class SquadRead:
+    agent: AgentEntry | None = None  # None when its name matches nobody
+    failure: str | None = None  # why it cannot be deployed
+    agentCount: int = 1
+
+    @property
+    def hasOneAgent(self) -> bool:
+        return self.agentCount == 1
 
 
 # The squad screen before deploying: only one agent, and one the account enabled for Hollow Zero.
@@ -18,7 +31,7 @@ class HollowZeroSquad:
     SCREEN_VARIATION = 5
     # The cards slide in after the bottom bar is up
     CARDS_SETTLE_MS = 500
-    LEADER_TIMEOUT = 2000
+    AGENT_TIMEOUT = 2000
 
     # Green disc of the Combat Options button
     SCREEN = PixelDef("0xB0D700", Position.L, AspectRatio.U, "HollowZeroSquad.SCREEN", {
@@ -58,17 +71,34 @@ class HollowZeroSquad:
     def Check(cls):
         cls.SCREEN.WaitError(cls.SCREEN_TIMEOUT, cls.SCREEN_VARIATION)
         Sleep(cls.CARDS_SETTLE_MS)
-        hasLeader = cls.LEADER_NAME.Wait(cls.LEADER_TIMEOUT)
-        members = [member.name for member in cls.MEMBER_NAMES if member.Wait(25, 0, False)]
-        if (not hasLeader) or members:
-            Logger.Log(f"Hollow Zero squad: leader: {bool(hasLeader)}, other agents: {members}", LogLevel.DEBUG)
-            return Report.HOLLOW_ZERO_NOT_ONE_AGENT
-        nameRead = cls.ReadLeaderName()
+        return cls.Read().failure
+
+    @classmethod
+    def IsShown(cls):
+        return bool(cls.SCREEN.Wait(50, cls.SCREEN_VARIATION, False))
+
+    @classmethod
+    def Read(cls):
+        filled = cls._WaitForAgents()
+        if len(filled) != 1:
+            Logger.Log(f"Hollow Zero squad: agents in {[slot.name for slot in filled]}", LogLevel.DEBUG)
+            return SquadRead(failure=Report.HOLLOW_ZERO_NOT_ONE_AGENT, agentCount=len(filled))
+        nameRead = cls.ReadName(filled[0])
         agent = cls.MatchAgent(nameRead)
         Logger.Log(f"Hollow Zero squad: read '{nameRead}', matched '{agent.name if agent else ''}'", LogLevel.DEBUG)
         if (agent is not None) and (agent.id in cls.EnabledAgents()):
-            return None
-        return Report.HollowZeroAgentNotEnabled(agent.name if agent else nameRead)
+            return SquadRead(agent=agent)
+        failure = Report.HollowZeroAgentNotEnabled(agent.name if agent else nameRead)
+        return SquadRead(agent=agent, failure=failure)
+
+    # The name strips with an agent. The only one can be in any slot, not just the leader's.
+    @classmethod
+    def _WaitForAgents(cls):
+        deadline = TickCount() + cls.AGENT_TIMEOUT
+        while True:
+            filled = [slot for slot in [cls.LEADER_NAME, *cls.MEMBER_NAMES] if slot.Wait(25, 0, False)]
+            if filled or (TickCount() >= deadline):
+                return filled
 
     @classmethod
     def EnabledAgents(cls):
@@ -81,9 +111,9 @@ class HollowZeroSquad:
         byName = {agent.name: agent for agent in AgentDatabase.AGENTS}
         return byName.get(LibOCR.BestNameMatch(nameRead, list(byName)))
 
-    @classmethod
-    def ReadLeaderName(cls):
-        area = cls.LEADER_NAME.Require()
+    @staticmethod
+    def ReadName(slot):
+        area = slot.Require()
         left, top = area.GetTopLeftCoords()
         right, bottom = area.GetBottomRightCoords()
         origin = GetGameClientOrigin()

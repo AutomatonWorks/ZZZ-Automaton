@@ -42,6 +42,8 @@ class Report(ReportCore):
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
     HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"
     HOLLOW_ZERO_NOT_ONE_AGENT = "select only one agent in the Withered Domain squad"
+    HOLLOW_ZERO_NOBODY_CHOSE = "nobody chose a supported agent in 5 minutes"
+    HOLLOW_ZERO_LEFT = "stopped, you went back to the city"
     OUTPOST_REWARD_NOT_CLAIMED = "a reward could not be claimed"
     OUTPOSTS_CAPPED = "weekly cap reached"
     OUTPOSTS_LOCKED = "weekly cap already reached"
@@ -58,7 +60,8 @@ class Report(ReportCore):
 
     @staticmethod
     def HollowZeroAgentNotEnabled(name):
-        return f"select another agent in the Withered Domain squad, '{name}' is not enabled in Account settings, Hollow Zero agents"
+        return (f"select another agent in the Withered Domain squad, '{name}' is not enabled in "
+                f"\"Account settings \u2192 Hollow Zero agents\"")
 
     @staticmethod
     def Commissions(amount):

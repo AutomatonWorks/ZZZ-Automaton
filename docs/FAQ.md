@@ -10,5 +10,5 @@
 - **"Promoter column ... is not on screen".** Pick another promoter spot in Account settings. 16:9 screens show columns 1 to 6, ultrawide 1 to 8, and there are 3 rows.
 - **A puzzle shows up when logging in.** Solve it yourself and it'll keep going.
 - **Hollow Zero says it can't continue.** Clear Withered Domain Zone 1 on 2500 points difficulty at least once by yourself.
-- **Hollow Zero asks for another squad.** Open the Withered Domain squad and leave only one agent in it, enabled in Account settings, Hollow Zero agents.
+- **Hollow Zero asks for another squad.** Open the Withered Domain squad and leave only one agent in it, enabled in Account settings -> Hollow Zero agents. The macro waits 5 minutes for you to do it and then goes on by itself.
 - **Something else.** Feel free to [open an issue](https://github.com/AutomatonWorks/ZZZ-Automaton/issues/new) and attach your log (Help > Open log file).

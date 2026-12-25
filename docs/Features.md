@@ -62,7 +62,7 @@ There's a mechanism that retries / rewinds battles several times until it gives 
 **Do Hollow Zero** (No default key) farms the Withered Domain for Z-Merits: it enters Zone 1 on 2500 points, solves the TV maze until it claims Z-merits two times (30 + 120), then leaves and starts again until the weekly reward cap is reached. Reaching the cap locks this macro so it cannot run until the weekly reset, since there's no point running this after said cap is reached...
 
 - Zone 1 on 2500 must be cleared by you once, otherwise the stage can't be selected.
-- Select only one agent in the Withered Domain squad, one that is enabled in Account settings -> Hollow Zero and Outposts -> Hollow Zero agents. The macro doesn't start a run with more than one, or with an agent that isn't enabled. The ones known to do it alone are enabled by default.
+- Select only one agent in the Withered Domain squad, one that is enabled in Account settings -> Hollow Zero and Outposts -> Hollow Zero agents. With more than one, or with an agent that isn't enabled, the macro tells you and waits up to 5 minutes for you to change it; go back to the city to skip Hollow Zero. The ones known to do it alone are enabled by default.
 - The **Playback speed** key in Game keys must match the game's, because the bot turns accelerated playback off to read the maze reliably.
 - A failed run stops the macro and the report says which run it was. You might want to open an issue with logs attached if that happens.
 

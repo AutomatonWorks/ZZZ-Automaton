@@ -10,6 +10,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
+from zzz_automaton.hollow_zero.HollowZeroAgentWait import HollowZeroAgentWait
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
 from zzz_automaton.hollow_zero.maze.MazeBoardMarker import MazeBoardMarker
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
@@ -189,7 +190,10 @@ class HollowZero:
 
         failure = HollowZeroSquad.Check()
         if failure:
-            Logger.Log(f"Unable to deploy: {failure}", LogLevel.ERROR)
+            failure = HollowZeroAgentWait.Run(failure)
+        if failure:
+            level = LogLevel.INFO if (failure == Report.HOLLOW_ZERO_LEFT) else LogLevel.ERROR
+            Logger.Log(f"Unable to deploy: {failure}", level)
             return failure
         Logger.Log("Deploying team.", LogLevel.VERBOSE)
         DryRun.End("deploy into a Withered Domain run", cls.NEXT)
@@ -231,7 +235,8 @@ class HollowZero:
                     StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
                     failure = cls.SelectHZStage()
                     if failure:
-                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", " + failure)
+                        status = "nothing" if (failure == Report.HOLLOW_ZERO_LEFT) else "failed"
+                        GlobalReport.AddItem(status, Report.HOLLOW_ZERO, Report.Runs(done) + ", " + failure)
                         return False
                     StatusOverlay.Step(MazeNavigation.stepPrefix + "In the maze")
                     if not MazeNavigation.Run(False, cls.REWARDS_PER_RUN):

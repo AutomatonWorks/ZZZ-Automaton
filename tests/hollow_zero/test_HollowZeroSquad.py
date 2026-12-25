@@ -15,10 +15,13 @@ OPTIONS_GREEN = [0x00, 0xD7, 0xB0]
 # a spot inside the name of each card, slot 1 to 6
 NAME_SPOTS = [(1000, 620), (1640, 620), (2270, 620), (830, 1215), (1460, 1215), (2090, 1215)]
 
+SLOTS = [HollowZeroSquad.LEADER_NAME, *HollowZeroSquad.MEMBER_NAMES]
+
 
 @pytest.fixture
 def squad(gameScreen, monkeypatch):
-    def Show(filledSlots, leaderName=""):
+    def Show(filledSlots, name=""):
+        names = {SLOTS[slot - 1].name: name for slot in filledSlots}
         pixels = np.zeros((HEIGHT, WIDTH, 4), dtype=np.uint8)
         x, y = OPTIONS_ICON
         pixels[(y - 2):(y + 3), (x - 2):(x + 3), :3] = OPTIONS_GREEN
@@ -26,9 +29,9 @@ def squad(gameScreen, monkeypatch):
             x, y = NAME_SPOTS[slot - 1]
             pixels[(y - 2):(y + 3), (x - 2):(x + 3), :3] = 0xFF
         gameScreen(pixels)
-        monkeypatch.setattr(HollowZeroSquad, "ReadLeaderName", classmethod(lambda cls: leaderName))
+        monkeypatch.setattr(HollowZeroSquad, "ReadName", staticmethod(lambda slot: names.get(slot.name, "")))
     monkeypatch.setattr(SquadModule, "Sleep", lambda ms: None)
-    monkeypatch.setattr(HollowZeroSquad, "LEADER_TIMEOUT", 50)
+    monkeypatch.setattr(HollowZeroSquad, "AGENT_TIMEOUT", 50)
     return Show
 
 
@@ -61,9 +64,10 @@ def test_an_unreadable_name_is_rejected(squad):
 
 
 def test_the_account_enables_and_disables_agents(squad, account):
-    account["agents"] = "+1081,-1561"
-    squad([1], "Billy")
-    assert HollowZeroSquad.Check() is None
+    account["agents"] = "+1211,-1561,-1531"
+    for name in ("Rina", "Billy"):
+        squad([1], name)
+        assert HollowZeroSquad.Check() is None
     squad([1], "Velina")
     assert HollowZeroSquad.Check() == Report.HollowZeroAgentNotEnabled("Velina")
     squad([1], "Starlight - Billy")
@@ -84,6 +88,20 @@ def test_a_second_agent_in_any_slot_is_rejected(squad, slot):
 def test_an_empty_squad_is_rejected(squad):
     squad([])
     assert HollowZeroSquad.Check() == Report.HOLLOW_ZERO_NOT_ONE_AGENT
+
+
+@pytest.mark.parametrize("slot", [1, 2, 3, 4, 5, 6])
+def test_the_only_agent_can_be_in_any_slot(squad, slot):
+    squad([slot], "Velina")
+    assert HollowZeroSquad.Check() is None
+    squad([slot], "Rina")
+    assert HollowZeroSquad.Check() == Report.HollowZeroAgentNotEnabled("Rina")
+
+
+@pytest.mark.parametrize("slots", [[], [1], [3], [1, 2], [2, 3], [1, 4, 6]])
+def test_the_agents_in_the_squad_are_counted(squad, slots):
+    squad(slots, "Velina")
+    assert HollowZeroSquad.Read().agentCount == len(slots)
 
 
 def test_a_rejected_squad_is_not_deployed(host, monkeypatch):

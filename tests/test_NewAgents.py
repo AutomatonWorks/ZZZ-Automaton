@@ -41,6 +41,18 @@ def test_ANewAgentGetsItsEntryPictureAndPortraits(script, tmp_path):
     assert Image.open(tmp_path / "characters" / "NovaStar1.png").size == (60, 60)
 
 
+@pytest.mark.parametrize(("specialty", "enabled", "asked"), [
+    ("attack", True, False), ("rupture", True, False), ("armorer", True, False),
+    ("support", False, False), ("defense", False, False),
+    ("anomaly", False, True), ("stun", False, True), (None, False, True),
+])
+def test_TheSpecialtyDecidesHollowZero(script, tmp_path, specialty, enabled, asked):
+    source, changes = script.update([{**NOVA, "specialty": specialty}], SOURCE, tmp_path, _Fetch())
+    entry = 'AgentEntry(2, "Nova Star", "S", hollowZero=True),' if enabled else 'AgentEntry(2, "Nova Star", "S"),'
+    assert entry in source
+    assert ("- [ ] Nova Star" in script.pr_body("9.9", changes)) is asked
+
+
 def test_ASecondRunFindsNothingNew(script, tmp_path):
     source, _ = script.update([ANBY, NOVA], SOURCE, tmp_path, _Fetch())
     again, changes = script.update([ANBY, NOVA], source, tmp_path, _Fetch())

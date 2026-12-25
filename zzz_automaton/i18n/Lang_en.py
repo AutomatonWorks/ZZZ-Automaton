@@ -25,6 +25,19 @@ class Lang_en:
         "stage_select.abort_card": "Couldn't confirm the stage '{name}' on screen after scrolling.",
         "stage_select.abort_blind": "Aborting instead of clicking blind.",
 
+        "hollow_zero.agent_notice.unsupported_heading": "{name} is not supported in Hollow Zero",
+        "hollow_zero.agent_notice.unsupported_message": "Choose a supported agent, or enable {name} in \"Account settings \u2192 Hollow Zero agents\".",
+        "hollow_zero.agent_notice.unknown_heading": "This agent is not supported in Hollow Zero",
+        "hollow_zero.agent_notice.unknown_message": "Choose a supported agent, or enable this one in \"Account settings \u2192 Hollow Zero agents\".",
+        "hollow_zero.agent_notice.squad_size_heading": "Select only one agent",
+        "hollow_zero.agent_notice.several_heading": "You have selected {count} agents",
+        "hollow_zero.agent_notice.squad_size_message": "Hollow Zero runs with a single supported agent.",
+        "hollow_zero.agent_notice.suggestions_title": "Try one of these",
+        "hollow_zero.agent_wait.waiting": "Waiting for a supported agent",
+        "hollow_zero.agent_wait.still_unsupported": "{name} is not supported, waiting for a supported agent",
+        "hollow_zero.agent_wait.squad_size": "Select only one agent",
+        "hollow_zero.agent_wait.several": "{count} agents selected, leave only one",
+
         "reminder.bounty.AdvancedBounty": "Advanced Bounty: Area Patrol",
         "reminder.bounty.DataBounty": "Data Bounty: Combat Simulation",
 

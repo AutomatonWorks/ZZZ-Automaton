@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Adds the agents and skins the published calendar's "agents" lists and this repo lacks.
 
-A new agent gets its AgentDatabase.py entry (off for Hollow Zero until someone turns it on), its picture for the
-GUI and its battle portraits. An agent that already has battle portraits gets the ones of its new skins.
+A new agent gets its AgentDatabase.py entry, its picture for the GUI and its battle portraits. Its specialty decides
+whether it starts enabled for Hollow Zero; where that says too little, the pull request asks. An agent that already
+has battle portraits gets the ones of its new skins.
 The pictures are the game's own icons, from nanoka; the ones it has not published yet are left for a later run.
 
     python .github/scripts/new_agents.py calendar.json body.md
@@ -28,6 +29,11 @@ DATABASE = REPO / "zzz_automaton" / "types" / "AgentDatabase.py"
 IMG_DIR = REPO / "zzz_automaton" / ".img"
 ENTRY = re.compile(r'^        AgentEntry\((\d+), "([^"]+)"', re.MULTILINE)
 LIST_END = "    ]\n"
+
+# Specialties whose agents clear Hollow Zero alone, and the ones that never do. Of the others (anomaly, stun, one
+# the scraper does not know yet) only some can: they start off and the pull request asks
+ALONE = {"attack", "rupture", "armorer"}
+NEVER_ALONE = {"support", "defense"}
 
 # Icon name prefixes of nanoka: the vertical art and the strip the battle HUD draws
 ICON, VERTICAL, HUD = "IconRole", "IconRoleSelect", "IconRoleGeneral"
@@ -96,11 +102,24 @@ def portraits_of(name, folder):
     return sorted(path for path in folder.glob(f"{name}*.png") if re.fullmatch(rf"{re.escape(name)}\d+", path.stem))
 
 
+def hollow_zero(agent):
+    """"on", "off", or "?" when a person has to decide."""
+    specialty = agent.get("specialty")
+    if specialty in ALONE:
+        return "on"
+    return "off" if specialty in NEVER_ALONE else "?"
+
+
+def entry_line(agent):
+    enabled = ", hollowZero=True" if hollow_zero(agent) == "on" else ""
+    return f'        AgentEntry({agent["id"]}, "{agent["name"]}", "{agent["rank"]}"{enabled}),\n'
+
+
 def add_entries(source, agents):
     """AgentDatabase.py with the agents it lacks at the end of the list, which is in release order."""
     known = {int(number) for number, _ in ENTRY.findall(source)}
     added = [agent for agent in agents if agent["id"] not in known]
-    lines = "".join(f'        AgentEntry({agent["id"]}, "{agent["name"]}", "{agent["rank"]}"),\n' for agent in added)
+    lines = "".join(entry_line(agent) for agent in added)
     head, end, tail = source.partition(LIST_END)
     return head + lines + end + tail, added
 
@@ -150,20 +169,27 @@ def update(agents, source, img_dir, fetch=fetch_icon):
     return source, changes
 
 
+def specialty_name(agent):
+    return (agent.get("specialty") or "unknown").capitalize()
+
+
 def pr_body(version, changes):
     parts = [f"Agents and skins published for version {version}, with the game's icons from nanoka.\n"]
     if changes.agents:
-        rows = "\n".join(f"| {agent['id']} | {agent['name']} | {agent['rank']} |" for agent in changes.agents)
-        parts.append(f"New agents, off for Hollow Zero:\n\n| id | Name | Rank |\n|---|---|---|\n{rows}\n")
+        rows = "\n".join(f"| {agent['id']} | {agent['name']} | {agent['rank']} | {specialty_name(agent)} "
+                         f"| {hollow_zero(agent)} |" for agent in changes.agents)
+        parts.append("New agents:\n\n| id | Name | Rank | Specialty | Hollow Zero |\n|---|---|---|---|---|\n"
+                     f"{rows}\n")
     if changes.portraits:
         rows = "\n".join(f"- `{name}.png` from `{icon}`" for name, icon in changes.portraits)
         parts.append(f"Battle portraits:\n\n{rows}\n")
     if changes.missing:
         rows = "\n".join(f"- {text}" for text in changes.missing)
         parts.append(f"Not on nanoka yet, added by a later pull request:\n\n{rows}\n")
-    parts.append("Before merging:\n"
-                 "- [ ] Agents that clear Hollow Zero alone have `hollowZero=True` in `AgentDatabase.py`\n"
-                 "- [ ] The names match the squad screen in the game\n")
+    questions = "".join(f"- [ ] {agent['name']} ({specialty_name(agent)}) starts off: if it clears Hollow Zero alone, "
+                        "add `hollowZero=True` in `AgentDatabase.py`\n"
+                        for agent in changes.agents if hollow_zero(agent) == "?")
+    parts.append(f"Before merging:\n{questions}- [ ] The names match the squad screen in the game\n")
     return "\n".join(parts)
 
 
