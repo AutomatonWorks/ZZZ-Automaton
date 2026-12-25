@@ -196,7 +196,7 @@ class Compendium:
         Click(lostVoidGoButton)
 
         # If correctly pressed on a GO Button, a tp-confirm should be found
-        Confirm.OPTIONS_2.Click(300)
+        Confirm.AcceptOptions2(300)
 
         Logger.Log("<--- ClickOnCombatStageType End", LogLevel.DEBUG)
 

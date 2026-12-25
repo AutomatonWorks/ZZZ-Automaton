@@ -1,7 +1,7 @@
 import math
 
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.LibCommon import Click, GridCell, SendKey
+from automaton_commons.LibCommon import Click, ClickWhile, GridCell, SendKey
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
@@ -101,6 +101,12 @@ class Confirm:
     DONT_SHOW_AGAIN_TOP_RATIO = 0.4
     DONT_SHOW_AGAIN_HEIGHT_RATIO = 0.35
     DONT_SHOW_AGAIN_POLL_MS = 150
+
+    # Clicks Confirm on a Cancel + Confirm popup until it is gone: a click before the buttons settle does nothing.
+    # Goes on when no such popup shows up within timeout.
+    @classmethod
+    def AcceptOptions2(cls, timeout):
+        ClickWhile(cls.OPTIONS_2, cls.OPTIONS_2, timeout, clickDelay=100, retryMs=500, timeout=timeout + 5000)
 
     # Clicks Cancel on a Cancel + Confirm popup. False when no such popup shows up within timeout.
     @classmethod

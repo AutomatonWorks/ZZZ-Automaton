@@ -1,16 +1,17 @@
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
-from automaton_commons.LibCommon import Click, ClickUntil, SendKey, SendKeyUntil
+from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, SendKey, SendKeyUntil
 from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, OpenByKey, ScreenNavError
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
-from yorha import Sleep, TickCount
+from yorha import AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
+from zzz_automaton.hollow_zero.maze.MazeBoardMarker import MazeBoardMarker
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.screen.Offset import Offset
@@ -50,10 +51,17 @@ class HollowZero:
         Resolution.FHD: [985, 836, Offset.NONE],
         Resolution.QHD: [1328, 1116, Offset.NONE],
     })
-    POINTS_2500 = PixelDef("0x141414", Position.C, AspectRatio.U, "HollowZero.POINTS_2500", {
-        Resolution.FHD: [2127, 543, Offset.NONE],
-        Resolution.QHD: [2858, 721, Offset.NONE],
+    # A spot of the row where the map has nothing to click, in case it is still up
+    POINTS_2500 = PixelDef("", Position.R, AspectRatio.U, "HollowZero.POINTS_2500", {
+        Resolution.FHD: [2270, 543, Offset.NONE],
+        Resolution.QHD: [3050, 721, Offset.NONE],
     })
+    # Ring around the row once picked, it pulses between 0x93BC00 and 0xFCDD00
+    POINTS_2500_SELECTED = PixelDef("0xC8CC00", Position.R, AspectRatio.U, "HollowZero.POINTS_2500_SELECTED", {
+        Resolution.FHD: [2128, 466, Offset.NONE],
+        Resolution.QHD: [2838, 622, Offset.NONE],
+    })
+    SELECTED_VARIATION = 58
     # The "2500" digits are green once the stage is cleared (or quick completed) and grey before; confirms a quick completion
     POINTS_2500_CLEARED = PixelDef("0xB9EF01", Position.R, AspectRatio.U, "HollowZero.POINTS_2500_CLEARED", {
         Resolution.FHD: [2314, 518, 2441, 533, Offset.NONE],
@@ -84,6 +92,14 @@ class HollowZero:
         Resolution.QHD: [3145, 1370, Offset.NONE]
     })
 
+    # Dark TVs left of the first board: a click there is not a move
+    SKIP_INTRO = PixelDef("", Position.C, AspectRatio.U, "HollowZero.SKIP_INTRO", {
+        Resolution.FHD: [516, 825, Offset.NONE],
+        Resolution.QHD: [688, 1100, Offset.NONE],
+    })
+    # The unskipped intro lasts about 23 s
+    INTRO_TIMEOUT = 30000
+
     # TODO: Consider moving
     NEXT = PixelDef("", Position.R, AspectRatio.U, "HollowZero.NEXT", {
         Resolution.FHD: [2367, 1028, Offset.NONE],
@@ -93,14 +109,16 @@ class HollowZero:
     # Zone 1 on 2500 picked on the map; the stage list shows whether it is cleared
     @classmethod
     def OpenStage2500(cls):
-        Click(cls.ZONE_1, 500)
-        Click(cls.POINTS_2500, 1000)
+        ClickWhile(cls.ZONE_1, cls.STAGE_MAP, variation=5, retryMs=500)
+        ClickUntil(cls.POINTS_2500, cls.POINTS_2500_SELECTED, 300, cls.SELECTED_VARIATION)
 
     # Any stage can be quick completed with a Service Card: an uncleared 2500 is cleared that way.
     # None when 2500 is cleared, else why it could not be.
     @classmethod
     def EnsureStage2500Cleared(cls):
         Logger.Log(" +=+=+ EnsureStage2500Cleared +=+=+ ", LogLevel.DEBUG)
+        if cls.POINTS_2500_CLEARED.Wait(300, cls.CLEARED_VARIATION):
+            return None
         # a cleared stage greys Quick Complete out
         if not cls.QUICK_COMPLETE.Wait(1000, 10):
             return None
@@ -138,19 +156,18 @@ class HollowZero:
         Logger.Log("Navigating within Compendium to Hollow Zero", LogLevel.VERBOSE)
         loadDelay = 250
         if IsInScreen(Game.PHONE_CIRCLE, 500):
-            OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 600, 10)
+            OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 100, 10)
             loadDelay = 10000
         if IsInScreen(Compendium.CLOSE_BUTTON, 250, 10):
             Compendium.ClickOnCombatTab()
             Compendium.ClickOnCompendiumOption(CombatOptions.PERIODIC_CONQUEST)
             Compendium.ClickOnCombatStageType(WeeklyMode.LostVoid)
-            Sleep(2500)
             loadDelay = 10000
 
         # 2. First into Withered Domain
         Logger.Log("Opening Withered Domain", LogLevel.VERBOSE)
         if Back.WaitForBackNormalButton(loadDelay):
-            ClickUntil(HollowZero.RIGHT_SIDE, HollowZero.WITHERED_DOMAIN, 500)
+            ClickUntil(HollowZero.RIGHT_SIDE, HollowZero.WITHERED_DOMAIN, 300, timeout=10000)
         if not IsInScreen(cls.STAGE_MAP, 2000, 5):
             raise ScreenNavError("Couldn't reach the Hollow Zero stage selection")
         Logger.Log("NavigateToHZ End", LogLevel.DEBUG)
@@ -162,13 +179,13 @@ class HollowZero:
         Logger.Log("SelectHZStage Start", LogLevel.DEBUG)
 
         # 3. Selecting the Stage
-        # TODO: Consider adding more waits here if unreliable
         cls.OpenStage2500()
         failure = cls.EnsureStage2500Cleared()
         if failure:
             Logger.Log(f"Unable to continue: {failure}", LogLevel.ERROR)
             return failure
-        Click(cls.NEXT, 500)
+        # Deploy takes the place of Next on the squad screen: clicked again only while the stage list is still up
+        ClickWhile(cls.NEXT, cls.POINTS_2500_SELECTED, 2000, cls.SELECTED_VARIATION, retryMs=1000)
 
         failure = HollowZeroSquad.Check()
         if failure:
@@ -176,11 +193,21 @@ class HollowZero:
             return failure
         Logger.Log("Deploying team.", LogLevel.VERBOSE)
         DryRun.End("deploy into a Withered Domain run", cls.NEXT)
-        Click(cls.NEXT, 1000)  # Clicks on Deploy
-        Confirm.OPTIONS_2.Click(300)
+        # Clicks on Deploy
+        ClickWhile(cls.NEXT, HollowZeroSquad.SCREEN, variation=HollowZeroSquad.SCREEN_VARIATION, retryMs=1000)
+        Confirm.AcceptOptions2(1000)
+        cls.SkipIntro()
 
         Logger.Log("SelectHZStage End", LogLevel.DEBUG)
         return None
+
+    # Clicks through the intro of a run, up to its first popup or its board. MazeNavigation copes with whatever is left.
+    @classmethod
+    def SkipIntro(cls):
+        start = TickCount()
+        loaded = ClickUntil(cls.SKIP_INTRO, AnyOf(Confirm.OPTION_1, MazeBoardMarker), 300, timeout=cls.INTRO_TIMEOUT,
+                            raiseOnTimeout=False)
+        Logger.Log(f"Intro: {'maze loaded' if loaded else 'no maze yet'} after {TickCount() - start} ms", LogLevel.DEBUG)
 
     # `runs` 0 keeps going until something fails.
     @classmethod
@@ -248,8 +275,8 @@ class HollowZero:
     def QuitRun(cls):
         Logger.Log("+=+=+ HollowZero.QuitRun +=+=+", LogLevel.DEBUG)
         SendKeyUntil("Esc", cls.GIVE_UP)
-        cls.GIVE_UP.Click(10000)
-        Confirm.OPTIONS_2.Click(10000)
+        ClickUntil(cls.GIVE_UP, Confirm.OPTIONS_2, 500, timeout=10000, raiseOnTimeout=False)
+        Confirm.AcceptOptions2(1000)
         start = TickCount()
         deadline = start + cls.QUIT_TIMEOUT
         completeClicks = 0
@@ -260,6 +287,6 @@ class HollowZero:
             if cls.COMPLETE.Wait(300, 0, False):
                 completeClicks += 1
                 Logger.Log(f"Complete click {completeClicks} at {TickCount() - start} ms", LogLevel.DEBUG)
-                cls.COMPLETE.Click(50, 0, 500)
+                cls.COMPLETE.Click(50, 0, 100)
         Logger.Log("The stage selection did not come back after leaving the run.", LogLevel.ERROR)
         return False

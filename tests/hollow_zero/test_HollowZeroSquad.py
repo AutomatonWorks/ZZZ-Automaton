@@ -88,7 +88,7 @@ def test_an_empty_squad_is_rejected(squad):
 
 def test_a_rejected_squad_is_not_deployed(host, monkeypatch):
     clicks = []
-    monkeypatch.setattr(HollowZeroModule, "Click", lambda position, delay=0: clicks.append(position.name))
+    monkeypatch.setattr(HollowZeroModule, "ClickWhile", lambda position, *args, **kwargs: clicks.append(position.name))
     monkeypatch.setattr(HollowZero, "OpenStage2500", classmethod(lambda cls: None))
     monkeypatch.setattr(HollowZero, "EnsureStage2500Cleared", classmethod(lambda cls: None))
     monkeypatch.setattr(HollowZeroSquad, "Check", classmethod(lambda cls: Report.HOLLOW_ZERO_NOT_ONE_AGENT))
