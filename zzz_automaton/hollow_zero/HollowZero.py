@@ -8,7 +8,7 @@ from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScre
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
-from yorha import AnyOf, Sleep, TickCount
+from yorha import AllOf, AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
 from zzz_automaton.hollow_zero.HollowZeroAgentWait import HollowZeroAgentWait
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
@@ -98,6 +98,18 @@ class HollowZero:
         Resolution.FHD: [516, 825, Offset.NONE],
         Resolution.QHD: [688, 1100, Offset.NONE],
     })
+    # Pressure gauge of the bottom bar, empty when a run starts. It shows over the Resonium cards, which come before the board
+    RUN_HUD = AllOf(
+        PixelDef("0x00B9FE", Position.C, AspectRatio.U, "HollowZero.RUN_HUD_MIDDLE", {
+            Resolution.FHD: [1388, 975, Offset.NONE],
+            Resolution.QHD: [1850, 1300, Offset.NONE],
+        }),
+        PixelDef("0x00A2FF", Position.C, AspectRatio.U, "HollowZero.RUN_HUD_RIGHT", {
+            Resolution.FHD: [1462, 975, Offset.NONE],
+            Resolution.QHD: [1950, 1300, Offset.NONE],
+        }),
+    )
+    RUN_HUD_VARIATION = 10
     # The unskipped intro lasts about 23 s
     INTRO_TIMEOUT = 30000
 
@@ -190,7 +202,10 @@ class HollowZero:
 
         failure = HollowZeroSquad.Check()
         if failure:
-            failure = HollowZeroAgentWait.Run(failure)
+            failure = HollowZeroAgentWait.Run(failure, cls.IsRunShown)
+        if failure == HollowZeroAgentWait.IN_RUN:
+            DryRun.End("go on with a Withered Domain run")
+            return None
         if failure:
             level = LogLevel.INFO if (failure == Report.HOLLOW_ZERO_LEFT) else LogLevel.ERROR
             Logger.Log(f"Unable to deploy: {failure}", level)
@@ -205,6 +220,10 @@ class HollowZero:
         Logger.Log("SelectHZStage End", LogLevel.DEBUG)
         return None
 
+    @classmethod
+    def IsRunShown(cls):
+        return cls.RUN_HUD.Wait(50, cls.RUN_HUD_VARIATION, False)
+
     # Clicks through the intro of a run, up to its first popup or its board. MazeNavigation copes with whatever is left.
     @classmethod
     def SkipIntro(cls):
@@ -218,10 +237,10 @@ class HollowZero:
     def Run(cls, runs=0, withEndScreen=True):
         Logger.Log("+=+=+ HollowZero.Run +=+=+", LogLevel.DEBUG)
         done = 0
-        alreadyLocked = False
+        stayPut = False
         try:
             if Lock.IsLocked(Lock.HOLLOW_ZERO):
-                alreadyLocked = True
+                stayPut = True
                 Logger.Log("Hollow Zero rewards are already capped this week, nothing to farm.", LogLevel.INFO)
                 GlobalReport.AddItem("locked", Report.HOLLOW_ZERO, Report.HOLLOW_ZERO_CAPPED)
                 return False
@@ -235,6 +254,8 @@ class HollowZero:
                     StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
                     failure = cls.SelectHZStage()
                     if failure:
+                        # a run the player started is theirs to finish
+                        stayPut = failure == Report.HOLLOW_ZERO_DEPLOYED_BY_HAND
                         status = "nothing" if (failure == Report.HOLLOW_ZERO_LEFT) else "failed"
                         GlobalReport.AddItem(status, Report.HOLLOW_ZERO, Report.Runs(done) + ", " + failure)
                         return False
@@ -262,12 +283,12 @@ class HollowZero:
             GlobalReport.AddError(e)
             return False
         finally:
-            cls.Finish(alreadyLocked, withEndScreen)
+            cls.Finish(stayPut, withEndScreen)
 
     @classmethod
-    def Finish(cls, alreadyLocked, withEndScreen):
+    def Finish(cls, stayPut, withEndScreen):
         MazeVisionWalk.Release()
-        if not alreadyLocked:
+        if not stayPut:
             try:
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:

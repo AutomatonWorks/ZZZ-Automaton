@@ -22,8 +22,13 @@ class SquadRead:
     def hasOneAgent(self) -> bool:
         return self.agentCount == 1
 
+    # A supported agent alone in the squad, but not in the leader slot
+    @property
+    def needsLeaderSlot(self) -> bool:
+        return self.failure == Report.HOLLOW_ZERO_NOT_LEADER
 
-# The squad screen before deploying: only one agent, and one the account enabled for Hollow Zero.
+
+# The squad screen before deploying: only one agent, one the account enabled for Hollow Zero, in the leader slot.
 class HollowZeroSquad:
     AGENTS_KEY = "HollowZeroAgents"
 
@@ -86,12 +91,22 @@ class HollowZeroSquad:
         nameRead = cls.ReadName(filled[0])
         agent = cls.MatchAgent(nameRead)
         Logger.Log(f"Hollow Zero squad: read '{nameRead}', matched '{agent.name if agent else ''}'", LogLevel.DEBUG)
-        if (agent is not None) and (agent.id in cls.EnabledAgents()):
-            return SquadRead(agent=agent)
-        failure = Report.HollowZeroAgentNotEnabled(agent.name if agent else nameRead)
-        return SquadRead(agent=agent, failure=failure)
+        if agent is None:
+            return SquadRead(failure=Report.HollowZeroAgentUnknown(nameRead))
+        if agent.id not in cls.EnabledAgents():
+            return SquadRead(agent=agent, failure=Report.HollowZeroAgentNotEnabled(agent.name))
+        if filled[0] is not cls.LEADER_NAME:
+            return SquadRead(agent=agent, failure=Report.HOLLOW_ZERO_NOT_LEADER)
+        return SquadRead(agent=agent)
 
-    # The name strips with an agent. The only one can be in any slot, not just the leader's.
+    # The name read on each card with an agent, and that agent or None. Apart from Read, which runs at every poll,
+    # because each name takes one OCR.
+    @classmethod
+    def ReadEveryAgent(cls):
+        names = [cls.ReadName(slot) for slot in cls._WaitForAgents()]
+        return [(name, cls.MatchAgent(name)) for name in names]
+
+    # The name strips with an agent, in any slot.
     @classmethod
     def _WaitForAgents(cls):
         deadline = TickCount() + cls.AGENT_TIMEOUT

@@ -60,7 +60,7 @@ def test_an_agent_that_is_not_enabled_is_rejected(squad, name):
 
 def test_an_unreadable_name_is_rejected(squad):
     squad([1], "")
-    assert HollowZeroSquad.Check() == Report.HollowZeroAgentNotEnabled("")
+    assert HollowZeroSquad.Check() == Report.HollowZeroAgentUnknown("")
 
 
 def test_the_account_enables_and_disables_agents(squad, account):
@@ -90,10 +90,11 @@ def test_an_empty_squad_is_rejected(squad):
     assert HollowZeroSquad.Check() == Report.HOLLOW_ZERO_NOT_ONE_AGENT
 
 
-@pytest.mark.parametrize("slot", [1, 2, 3, 4, 5, 6])
-def test_the_only_agent_can_be_in_any_slot(squad, slot):
+@pytest.mark.parametrize("slot", [2, 3, 4, 5, 6])
+def test_the_only_agent_must_be_in_the_leader_slot(squad, slot):
     squad([slot], "Velina")
-    assert HollowZeroSquad.Check() is None
+    assert HollowZeroSquad.Check() == Report.HOLLOW_ZERO_NOT_LEADER
+    assert HollowZeroSquad.Read().agent.name == "Velina"
     squad([slot], "Rina")
     assert HollowZeroSquad.Check() == Report.HollowZeroAgentNotEnabled("Rina")
 
@@ -102,6 +103,15 @@ def test_the_only_agent_can_be_in_any_slot(squad, slot):
 def test_the_agents_in_the_squad_are_counted(squad, slots):
     squad(slots, "Velina")
     assert HollowZeroSquad.Read().agentCount == len(slots)
+
+
+def test_every_agent_in_the_squad_is_read(squad, monkeypatch):
+    squad([1, 3, 6])
+    names = {SLOTS[0].name: "Velina", SLOTS[2].name: "Rina", SLOTS[5].name: "??"}
+    monkeypatch.setattr(HollowZeroSquad, "ReadName", staticmethod(lambda slot: names[slot.name]))
+    agents = HollowZeroSquad.ReadEveryAgent()
+    assert [name for name, agent in agents] == ["Velina", "Rina", "??"]
+    assert [agent.name if agent else None for name, agent in agents] == ["Velina", "Rina", None]
 
 
 def test_a_rejected_squad_is_not_deployed(host, monkeypatch):

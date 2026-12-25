@@ -16,11 +16,12 @@ from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.reporting.Report import Report
 
 CITY = "city"
+RUN = "run"
 ELSEWHERE = "elsewhere"  # the agent list, the stage list, a loading screen
 NO_AGENTS = SquadRead(failure=Report.HOLLOW_ZERO_NOT_ONE_AGENT, agentCount=0)
 TWO_AGENTS = SquadRead(failure=Report.HOLLOW_ZERO_NOT_ONE_AGENT, agentCount=2)
 THREE_AGENTS = SquadRead(failure=Report.HOLLOW_ZERO_NOT_ONE_AGENT, agentCount=3)
-UNREADABLE = SquadRead(failure=Report.HollowZeroAgentNotEnabled("??"))
+UNREADABLE = SquadRead(failure=Report.HollowZeroAgentUnknown("??"))
 
 
 def Agent(name):
@@ -29,6 +30,10 @@ def Agent(name):
 
 def Rejected(name):
     return SquadRead(agent=Agent(name), failure=Report.HollowZeroAgentNotEnabled(name))
+
+
+def Misplaced(name):
+    return SquadRead(agent=Agent(name), failure=Report.HOLLOW_ZERO_NOT_LEADER)
 
 
 def Ready(name):
@@ -45,6 +50,10 @@ class Player:
         self.noticeOpenMs = 0
         self.statuses = []
         self.chimes = 0
+        self.squad = ["Astra Yao", "Rina"]
+
+    def Names(self):
+        return [(name, next((agent for agent in AgentDatabase.AGENTS if agent.name == name), None)) for name in self.squad]
 
     def Chime(self):
         self.chimes += 1
@@ -65,7 +74,7 @@ class Player:
 
     def Run(self, *screens):
         self.screens = list(screens)
-        return HollowZeroAgentWait.Run(screens[0].failure)
+        return HollowZeroAgentWait.Run(screens[0].failure, lambda: self.screens[0] == RUN)
 
 
 @pytest.fixture
@@ -81,6 +90,7 @@ def player(host, monkeypatch):
     monkeypatch.setattr(WaitModule, "TickCount", lambda: fake.now)
     monkeypatch.setattr(HollowZeroSquad, "IsShown", classmethod(lambda cls: isinstance(fake.screens[0], SquadRead)))
     monkeypatch.setattr(HollowZeroSquad, "Read", classmethod(lambda cls: fake.screens[0]))
+    monkeypatch.setattr(HollowZeroSquad, "ReadEveryAgent", classmethod(lambda cls: fake.Names()))
     monkeypatch.setattr(Game.PHONE_CIRCLE, "Wait", lambda *args: fake.screens[0] == CITY)
     yield fake
     assert not OverlayMessage.IsWaiting()
@@ -101,6 +111,33 @@ def test_OneGoodReadIsNotEnough(player):
 
 def test_GoingBackToTheCityStops(player):
     assert player.Run(Rejected("Astra Yao"), ELSEWHERE, CITY) == Report.HOLLOW_ZERO_LEFT
+
+
+def test_DeployingAGoodSquadByHandGoesOnWithTheRun(player):
+    screens = [ELSEWHERE, Ready("Velina"), ELSEWHERE, ELSEWHERE, RUN]
+    assert player.Run(Rejected("Astra Yao"), *screens) == HollowZeroAgentWait.IN_RUN
+
+
+@pytest.mark.parametrize("squad", [TWO_AGENTS, UNREADABLE, Rejected("Rina"), Misplaced("Velina")])
+def test_DeployingABadSquadByHandStops(player, squad):
+    assert player.Run(Rejected("Astra Yao"), ELSEWHERE, squad, ELSEWHERE, RUN) == Report.HOLLOW_ZERO_DEPLOYED_BY_HAND
+
+
+def test_AFlashOfTheRunMarkerIsNotARun(player):
+    assert player.Run(Rejected("Astra Yao"), RUN, ELSEWHERE, RUN, Ready("Velina")) is None
+
+
+def test_TheCardsLeavingAfterDeployingAreNotAnEmptySquad(player, monkeypatch):
+    def Read(cls):
+        squad = player.screens[0]
+        if squad is NO_AGENTS:
+            player.screens.pop(0)
+        return squad
+
+    first = Rejected("Astra Yao")
+    monkeypatch.setattr(HollowZeroSquad, "Read", classmethod(Read))
+    assert player.Run(first, Ready("Velina"), NO_AGENTS, ELSEWHERE, RUN) == HollowZeroAgentWait.IN_RUN
+    assert len(player.notices) == 1
 
 
 def test_AFlashOfTheCityMarkerDoesNotStop(player):
@@ -139,9 +176,27 @@ def test_AnotherUnsupportedAgentOpensTheNoticeAgainInSilence(player):
     assert player.chimes == 1
 
 
-def test_TheSameAgentAgainDoesNotNag(player):
-    screens = [*([Rejected("Astra Yao")] * 3), ELSEWHERE, *([Rejected("Astra Yao")] * 3), Ready("Velina")]
-    assert player.Run(Rejected("Astra Yao"), *screens) is None
+BAD_SQUADS = [NO_AGENTS, TWO_AGENTS, THREE_AGENTS, UNREADABLE, Rejected("Astra Yao"), Rejected("Rina"), Misplaced("Velina")]
+
+
+@pytest.mark.parametrize("before", BAD_SQUADS)
+@pytest.mark.parametrize("after", BAD_SQUADS)
+def test_ComingBackWithABadSquadAlwaysOpensTheNoticeInSilence(player, before, after):
+    assert player.Run(before, before, before, ELSEWHERE, *([after] * 5), ELSEWHERE, Ready("Velina")) is None
+    assert len(player.notices) == 2
+    assert player.chimes == 1
+
+
+@pytest.mark.parametrize("before", BAD_SQUADS)
+@pytest.mark.parametrize("after", BAD_SQUADS)
+def test_ChangingTheSquadWithoutLeavingOpensTheNoticeOnce(player, before, after):
+    assert player.Run(before, before, before, *([after] * 5), Ready("Velina")) is None
+    assert len(player.notices) == (1 if (before is after) else 2)
+
+
+def test_AnUnknownAgentReadDifferentlyDoesNotNag(player):
+    other = SquadRead(failure=Report.HollowZeroAgentUnknown("?!"))
+    assert player.Run(UNREADABLE, UNREADABLE, other, other, UNREADABLE, UNREADABLE, Ready("Velina")) is None
     assert len(player.notices) == 1
 
 
@@ -165,9 +220,30 @@ def test_AddingAnAgentOpensTheNoticeAgainInSilence(player):
     assert player.chimes == 1
 
 
-def test_RemovingAgentsOneByOneDoesNotNag(player):
+def test_RemovingAgentsOneByOneSaysHowManyAreLeft(player):
     assert player.Run(THREE_AGENTS, ELSEWHERE, TWO_AGENTS, TWO_AGENTS, ELSEWHERE, Ready("Velina")) is None
-    assert [notice["heading"] for notice in player.notices] == ["You have selected 3 agents"]
+    assert [notice["heading"] for notice in player.notices] == ["You have selected 3 agents", "You have selected 2 agents"]
+
+
+def test_AnAgentOutsideTheLeaderSlotIsAskedToMove(player):
+    assert player.Run(Misplaced("Velina"), *([Misplaced("Velina")] * 4), ELSEWHERE, Ready("Velina")) is None
+    assert len(player.notices) == 1
+    notice = player.notices[0]
+    assert notice["heading"] == "Velina is not in the Leader slot"
+    assert notice["message"] == "Move Velina to the Leader slot, the first one of the squad."
+    assert notice["image"] == Agent("Velina").image
+    assert not notice["imageMuted"]
+    assert notice["suggestions"] == []
+    assert player.statuses[0] == "Move Velina to the Leader slot"
+    assert player.chimes == 1
+
+
+@pytest.mark.parametrize("before", [Rejected("Astra Yao"), Rejected("Velina"), TWO_AGENTS, NO_AGENTS])
+def test_FixingTheSquadOutsideTheLeaderSlotOpensTheNoticeAgain(player, before):
+    assert player.Run(before, ELSEWHERE, *([Misplaced("Velina")] * 4), ELSEWHERE, Ready("Velina")) is None
+    assert len(player.notices) == 2
+    assert player.notices[1]["heading"] == "Velina is not in the Leader slot"
+    assert player.chimes == 1
 
 
 def test_NobodyClosingTheSecondNoticeEndsIt(player):
@@ -182,18 +258,34 @@ def test_TheNoticeNamesTheAgentAndSuggestsEnabledOnes(player):
     assert notice["heading"] == "Astra Yao is not supported in Hollow Zero"
     assert notice["message"] == 'Choose a supported agent, or enable Astra Yao in "Account settings \u2192 Hollow Zero agents".'
     assert notice["image"] == Agent("Astra Yao").image
+    assert notice["imageMuted"]
     assert [suggestion["name"] for suggestion in notice["suggestions"]] == ["Manato", "Kafka", "Sunbringer"]
 
 
 @pytest.mark.parametrize("squad, heading", [
     (NO_AGENTS, "Select only one agent"),
     (TWO_AGENTS, "You have selected 2 agents"),
-    (UNREADABLE, "This agent is not supported in Hollow Zero"),
+    (UNREADABLE, "Agent not recognized"),
 ])
 def test_ASquadWithoutAKnownAgentHasNoPicture(player, squad, heading):
     player.Run(squad, Ready("Velina"))
     assert player.notices[0]["heading"] == heading
     assert player.notices[0]["image"] == ""
+
+
+@pytest.mark.parametrize("names, muted, suggests", [
+    (["Velina", "Sunbringer"], [False, False], False),
+    (["Velina", "Astra Yao", "Rina"], [False, True, True], False),
+    (["Astra Yao", "Rina"], [True, True], True),
+    (["Velina", "??"], [False, True], False),
+])
+def test_SeveralAgentsShowWhichOnesAreSupported(player, names, muted, suggests):
+    player.squad = names
+    player.Run(TWO_AGENTS, Ready("Velina"))
+    notice = player.notices[0]
+    assert [agent["name"] for agent in notice["selected"]] == names
+    assert [agent["muted"] for agent in notice["selected"]] == muted
+    assert bool(notice["suggestions"]) is suggests
 
 
 def test_SuggestionsFollowTheAccount(player, monkeypatch):
