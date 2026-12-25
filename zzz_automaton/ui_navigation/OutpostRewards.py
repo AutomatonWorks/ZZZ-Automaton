@@ -63,13 +63,15 @@ class OutpostRewards:
         self.claimed = 0
         self.failed = False
 
-    # The dailies' step: from the open world and back
+    # The dailies' step: from the open world and back, only when the shortcut wheel has a red mark
     @classmethod
     def Claim(cls) -> None:
         rewards = cls()
-        rewards.ClaimPending()
-        rewards.AddToReport()
         BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+        if Game.ShortcutWheelEXChecker():
+            rewards.ClaimPending()
+            BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+        rewards.AddToReport()
 
     # Ends in the Intel Board. Never raises: a reward that cannot be claimed must not end the run around it.
     def ClaimPending(self) -> None:

@@ -82,6 +82,13 @@ class Game(GameCore):
             Resolution.QHD: [3050, 69, Offset.NONE]
         })
 
+    class ShortcutWheel:
+        # The EX mark of the first button from the right, which never moves
+        EX_ICON = PixelDef("0xFF0100", Position.R, AspectRatio.U, "Game.ShortcutWheel.EX_ICON", {
+            Resolution.FHD: [2431, 30, 2459, 53, Offset.NONE],
+            Resolution.QHD: [3269, 40, 3304, 71, Offset.NONE]
+        })
+
     class Dialogue:
 
         SKIP = PixelDef("0xFF5D00", Position.R, AspectRatio.U, "Dialogue.SKIP", {
@@ -170,6 +177,11 @@ class Game(GameCore):
             compExPos = cls.Compendium.EX_ICON_3
 
         return bool(compExPos.Wait(53, 0, LoggerModule.LOG_WAIT))
+
+    @classmethod
+    def ShortcutWheelEXChecker(cls):
+        Logger.Log("+=+=+ Checking ShortcutWheelEXChecker +=+=+", LogLevel.DEBUG)
+        return bool(cls.ShortcutWheel.EX_ICON.Wait(1000, 0, LoggerModule.LOG_WAIT))
 
     # Everything ends in a screen that is nice to the CPU (checked via Task Manager)
     @classmethod

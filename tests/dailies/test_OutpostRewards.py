@@ -23,9 +23,11 @@ class FakeManage:
         self.deletions = 0
         self.screen = "board"
         self.timesOpened = 0
+        self.boardChecks = 0
         self.report = []
 
     def ManageBadge(self, *_) -> bool:
+        self.boardChecks += 1
         return (self.screen == "board") and any(self.claimable)
 
     def OpenManage(self, *_) -> bool:
@@ -63,7 +65,8 @@ class FakeManage:
 
 @pytest.fixture
 def play(host, monkeypatch):
-    def Play(claimable: list[bool], selectsNext: bool = True, rewardShows: bool = True, dryRun: bool = False) -> FakeManage:
+    def Play(claimable: list[bool], selectsNext: bool = True, rewardShows: bool = True, dryRun: bool = False,
+             wheelMark: bool = True) -> FakeManage:
         game = FakeManage(claimable, selectsNext, rewardShows)
         offsets = SimpleNamespace(CLAIM_ROW_X=SimpleNamespace(Get=lambda: 200), CLAIM_ROW_Y=SimpleNamespace(Get=lambda: 60))
         monkeypatch.setattr(module, "Offset", offsets)
@@ -76,6 +79,7 @@ def play(host, monkeypatch):
         monkeypatch.setattr(module, "ClickWhile", game.ClosePopup)
         monkeypatch.setattr(module, "WaitSettled", lambda *args: True)
         monkeypatch.setattr(module, "BackToScreen", lambda *args: True)
+        monkeypatch.setattr(module.Game, "ShortcutWheelEXChecker", classmethod(lambda cls: wheelMark))
         monkeypatch.setattr(module.DryRun, "Skip", lambda *args: dryRun)
         monkeypatch.setattr(module.GlobalReport, "AddItem", lambda *item: game.report.append(item))
         monkeypatch.setattr(OutpostRewards.MANAGE_BADGE, "Wait", game.ManageBadge)
@@ -102,6 +106,12 @@ def test_EveryRewardIsClaimed(play, claimable, selectsNext):
 def test_WithoutRewardsManageStaysClosed(play, claimable):
     game = play(claimable)
     assert game.timesOpened == 0
+    assert game.report == [("nothing", Report.OUTPOST_REWARDS, Report.NOTHING_TO_CLAIM)]
+
+
+def test_WithoutTheMarkOfTheWheelTheBoardIsNotChecked(play):
+    game = play([True], wheelMark=False)
+    assert game.boardChecks == 0
     assert game.report == [("nothing", Report.OUTPOST_REWARDS, Report.NOTHING_TO_CLAIM)]
 
 
