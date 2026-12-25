@@ -65,7 +65,6 @@ from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.calendar.Bounty import Bounty
 from zzz_automaton.utils.calendar.ResetRules import ResetRules
-from zzz_automaton.utils.hotkeys.Key import Key
 from zzz_automaton.utils.locks.Lock import Lock
 from zzz_automaton.utils.reporting.Report import GlobalReport
 
@@ -314,9 +313,6 @@ def Startup() -> None:
         AppBootstrap.perf.Lap("hotkeys")
         AppBootstrap.InstallTray(lambda: MacroMenu.Show(), ConfigBlock)
         AppBootstrap.perf.Lap("tray")
-
-        AppBootstrap.ApplyOnSave(Key.LoadKeyMap)
-        AppBootstrap.perf.Lap("key map")
 
         # ==========================================
         # Launching after everything has been set up

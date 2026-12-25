@@ -26,7 +26,7 @@ from automaton_gui.screens.settings.schema.SharedSettings import (
     AutomatonControlsTab,
     GameKeysTab,
     MacrosTab,
-    ModsToggleKeySetting,
+    ModsToggleSection,
     TeamHoverSetting,
     XxmiSettings,
 )
@@ -159,9 +159,8 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
                 [Gk("bag_key", "bag", "Bag"), Gk("inter_knot_key", "inter_knot", "Inter-Knot")],
                 [Gk("playback_speed_key", "playback_speed", "Playback speed"),
                  Gk("interact_key", "interact", "Interact")],
-                [ModsToggleKeySetting(CONF, strings, conflictGroup=GENERAL_KEYS),
+                [Gk("function_menu", "function_menu", "Function menu"),
                  Gk("shortcut_wheel_key", "shortcut_wheel", "Shortcut wheel")],
-                [Gk("function_menu", "function_menu", "Function menu")],
             ),
             GridSection(
                 "GameKeySettings",
@@ -170,6 +169,7 @@ def KeybindsSchema(strings: dict | None = None) -> list[SettingTab]:
                  Bk("special_attack_key", "special_attack", "Special attack")],
                 [Bk("switch_next_key", "switch_next", "Switch Character - Next"), Bk("ultimate_key", "ultimate", "Ultimate")],
             ),
+            ModsToggleSection(CONF, strings, conflictGroup=GENERAL_KEYS),
             columns=1,
         ),
         QolButtonsTab(CONF, strings),
