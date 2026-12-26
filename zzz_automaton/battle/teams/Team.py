@@ -59,7 +59,7 @@ class Team:
                 raise RuntimeError(f"Invalid character position: {characterPosition}. Only 1-3 allowed.")
             area = cls.AREAS[characterPosition].Get().Clone()
             color = cls.ON if energyOn else cls.OFF
-            Logger.Log(f"Checking energy for position {characterPosition} with color {color}", LogLevel.DEBUG)
+            Logger.Log(f"Checking energy for position {characterPosition} with color {color}", LogLevel.VERBOSE)
             area.SetColor(color)
             return area.Wait(25)
 

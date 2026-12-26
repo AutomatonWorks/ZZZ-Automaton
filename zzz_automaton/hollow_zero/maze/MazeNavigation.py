@@ -250,7 +250,7 @@ class MazeNavigation:
             if nextBoard:
                 return nextBoard
             if not cls.IsStillOn(player):
-                Logger.Log("Step: the board is busy, still waiting", LogLevel.DEBUG)
+                Logger.Log("Step: the board is busy, still waiting", LogLevel.VERBOSE)
                 continue
             if retries >= cls.STEP_RETRIES:
                 Logger.Log(f"Step: still on [{player[0] - 1},{player[1] - 1}] after {retries} retries", LogLevel.DEBUG)

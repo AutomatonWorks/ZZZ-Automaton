@@ -171,7 +171,7 @@ class LibStageSelect:
         blocks = cls.ReadCards()
         line = LibOCR.MatchCardBlock(blocks, expectedName)
         if line:
-            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.DEBUG)
+            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.VERBOSE)
             return line
 
         notches = cls.NotchesToCard(blocks, typeID, stageID)
@@ -182,11 +182,11 @@ class LibStageSelect:
 
         wheel = "WheelUp" if (notches < 0) else "WheelDown"
         if notches != 0:
-            Logger.Log(f"Scrolling {wheel} {abs(notches)} to reach it", LogLevel.DEBUG)
+            Logger.Log(f"Scrolling {wheel} {abs(notches)} to reach it", LogLevel.VERBOSE)
             MouseWheel(wheel, abs(notches))
         line = LibOCR.MatchCardBlock(cls.ReadCards(), expectedName)
         if line:
-            Logger.Log(f"Matched at [{line.x}, {line.y}]", LogLevel.DEBUG)
+            Logger.Log(f"Matched at [{line.x}, {line.y}]", LogLevel.VERBOSE)
             return line
         return cls.LocateCardLine(expectedName, wheel)
 
@@ -279,7 +279,7 @@ class LibStageSelect:
         visible = 5
         maxScroll = max(0, total - visible)
         targetScroll = max(0, stageID - visible)
-        Logger.Log(f"Scrolling to stage {stageID} of {total}, maxScroll={maxScroll}, targetScroll={targetScroll}", LogLevel.DEBUG)
+        Logger.Log(f"Scrolling to stage {stageID} of {total}, maxScroll={maxScroll}, targetScroll={targetScroll}", LogLevel.VERBOSE)
 
         # Reset to the top first (safe no-op if already there) -- the carousel
         # remembers its scroll position from the last visit, so we can't assume

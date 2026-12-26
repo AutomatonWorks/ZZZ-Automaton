@@ -80,7 +80,7 @@ class MazeEvents:
                 return
         if (TickCount() - cls.lastKeysLog) >= cls.LOG_INTERVAL_MS:
             cls.lastKeysLog = TickCount()
-            Logger.Log("Event: pressing Space and " + MazePlanner.JoinKeys(cls.OPTION_KEYS), LogLevel.DEBUG)
+            Logger.Log("Event: pressing Space and " + MazePlanner.JoinKeys(cls.OPTION_KEYS), LogLevel.VERBOSE)
         for _ in range(cls.SPACE_PRESSES):
             SendKey("Space", cls.KEY_HOLD_MS)
             Sleep(cls.SPACE_GAP_MS)

@@ -332,7 +332,7 @@ class Outposts:
         if (ocrText == "") and Confirm.DontShowAgain(cls.Commission.EXPIRE_POPUP_OCR_MS):
             ocrText = LibOCR.ReadText(x, y, w, h, [3.0])
         Logger.Log(f"-- Time taken to OCR: {TickCount() - startTime}ms", LogLevel.VERBOSE)
-        Logger.Log(f"-- Taking OCR capture at [{pos[0]},{pos[1]}]", LogLevel.DEBUG)
+        Logger.Log(f"-- Taking OCR capture at [{pos[0]},{pos[1]}]", LogLevel.VERBOSE)
 
         if ocrText == "":
             Logger.Log("Couldn't read the enemy name", LogLevel.WARN)

@@ -55,7 +55,7 @@ class BatteryCheck:
     def ReadBatteryBar(cls, default="80"):
         """(battery, backup charge, ether batteries) from the bar "<current> / <max> | <BBC> | <EB>":
         battery is `default` when unread, the two stocks None when unread."""
-        Logger.Log("+=+=+ ReadBattery +=+=+", LogLevel.DEBUG)
+        Logger.Log("+=+=+ ReadBattery +=+=+", LogLevel.VERBOSE)
         area = cls.BATTERY_AREA.Get()
         if not area:
             Logger.Log(">>> Battery: game window unavailable. Defaulting to 80", LogLevel.ERROR)
@@ -67,7 +67,7 @@ class BatteryCheck:
         y = c1[1]
         w = c2[0] - c1[0]
         h = c2[1] - c1[1]
-        Logger.Log(f">>> Battery OCR band: [{x},{y}] {w}x{h}", LogLevel.DEBUG)
+        Logger.Log(f">>> Battery OCR band: [{x},{y}] {w}x{h}", LogLevel.VERBOSE)
         # LibOCR.highlight(x, y, w, h, 250, "Red", 1)
 
         # The "<current> / <max>" fraction is the only slash-delimited pair in the band, followed by the
@@ -75,7 +75,7 @@ class BatteryCheck:
         # pass may read all three; the first one with the fraction is still the fallback.
         result = LibOCR.Scan(x, y, w, h, r"\d+\s*/\s*\d+\D+\d+\D+\d+", cls.BATTERY_TRANSFORMS)
         if result:
-            Logger.Log(f">>> Battery OCR raw: '{result.text}'", LogLevel.DEBUG)
+            Logger.Log(f">>> Battery OCR raw: '{result.text}'", LogLevel.VERBOSE)
             m = re.search(r"(\d+)\s*/\s*\d+", result.text)
             if m:
                 battery = cls._BatteryFilter(m.group(1))

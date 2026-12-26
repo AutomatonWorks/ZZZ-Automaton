@@ -142,10 +142,10 @@ class Dailies:
 
         # Scan the errand text once, then pick the first of this
         # area's dailies whose detection string is on screen.
-        Logger.Log(f">>> OCR.FromRect scanning: x={x} y={y} w={w} h={h}", LogLevel.DEBUG)
+        Logger.Log(f">>> OCR.FromRect scanning: x={x} y={y} w={w} h={h}", LogLevel.VERBOSE)
         # LibOCR.highlight(x, y, w, h, 500)
         result = OCR.FromRect(x, y, w, h, {"scale": 3, "monochrome": 150, "lang": "en-us"})
-        Logger.Log(f"OCR read: {result.text!r}", LogLevel.DEBUG)
+        Logger.Log(f"OCR read: {result.text!r}", LogLevel.VERBOSE)
 
         errand = None
         for daily in areaDailies:
@@ -157,7 +157,7 @@ class Dailies:
                 pass
 
         Logger.Log("-------------------------------", LogLevel.DEBUG)
-        Logger.Log(f"OCR detection took: {TickCount() - startTime} ms", LogLevel.DEBUG)
+        Logger.Log(f"OCR detection took: {TickCount() - startTime} ms", LogLevel.VERBOSE)
         Logger.Log("+++ Next daily: " + (errand.localeKey if errand else "none"), LogLevel.DEBUG)
         Logger.Log("-------------------------------", LogLevel.DEBUG)
         return errand

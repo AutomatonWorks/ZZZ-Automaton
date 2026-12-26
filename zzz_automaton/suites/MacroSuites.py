@@ -246,7 +246,7 @@ class MacroSuites:
             # Block until the user confirms the stage picker or closes it.
             StatusOverlay.Step("Picking stage")
             confirmed = RunStageSelect()
-            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.DEBUG)
+            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
             if confirmed:
                 # Combat
                 StatusOverlay.Step("Combat")
@@ -304,7 +304,7 @@ class MacroSuites:
             # Block until the user confirms the stage picker or closes it.
             StatusOverlay.Step("Picking stage")
             confirmed = RunStageSelect()
-            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.DEBUG)
+            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
             BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             if confirmed:
                 # Always start on an empty Report

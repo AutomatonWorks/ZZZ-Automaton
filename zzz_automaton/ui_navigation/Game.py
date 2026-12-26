@@ -122,15 +122,15 @@ class Game(GameCore):
     # 5th position: Neither BP or SE are active - return 3
     @classmethod
     def CharacterIconPositionChecker(cls):
-        Logger.Log("+=+=+ Checking CharacterIconPositionChecker +=+=+", LogLevel.DEBUG)
+        Logger.Log("+=+=+ Checking CharacterIconPositionChecker +=+=+", LogLevel.VERBOSE)
         # The little c button below the character Icon
         if cls.Character.ICON_1.Wait(51, 0, LoggerModule.LOG_WAIT):
-            Logger.Log("---Both BP and SE are active", LogLevel.DEBUG)
+            Logger.Log("---Both BP and SE are active", LogLevel.VERBOSE)
             return CharacterIconPosition.BP_AND_SE
         if cls.Character.ICON_2.Wait(52, 0, LoggerModule.LOG_WAIT):
-            Logger.Log("---Only BP or SE is active", LogLevel.DEBUG)
+            Logger.Log("---Only BP or SE is active", LogLevel.VERBOSE)
             return CharacterIconPosition.BP_OR_SE
-        Logger.Log("---Neither BP or SE are active", LogLevel.DEBUG)
+        Logger.Log("---Neither BP or SE are active", LogLevel.VERBOSE)
         return CharacterIconPosition.NOTHING
 
     @classmethod
@@ -139,11 +139,11 @@ class Game(GameCore):
 
         iconPosition = cls.CharacterIconPositionChecker()
         if iconPosition == CharacterIconPosition.BP_AND_SE:
-            Logger.Log("Found comp BP in the 4th position (from the right)", LogLevel.DEBUG)
+            Logger.Log("Found comp BP in the 4th position (from the right)", LogLevel.VERBOSE)
             bpExPos = cls.BP.EX_ICON_1
             bpNewPos = cls.BP.NEW_ICON_1
         elif iconPosition == CharacterIconPosition.BP_OR_SE:
-            Logger.Log("Found comp BP in the 3th position (from the right)", LogLevel.DEBUG)
+            Logger.Log("Found comp BP in the 3th position (from the right)", LogLevel.VERBOSE)
             bpExPos = cls.BP.EX_ICON_2
             bpNewPos = cls.BP.NEW_ICON_2
         else:
@@ -167,13 +167,13 @@ class Game(GameCore):
 
         iconPosition = cls.CharacterIconPositionChecker()
         if iconPosition == CharacterIconPosition.BP_AND_SE:
-            Logger.Log("Found comp EX in the 5th position (from the right)", LogLevel.DEBUG)
+            Logger.Log("Found comp EX in the 5th position (from the right)", LogLevel.VERBOSE)
             compExPos = cls.Compendium.EX_ICON_1
         elif iconPosition == CharacterIconPosition.BP_OR_SE:
-            Logger.Log("Found comp EX in the 4th position (from the right)", LogLevel.DEBUG)
+            Logger.Log("Found comp EX in the 4th position (from the right)", LogLevel.VERBOSE)
             compExPos = cls.Compendium.EX_ICON_2
         else:
-            Logger.Log("Found comp EX in the 3th position (from the right)", LogLevel.DEBUG)
+            Logger.Log("Found comp EX in the 3th position (from the right)", LogLevel.VERBOSE)
             compExPos = cls.Compendium.EX_ICON_3
 
         return bool(compExPos.Wait(53, 0, LoggerModule.LOG_WAIT))

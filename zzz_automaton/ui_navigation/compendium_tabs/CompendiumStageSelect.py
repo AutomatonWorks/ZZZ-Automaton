@@ -110,7 +110,7 @@ class CompendiumStageSelect:
         # OCR coordinates are screen-based, Click is client-based
         clickOnStage = [firstGoButton[0], (goLine.y + (goLine.h // 2)) - GetGameClientOrigin()[1]]
 
-        Logger.Log(f"Clicking at y={clickOnStage[1]}{logSuffix}", LogLevel.DEBUG)
+        Logger.Log(f"Clicking at y={clickOnStage[1]}{logSuffix}", LogLevel.VERBOSE)
         if Constants.testingMode:
             TestClick(clickOnStage)
             return False
@@ -167,7 +167,7 @@ class CompendiumStageSelect:
 
     @classmethod
     def ScrollStageList(cls, stageID, buttonsOnPage, doubleBoost=False):
-        Logger.Log("+=+=+ ScrollStageList +=+=+", LogLevel.DEBUG)
+        Logger.Log("+=+=+ ScrollStageList +=+=+", LogLevel.VERBOSE)
         # scrolls until button to be pressed on is clickable
         scrolls = stageID - buttonsOnPage
 

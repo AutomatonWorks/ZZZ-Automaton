@@ -62,7 +62,7 @@ class StageListReader:
         Logger.Log("Looking for '" + expectedName + "' before scrolling", LogLevel.DEBUG)
         line = LibOCR.LocateLine(x, y, w, h, expectedName)
         if line:
-            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.DEBUG)
+            Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.VERBOSE)
         return line
 
     # areaBox in screen coordinates, the space OCR works in
@@ -91,5 +91,5 @@ class StageListReader:
 
         goLine = LibOCR.LocateLine(x, y, w, h, Locale.Get("ocr.compendium_go"))
         if goLine:
-            Logger.Log(f"Go button at y={goLine.y}", LogLevel.DEBUG)
+            Logger.Log(f"Go button at y={goLine.y}", LogLevel.VERBOSE)
         return goLine

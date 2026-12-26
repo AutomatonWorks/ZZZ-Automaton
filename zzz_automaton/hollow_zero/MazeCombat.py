@@ -306,7 +306,7 @@ class MazeCombat:
                 behind = reading["y"] >= (boxBottom - (behindMargins * margin))
                 distanceText = f"{reading['distance']:.1f} m" if known else "? m"
                 pinnedText = "edge" if atEdge else ("bottom" if behind else "no")
-                Logger.Log(f"Walk: dot at {distanceText}, {error} px from the center ({reading['source']} at {reading['x']},{reading['y']} in {reading['ms']} ms, label '{reading['text']}', pinned {pinnedText})", LogLevel.DEBUG)
+                Logger.Log(f"Walk: dot at {distanceText}, {error} px from the center ({reading['source']} at {reading['x']},{reading['y']} in {reading['ms']} ms, label '{reading['text']}', pinned {pinnedText})", LogLevel.VERBOSE)
 
                 if known and ((not bestEver) or (reading["distance"] < (bestEver - cls.STALL_METERS))):
                     bestEver = reading["distance"]
