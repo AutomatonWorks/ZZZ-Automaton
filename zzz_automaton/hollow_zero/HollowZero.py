@@ -12,7 +12,6 @@ from yorha import AllOf, AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import CombatOptions
 from zzz_automaton.hollow_zero.HollowZeroAgentWait import HollowZeroAgentWait
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
-from zzz_automaton.hollow_zero.maze.MazeBoardMarker import MazeBoardMarker
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.screen.Offset import Offset
@@ -224,13 +223,13 @@ class HollowZero:
     def IsRunShown(cls):
         return cls.RUN_HUD.Wait(50, cls.RUN_HUD_VARIATION, False)
 
-    # Clicks through the intro of a run, up to its first popup or its board. MazeNavigation copes with whatever is left.
+    # Clicks through the intro of a run, up to its first cards or popup. MazeNavigation copes with whatever is left.
     @classmethod
     def SkipIntro(cls):
         start = TickCount()
-        loaded = ClickUntil(cls.SKIP_INTRO, AnyOf(Confirm.OPTION_1, MazeBoardMarker), 300, timeout=cls.INTRO_TIMEOUT,
-                            raiseOnTimeout=False)
-        Logger.Log(f"Intro: {'maze loaded' if loaded else 'no maze yet'} after {TickCount() - start} ms", LogLevel.DEBUG)
+        loaded = ClickUntil(cls.SKIP_INTRO, AnyOf(cls.RUN_HUD, Confirm.OPTION_1), 300, cls.RUN_HUD_VARIATION,
+                            cls.INTRO_TIMEOUT, raiseOnTimeout=False)
+        Logger.Log(f"Intro: {'run loaded' if loaded else 'run not loaded'} after {TickCount() - start} ms", LogLevel.DEBUG)
 
     # `runs` 0 keeps going until something fails.
     @classmethod

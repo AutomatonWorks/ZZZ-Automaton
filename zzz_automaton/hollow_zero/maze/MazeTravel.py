@@ -25,7 +25,7 @@ class MazeTravel:
 
     # One click can replace several steps: the player runs across tiles that do not stop it and stops at the first one that
     # does, a fight or event it collides with. Tiles that do not stop: open ones and shops, and anything the player already
-    # passed, a gate once opened, a collected reward. The game picks one of the shortest routes to the clicked tile, so the
+    # passed, a gate once crossed, a collected reward. The game picks one of the shortest routes to the clicked tile, so the
     # farthest tile on the plan whose every shortest route is clear is clicked. A block wants its key steps, a closed gate
     # stops the player on the tile before it and the key step then opens it. Returns [row, col] to click, or False.
     @classmethod
@@ -89,7 +89,7 @@ class MazeTravel:
     @classmethod
     def IsQuickNow(cls, index):
         from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
-        if (index in MazeNavigation.visitedTiles) or (index in MazeNavigation.openedGates) or (index in MazeNavigation.collected):
+        if (index in MazeNavigation.visitedTiles) or (index in MazeNavigation.collected):
             return True
         tile = MazeNavigation.maze.pattern[index - 1]
         for quick in MazePlanner.QUICK_TILES:
@@ -123,7 +123,7 @@ class MazeTravel:
         return False
 
     # A gate offers option 1 to the player on the tile next to it and stays open once opened, so it is pressed once per
-    # board, before the first step towards the gate and before any click that runs through it.
+    # board, before the first step into the gate. That step is a key one, it presses again when the gate did not open.
     @classmethod
     def OpenGateBefore(cls, player, key):
         from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation

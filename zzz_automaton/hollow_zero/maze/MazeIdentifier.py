@@ -8,6 +8,8 @@ from zzz_automaton.hollow_zero.maze.Mazes import Maze
 
 class MazeIdentifier:
     MAX_MISMATCHES = 0
+    # Something drawn over the board can hide or fake one LED
+    NEAR_MISMATCHES = 1
 
     # Keeps the cached maze while it still matches, otherwise identifies again.
     # Returns False if unknown.
@@ -17,10 +19,20 @@ class MazeIdentifier:
             return cached
         return cls.Identify(pattern, log)
 
+    # The same with one misread tile allowed, an exact match goes first.
     @classmethod
-    def Identify(cls, pattern, log=True):
+    def ResolveNear(cls, cached, pattern):
+        exact = cls.Resolve(cached, pattern, False)
+        if exact:
+            return exact
+        if cached and (cls.Mismatches(cached.pattern, pattern) <= cls.NEAR_MISMATCHES):
+            return cached
+        return cls.Identify(pattern, False, cls.NEAR_MISMATCHES)
+
+    @classmethod
+    def Identify(cls, pattern, log=True, maxMismatches=MAX_MISMATCHES):
         best = False
-        bestScore = cls.MAX_MISMATCHES + 1
+        bestScore = maxMismatches + 1
         tied = False
         for candidate in Maze.All():
             if len(candidate.pattern) != len(pattern):

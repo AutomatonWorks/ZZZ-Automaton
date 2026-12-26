@@ -9,6 +9,7 @@ from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.maze.MazeBoard import MazeBoard
 from zzz_automaton.hollow_zero.maze.MazeDotReader import MazeDotReader
 from zzz_automaton.hollow_zero.maze.MazeIdentifier import MazeIdentifier
+from zzz_automaton.hollow_zero.maze.MazeNearMatch import MazeNearMatch
 from zzz_automaton.hollow_zero.maze.MazePlanner import MazePlanner
 from zzz_automaton.hollow_zero.maze.MazePlayback import MazePlayback
 from zzz_automaton.hollow_zero.maze.Mazes import Maze
@@ -80,7 +81,7 @@ class MazeNavigation:
         while grid:
             player = MazeBoard.FindPlayer(grid)
             pattern = MazeBoard.GridToString(grid)
-            resolved = MazeIdentifier.Resolve(cls.maze, pattern, False)
+            resolved = MazeIdentifier.ResolveNear(cls.maze, pattern)
             if not cls.OnMazeResolved(resolved):
                 return True
 
@@ -128,6 +129,7 @@ class MazeNavigation:
     @classmethod
     def ResetRunState(cls, fixedMaze):
         cls.maze = fixedMaze
+        MazeNearMatch.Reset()
         cls.collected = {}
         cls.openedGates = {}
         MazeTravel.travelFailures = 0
@@ -376,8 +378,9 @@ class MazeNavigation:
                 grid = nextMaze
                 from_ = False
             # The reward screen keeps the >>| icon and its bright pictures pass for LEDs and a player dot
-            if grid and (not MazeIdentifier.Resolve(cls.maze, MazeBoard.GridToString(grid), False)):
-                screen = cls.LogScreen(screen, "unrecognised board, treated as an event. Pattern: " + MazeBoard.GridToString(grid))
+            pattern = MazeBoard.GridToString(grid) if grid else ""
+            if grid and (not MazeIdentifier.Resolve(cls.maze, pattern, False)) and (not MazeNearMatch.Settled(cls.maze, pattern)):
+                screen = cls.LogScreen(screen, "unrecognised board, treated as an event. Pattern: " + pattern)
                 grid = False
                 MazeEvents.Dismiss()
             else:

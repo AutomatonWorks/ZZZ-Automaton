@@ -8,7 +8,6 @@ from zzz_automaton.hollow_zero import HollowZero as HollowZeroModule
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.hollow_zero.HollowZeroAgentWait import HollowZeroAgentWait
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
-from zzz_automaton.hollow_zero.maze.MazeBoardMarker import MazeBoardMarker
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
 from zzz_automaton.ui_navigation.Navigation import Confirm
 from zzz_automaton.utils.locks.Lock import Lock
@@ -20,7 +19,6 @@ MARKERS = {
     "squad": HollowZeroSquad.SCREEN,
     "popup": Confirm.OPTIONS_2,
     "reward": Confirm.OPTION_1,
-    "board": MazeBoardMarker,
     "cards": HollowZero.RUN_HUD,
 }
 
@@ -64,7 +62,7 @@ class Menus:
 
 @pytest.fixture
 def menus(monkeypatch):
-    def Build(lostClicks, squadFailure=None, firstScreen="board"):
+    def Build(lostClicks, squadFailure=None, firstScreen="cards"):
         fake = Menus(lostClicks, firstScreen)
         monkeypatch.setattr(Logger, "Log", classmethod(lambda cls, message, level: None))
         monkeypatch.setattr(LibCommon, "Click", fake.Click)
@@ -80,7 +78,7 @@ def menus(monkeypatch):
     return Build
 
 
-@pytest.mark.parametrize("firstScreen", ["board", "reward"])
+@pytest.mark.parametrize("firstScreen", ["cards", "reward"])
 @pytest.mark.parametrize("lostClicks", [0, 1, 2])
 def test_LostClicksAreRepeatedUntilTheRunStarts(menus, lostClicks, firstScreen):
     fake = menus(lostClicks, firstScreen=firstScreen)
