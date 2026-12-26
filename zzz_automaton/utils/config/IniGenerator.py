@@ -285,6 +285,9 @@ SAV = IniFile(
             Key("NotoriousRuns", 3),
             # teams the new-team prompt already asked about; the ones older than the prompt start known
             Key("KnownTeams", "1,2,3"),
+            # the last UID seen in game, and when
+            Key("lastUid", ""),
+            Key("lastUidAt", ""),
         ]),
     ],
     migrations={

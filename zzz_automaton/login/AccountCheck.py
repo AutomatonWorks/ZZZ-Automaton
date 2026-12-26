@@ -1,7 +1,12 @@
+import glob
+import os
+import re
+
 from automaton_commons.LibCommon import SendKeyUntil
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.login.AccountCheckCore import AccountCheckCore
+from automaton_commons.utils.login.LastLogin import SavedLogin
 from zzz_automaton.login.LoginManager import LoginManager
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.suites.LauncherSuites import LauncherSuites
@@ -36,6 +41,20 @@ class AccountCheck(AccountCheckCore):
         Resolution.QHD: [3214, 1406, 3403, 1438, Offset.NONE],
         Resolution.WQXGA: [3214, 1566, 3403, 1598, Offset.NONE]
     })
+
+    SAVES = os.path.join("ZenlessZoneZero_Data", "Persistent", "LocalStorage")
+    SAVE = re.compile(r"USD_(\d{8,10})\.bin")
+
+    # Each account's save is written when it is left, so the newest one is the last account.
+    @classmethod
+    def GameLogin(cls) -> SavedLogin | None:
+        folder = os.path.join(os.path.dirname(LauncherSuites.GameExe()), cls.SAVES)
+        logins = []
+        for path in glob.glob("USD_*.bin", root_dir=folder):
+            match = cls.SAVE.fullmatch(path)
+            if match:
+                logins.append(SavedLogin(match.group(1), os.path.getmtime(os.path.join(folder, path))))
+        return max(logins, key=lambda login: login.at, default=None)
 
     @classmethod
     def OpenQuietScreen(cls) -> bool:
