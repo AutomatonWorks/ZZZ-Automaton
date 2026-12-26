@@ -203,7 +203,7 @@ class Lang_en:
         "gui.general_settings.dx12_support.help": "Launch the game in DirectX 12 mode.",
         "gui.general_settings.active_account.label": "Active account",
         "gui.general_settings.active_account.help": "Which account the automaton runs as. Each account has its own coffee, promoter, team presets and mindscapes (set them under Account settings).\nThe account switcher hotkeys and the launch window's account selector also change this.",
-        "gui.general_settings.pre_combat_reminder.label": "Pre-combat event reminder",
+        "gui.general_settings.pre_combat_reminder.label": "Pre-combat reminder",
         "gui.general_settings.pre_combat_reminder.help": "A reminder for various important Events, shown before you select a stage in the GUI.\nEvent dates come from the published calendar, checked on startup.",
 
         "gui.keybinds.title": "ZZZ Automaton | Keybinds",

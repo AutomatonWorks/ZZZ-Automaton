@@ -82,7 +82,7 @@ def GeneralSchema(
                 Gt("section_event_reminders", "Event reminders"),
                 BoolSetting(
                     "pre_combat_reminder",
-                    Gt("pre_combat_reminder.label", "Pre-combat event reminder"),
+                    Gt("pre_combat_reminder.label", "Pre-combat reminder"),
                     default=CONF.Default("EventReminders", "pre_combat_reminder"),
                     help=Gt(
                         "pre_combat_reminder.help",
