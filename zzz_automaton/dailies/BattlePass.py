@@ -14,6 +14,11 @@ from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
 # the menu is already up when no new cycle showed; this only covers a slow draw after starting one
 MENU_OPEN_MS = 3000
+# an open tab pulses between yellow and lime
+OPEN_TAB_COLOR = "0xC6CA00"
+OPEN_TAB_VARIATION = 64
+TAB_CLICK_MS = 300
+TAB_OPEN_MS = 5000
 
 
 class BattlePass:
@@ -29,11 +34,19 @@ class BattlePass:
         Resolution.FHD: [2150, 50, Offset.NONE], Resolution.WUXGA: [2150, 110, Offset.NONE],
         Resolution.QHD: [2889, 67, Offset.NONE], Resolution.WQXGA: [2889, 147, Offset.NONE]
     })
+    EXP_TASK_OPEN = PixelDef(OPEN_TAB_COLOR, Position.R, AspectRatio.U, "BattlePass.EXP_TASK_OPEN", {
+        Resolution.FHD: [2150, 50, Offset.NONE], Resolution.WUXGA: [2150, 110, Offset.NONE],
+        Resolution.QHD: [2889, 67, Offset.NONE], Resolution.WQXGA: [2889, 147, Offset.NONE]
+    })
     SEASON_TASK_GREY_BAR = PixelDef("0x323232", Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_GREY_BAR", {
         Resolution.FHD: [2280, 134, Offset.NONE], Resolution.WUXGA: [2280, 194, Offset.NONE],
         Resolution.QHD: [3064, 179, Offset.NONE], Resolution.WQXGA: [3064, 259, Offset.NONE]
     })
     SEASON_TASK_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_BUTTON", {
+        Resolution.FHD: [2370, 160, Offset.NONE], Resolution.WUXGA: [2370, 220, Offset.NONE],
+        Resolution.QHD: [3185, 213, Offset.NONE], Resolution.WQXGA: [3185, 293, Offset.NONE]
+    })
+    SEASON_TASK_OPEN = PixelDef(OPEN_TAB_COLOR, Position.R, AspectRatio.U, "BattlePass.SEASON_TASK_OPEN", {
         Resolution.FHD: [2370, 160, Offset.NONE], Resolution.WUXGA: [2370, 220, Offset.NONE],
         Resolution.QHD: [3185, 213, Offset.NONE], Resolution.WQXGA: [3185, 293, Offset.NONE]
     })
@@ -48,6 +61,11 @@ class BattlePass:
     LEVEL_REWARDS_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.LEVEL_REWARDS_BUTTON", {
         Resolution.FHD: [1920, 50, Offset.NONE], Resolution.WUXGA: [1920, 110, Offset.NONE],
         Resolution.QHD: [2580, 67, Offset.NONE], Resolution.WQXGA: [2580, 147, Offset.NONE]
+    })
+    # Below the label: its text turns black on the open tab
+    LEVEL_REWARDS_OPEN = PixelDef(OPEN_TAB_COLOR, Position.R, AspectRatio.U, "BattlePass.LEVEL_REWARDS_OPEN", {
+        Resolution.FHD: [1920, 74, Offset.NONE], Resolution.WUXGA: [1920, 134, Offset.NONE],
+        Resolution.QHD: [2580, 98, Offset.NONE], Resolution.WQXGA: [2580, 178, Offset.NONE]
     })
     CLAIM_ALL_REWARDS_BUTTON = PixelDef("",         Position.R, AspectRatio.U, "BattlePass.CLAIM_ALL_REWARDS_BUTTON", {
         Resolution.FHD: [2000, 1030, Offset.NONE], Resolution.WUXGA: [2000, 1090, Offset.NONE],
@@ -125,6 +143,41 @@ class BattlePass:
                     return False
             screen = target.matched
 
+    @staticmethod
+    def _OpenTab(name, button, openTab) -> bool:
+        if ClickUntil(button, openTab, TAB_CLICK_MS, OPEN_TAB_VARIATION, TAB_OPEN_MS, raiseOnTimeout=False):
+            Logger.Log(f"BP: Entered {name} tab", LogLevel.DEBUG)
+            return True
+        Logger.Log(f"BP: The {name} tab did not open", LogLevel.ERROR)
+        return False
+
+    # Level rewards has another button where the tasks have "Claim all": nothing is clicked unless the tab opened
+    @classmethod
+    def _ClaimTasks(cls) -> bool:
+        if not cls._OpenTab("Expansion", cls.EXP_TASK_BUTTON, cls.EXP_TASK_OPEN):
+            return False
+        # Opening "Season task" discards any "New" tag; "claim all" is in the same place on every task tab
+        cls._OpenTab("Season task", cls.SEASON_TASK_BUTTON, cls.SEASON_TASK_OPEN)
+        if not DryRun.Skip("claim all battle pass tasks", cls.CLAIM_ALL_TASKS_BUTTON):
+            Click(cls.CLAIM_ALL_TASKS_BUTTON, 200)
+        return True
+
+    # The menu opens on "Level rewards". False when a tab did not open.
+    @classmethod
+    def _ClaimAll(cls) -> bool:
+        # The bar is grey unless the tab has a red exclamation or a "New" tag
+        hasTasks = not cls.EXP_TASK_GREY_BAR.Wait(302)
+        if hasTasks and (not cls._ClaimTasks()):
+            return False
+        if not cls.LEVEL_REWARDS_EX.Wait(302):
+            return True
+        if hasTasks and (not cls._OpenTab("Level rewards", cls.LEVEL_REWARDS_BUTTON, cls.LEVEL_REWARDS_OPEN)):
+            return False
+        Logger.Log("BP: Claiming all level rewards", LogLevel.DEBUG)
+        if not DryRun.Skip("claim all battle pass level rewards", cls.CLAIM_ALL_REWARDS_BUTTON):
+            Click(cls.CLAIM_ALL_REWARDS_BUTTON, 200)
+        return True
+
     @classmethod
     def Claim(cls):
         Logger.Log("+++ Claim BattlePass Start", LogLevel.DEBUG)
@@ -133,38 +186,17 @@ class BattlePass:
             # Check if there's a red dot on the battlepass icon
             if Game.BattlePassEXChecker():
                 menuOpened = cls.Open()
+                tabsOpened = True
                 if menuOpened:
                     Logger.Log("BP: Entered BP menu", LogLevel.DEBUG)
-                    levelRewardsChecked = False
-                    levelRewardsPending = False
-                    # Click on the "Expansion pass" tab ONLY if there's a red exclamation or new tag
-                    if not cls.EXP_TASK_GREY_BAR.Wait(302):
-                        Logger.Log("BP: Entered Expansion tab", LogLevel.DEBUG)
-                        Click(cls.EXP_TASK_BUTTON, 200)
-                        # Click on "Season task" to discard any "New" tag
-                        Logger.Log("BP: Entered Season task tab", LogLevel.DEBUG)
-                        Click(cls.SEASON_TASK_BUTTON, 200)
-                        # Click on "claim all"
-                        if not DryRun.Skip("claim all battle pass tasks", cls.CLAIM_ALL_TASKS_BUTTON):
-                            Click(cls.CLAIM_ALL_TASKS_BUTTON, 200)
-                        # Go back to "Level rewards" tab if there's a red dot
-                        levelRewardsChecked = True
-                        if cls.LEVEL_REWARDS_EX.Wait(302):
-                            Logger.Log("BP: Entered Level rewards tab", LogLevel.DEBUG)
-                            Click(cls.LEVEL_REWARDS_BUTTON, 200)
-                            levelRewardsPending = True
-                    # If "Level rewards" has a red dot, click on "claim all"
-                    if not levelRewardsChecked:
-                        levelRewardsPending = cls.LEVEL_REWARDS_EX.Wait(303)
-                    if levelRewardsPending:
-                        Logger.Log("BP: Claiming all level rewards", LogLevel.DEBUG)
-                        if not DryRun.Skip("claim all battle pass level rewards", cls.CLAIM_ALL_REWARDS_BUTTON):
-                            Click(cls.CLAIM_ALL_REWARDS_BUTTON, 200)
+                    tabsOpened = cls._ClaimAll()
                 BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)
-                if menuOpened:
+                if not menuOpened:
+                    GlobalReport.AddItem("nothing", Report.BATTLEPASS, Report.NOTHING_TO_CLAIM)
+                elif tabsOpened:
                     GlobalReport.AddItem("done", Report.BATTLEPASS)
                 else:
-                    GlobalReport.AddItem("nothing", Report.BATTLEPASS, Report.NOTHING_TO_CLAIM)
+                    GlobalReport.AddItem("failed", Report.BATTLEPASS, Report.BP_TAB_NOT_OPENED)
             else:
                 GlobalReport.AddItem("nothing", Report.BATTLEPASS, Report.NOTHING_TO_CLAIM)
         Logger.Log("+++ Claim BattlePass End", LogLevel.DEBUG)

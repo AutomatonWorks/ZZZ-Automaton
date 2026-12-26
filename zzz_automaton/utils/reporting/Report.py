@@ -37,6 +37,7 @@ class Report(ReportCore):
     DAILIES_NOT_FULL = "the 400 points were not reached"
     WHEEL_NOT_OPENED = "the shortcut wheel did not open"
     MAIL_NOT_OPENED = "the mail screen did not open"
+    BP_TAB_NOT_OPENED = "one of its tabs did not open"
     ENDGAME_NOT_OPENED = "its compendium page did not open"
     TEMPLE_UNAVAILABLE = "not available yet on this account: Auto Temple administration was turned off"
     HOLLOW_ZERO_CAPPED = "weekly rewards claimed"

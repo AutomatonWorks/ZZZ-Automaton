@@ -31,7 +31,7 @@ class Lock(LockCore):
     OUTPOSTS = "Outposts"
 
     DEFINITIONS = [
-        _PatchLock(NEW_PATCH_BP, LockDef.DAILY, {"internal": True}),
+        _PatchLock(NEW_PATCH_BP, LockDef.DAILY, {"internal": True, "devIgnorable": False}),
         LockDef(DAILIES),
         LockDef(RIDU_WEEKLY),
         LockDef(TEMPLE, LockDef.COOLDOWN, {"hours": 20}),

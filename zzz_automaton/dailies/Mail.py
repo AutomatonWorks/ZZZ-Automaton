@@ -17,9 +17,8 @@ WHEEL_OPEN_MS = 1000
 WHEEL_RETRY_MS = 250
 # the icons fade in just after the wheel
 NO_MAIL_MS = 400
-# lets the icon settle: a click right after the wheel opens was lost once
-ICON_READY_MS = 1000
-WHEEL_GONE_MS = 2000
+ICON_CLICKS = 3
+WHEEL_GONE_MS = 1000
 MAIL_ATTEMPTS = 3
 
 
@@ -67,10 +66,12 @@ class Mail:
         if cls.TAB_WHEEL.Wait(NO_MAIL_MS):
             GlobalReport.AddItem("nothing", Report.EMAIL, Report.NOTHING_TO_CLAIM)
             return False
-        Sleep(ICON_READY_MS)
-        Click(cls.TAB_WHEEL)
-        # the key stays held meanwhile: letting go early can close the wheel without opening the mail
-        WaitGone(cls.WHEEL_OPEN, WHEEL_GONE_MS)
+        # the game loses a click now and then: the wheel is still open after it
+        for _ in range(ICON_CLICKS):
+            Click(cls.TAB_WHEEL)
+            # the key stays held meanwhile: letting go early can close the wheel without opening the mail
+            if WaitGone(cls.WHEEL_OPEN, WHEEL_GONE_MS):
+                break
         return True
 
     # Dead code: nothing calls it

@@ -76,16 +76,24 @@ def test_NoNewMailClicksNothing(play, deafPresses):
 
 
 @pytest.mark.parametrize("missedClicks", [1, 2])
-def test_AMissedClickOpensTheWheelAgain(play, missedClicks):
+def test_AMissedClickIsRepeatedOnTheOpenWheel(play, missedClicks):
     game = play(0, newMail=True, missedClicks=missedClicks)
+    assert game.presses == 1
     assert game.clicks == ([(Mail.TAB_WHEEL, True)] * (missedClicks + 1)) + [(Mail.CLAIM_ALL, False)]
     assert game.heldUntilGone == [True] * (missedClicks + 1)
     assert game.report == [("done", Report.EMAIL)]
 
 
+def test_AWheelThatTakesNoClicksIsOpenedAgain(play):
+    game = play(0, newMail=True, missedClicks=module.ICON_CLICKS)
+    assert game.presses == 2
+    assert game.report == [("done", Report.EMAIL)]
+
+
 def test_AMailScreenThatNeverOpensIsReportedOnce(play):
     game = play(0, newMail=True, missedClicks=99)
-    assert game.clicks == [(Mail.TAB_WHEEL, True)] * module.MAIL_ATTEMPTS
+    assert game.presses == module.MAIL_ATTEMPTS
+    assert game.clicks == [(Mail.TAB_WHEEL, True)] * (module.MAIL_ATTEMPTS * module.ICON_CLICKS)
     assert game.report == [("failed", Report.EMAIL, Report.MAIL_NOT_OPENED)]
 
 
