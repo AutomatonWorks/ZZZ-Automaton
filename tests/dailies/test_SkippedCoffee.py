@@ -118,3 +118,15 @@ def test_TheFullBatteryNoticeIsClosedAndReported(host, monkeypatch):
         LibDailies.WaitForCoffee()
     assert clicks == [True]
     assert report == [("failed", Report.COFFEE, Report.BATTERY_FULL)]
+
+
+@pytest.mark.parametrize("isUnlocked", [True, False])
+def test_WithoutTheCityTheDailiesAreFailedNotAlreadyClaimed(host, monkeypatch, isUnlocked):
+    report = []
+    monkeypatch.setattr(module, "IsInScreen", lambda *_args: False)
+    monkeypatch.setattr(module.AccountSettings, "Read", lambda _key, default=None, *_args: default)
+    monkeypatch.setattr(module.Game, "CompendiumEXChecker", classmethod(lambda cls: False))
+    monkeypatch.setattr(module.Lock, "IsUnlocked", lambda _lock: isUnlocked)
+    monkeypatch.setattr(module.GlobalReport, "AddItem", lambda *item: report.append(item))
+    Dailies.DoDailies()
+    assert report == [("failed", Report.DAILIES, Report.CITY_NOT_SHOWN)]

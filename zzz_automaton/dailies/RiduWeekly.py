@@ -37,7 +37,8 @@ class RiduWeekly:
 
         if cls.EXCLAMATION.Wait(449):
             Click(cls.EXCLAMATION, 700)
-            if cls.SCREEN.Wait(5010):
+            screenOpened = cls.SCREEN.Wait(5010)
+            if screenOpened:
                 Sleep(200)
                 if not DryRun.Skip("claim the Ridu weekly tiles and rewards", cls.REWARDS):
                     cls._RiduWeeklyGrid()
@@ -45,6 +46,11 @@ class RiduWeekly:
                     Click(cls.REWARDS)
             Sleep(300)
             BackToScreen(Compendium.CLOSE_BUTTON, 10, 500, 0, "", "", 10)
+            if not screenOpened:
+                # not locked: a later run tries again
+                Logger.Log("The Ridu weekly screen did not open", LogLevel.ERROR)
+                GlobalReport.AddItem("failed", Report.RIDU, Report.RIDU_NOT_OPENED)
+                return
             GlobalReport.AddItem("done", Report.RIDU)
         else:
             GlobalReport.AddItem("nothing", Report.RIDU, Report.NOTHING_TO_CLAIM)

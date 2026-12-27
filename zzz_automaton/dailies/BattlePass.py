@@ -192,11 +192,15 @@ class BattlePass:
                     tabsOpened = cls._ClaimAll()
                 BackToScreen(Game.PHONE_CIRCLE, 10, 500, 0)
                 if not menuOpened:
-                    GlobalReport.AddItem("nothing", Report.BATTLEPASS, Report.NOTHING_TO_CLAIM)
+                    Logger.Log("BP: The menu did not open", LogLevel.ERROR)
+                    GlobalReport.AddItem("failed", Report.BATTLEPASS, Report.BP_NOT_OPENED)
                 elif tabsOpened:
                     GlobalReport.AddItem("done", Report.BATTLEPASS)
                 else:
                     GlobalReport.AddItem("failed", Report.BATTLEPASS, Report.BP_TAB_NOT_OPENED)
             else:
                 GlobalReport.AddItem("nothing", Report.BATTLEPASS, Report.NOTHING_TO_CLAIM)
+        else:
+            Logger.Log("BP: The city screen did not show up, not checked", LogLevel.ERROR)
+            GlobalReport.AddItem("failed", Report.BATTLEPASS, Report.CITY_NOT_SHOWN)
         Logger.Log("+++ Claim BattlePass End", LogLevel.DEBUG)

@@ -196,7 +196,8 @@ class Dailies:
         areaDailies = cls.GetDailiesFor(areaID)
         skippedErrands = 0
 
-        if IsInScreen(Game.PHONE_CIRCLE, 20000) and (
+        isInCity = IsInScreen(Game.PHONE_CIRCLE, 20000)
+        if isInCity and (
             isDailiesUnlocked
             or (isRiduUnlocked or compendiumCheck)
         ):
@@ -266,6 +267,9 @@ class Dailies:
                 # Report (including Error)
                 GlobalReport.AddError(e)
                 GlobalReport.EndReport()
+        elif not isInCity:
+            Logger.Log("The city screen did not show up, dailies not checked", LogLevel.ERROR)
+            GlobalReport.AddItem("failed", Report.DAILIES, Report.CITY_NOT_SHOWN)
         else:
             GlobalReport.AddItem("locked", Report.DAILIES, Report.ALREADY_CLAIMED)
             GlobalReport.AddItem("locked", Report.RIDU, Report.ALREADY_CLAIMED)

@@ -112,3 +112,18 @@ def test_a_stuck_season_tab_still_claims_the_tasks(claim):
     clicks, report = claim(True, False, (BattlePass.SEASON_TASK_BUTTON,))
     assert clicks == TASK_CLICKS
     assert report == [("done", Report.BATTLEPASS)]
+
+
+@pytest.mark.parametrize(("inCity", "expected"), [
+    (False, Report.CITY_NOT_SHOWN),
+    (True, Report.BP_NOT_OPENED),
+])
+def test_a_battle_pass_that_could_not_be_checked_is_reported_as_failed(host, monkeypatch, inCity, expected):
+    report = []
+    monkeypatch.setattr(module, "IsInScreen", lambda *args: inCity)
+    monkeypatch.setattr(module, "BackToScreen", lambda *args: True)
+    monkeypatch.setattr(module.Game, "BattlePassEXChecker", lambda: True)
+    monkeypatch.setattr(BattlePass, "Open", lambda: False)
+    monkeypatch.setattr(module.GlobalReport, "AddItem", lambda *item: report.append(item))
+    BattlePass.Claim()
+    assert report == [("failed", Report.BATTLEPASS, expected)]

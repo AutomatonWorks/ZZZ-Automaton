@@ -107,3 +107,11 @@ def test_AWheelThatNeverOpensIsReportedAndNothingIsClicked(play):
     assert game.presses == module.WHEEL_ATTEMPTS
     assert game.clicks == []
     assert game.report == [("failed", Report.EMAIL, Report.WHEEL_NOT_OPENED)]
+
+
+def test_WithoutTheCityTheMailIsReportedAsFailed(host, monkeypatch):
+    report = []
+    monkeypatch.setattr(module, "IsInScreen", lambda *args: False)
+    monkeypatch.setattr(module.GlobalReport, "AddItem", lambda *item: report.append(item))
+    Mail.ClaimAllMail()
+    assert report == [("failed", Report.EMAIL, Report.CITY_NOT_SHOWN)]

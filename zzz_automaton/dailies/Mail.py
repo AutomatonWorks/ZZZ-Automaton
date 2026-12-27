@@ -59,6 +59,9 @@ class Mail:
                 Sleep(WHEEL_RETRY_MS)
             Logger.Log("The shortcut wheel did not open, mail not checked", LogLevel.ERROR)
             GlobalReport.AddItem("failed", Report.EMAIL, Report.WHEEL_NOT_OPENED)
+        else:
+            Logger.Log("The city screen did not show up, mail not checked", LogLevel.ERROR)
+            GlobalReport.AddItem("failed", Report.EMAIL, Report.CITY_NOT_SHOWN)
         return False
 
     @classmethod
