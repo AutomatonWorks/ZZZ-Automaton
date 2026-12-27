@@ -1,6 +1,7 @@
 """Pytest bootstrap for the ZZZ tests: Qt headless, game registered."""
 
 import os
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -8,6 +9,8 @@ import pytest  # noqa: E402
 
 import zzz_automaton  # noqa: E402,F401
 from automaton_gui.preview.Testing import destroyLeftoverWindows, fakeDpapiOffWindows, pytest_sessionfinish, qapp
+
+MAX_WORKERS = 8
 
 
 @pytest.fixture(autouse=True)
@@ -86,3 +89,9 @@ def gameScreen(host, monkeypatch):
     monkeypatch.setattr(LibScreen, "WinGetClientPos", ClientPos)
     monkeypatch.setattr(ScreenSnapshot, "_Capture", classmethod(Capture))
     return Show
+
+
+def pytest_xdist_auto_num_workers(config):
+    """Whole folders run on up to 8 processes; named files stay in one, where starting workers costs more than it saves."""
+    runsFolder = any(Path(argument).is_dir() for argument in config.args)
+    return min(os.cpu_count() or 1, MAX_WORKERS) if runsFolder else 0
