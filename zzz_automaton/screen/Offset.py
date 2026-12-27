@@ -57,10 +57,11 @@ class Offset:
         Resolution.FHD: 339,
         Resolution.QHD: 450
     })
-    CARD_SCREEN_RATIO = _StaticGetter(lambda: OffsetDef({
-                Resolution.FHD: 0 if IsUltrawide() else 65, 
-                Resolution.QHD: 0 if IsUltrawide() else 97
-            }))
+    # Only added when a 21:9 entry is translated to 16:9 or 16:10
+    CARD_SCREEN_RATIO = OffsetDef({
+        Resolution.FHD: 65,
+        Resolution.QHD: 97
+    })
 
     # --- SelectTeam name offsets -----------------------------------------------------
     TEAM_CARD_OFFSET = OffsetDef({

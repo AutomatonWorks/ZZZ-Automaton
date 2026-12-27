@@ -5,7 +5,6 @@ import pytest
 from automaton_commons.i18n import Locale as LocaleModule
 from automaton_commons.i18n.Locale import Locale
 from zzz_automaton.i18n.Lang_en import Lang_en
-from zzz_automaton.screen import Offset
 
 
 class FakeOffset:
@@ -26,9 +25,7 @@ def quiet(monkeypatch):
 
 
 @pytest.fixture
-def stageSelect(monkeypatch, quiet):
-    # The class body reads Offset.CARD_SCREEN_RATIO, which asks the game window for its ratio.
-    monkeypatch.setattr(Offset, "IsUltrawide", lambda: True)
+def stageSelect(quiet):
     return importlib.import_module("zzz_automaton.stage_select.StageSelect")
 
 
