@@ -183,10 +183,15 @@ class Game(GameCore):
         Logger.Log("+=+=+ Checking ShortcutWheelEXChecker +=+=+", LogLevel.DEBUG)
         return bool(cls.ShortcutWheel.EX_ICON.Wait(1000, 0, LoggerModule.LOG_WAIT))
 
+    # The account's end screen: 0 bag, 1 events, 2 characters
+    @staticmethod
+    def EndScreenChoice() -> int:
+        return IniValidator.ValidateNumberOption(AccountSettings.Read("end_screen", 1), 2)
+
     # Everything ends in a screen that is nice to the CPU (checked via Task Manager)
     @classmethod
     def OpenEndScreen(cls) -> str:
-        endScreen = IniValidator.ValidateNumberOption(AccountSettings.Read("end_screen", 1), 2)
+        endScreen = cls.EndScreenChoice()
         bagKey = Key.Bag
         eventsKey = Key.Events
         charactersKey = Key.Characters

@@ -1,9 +1,7 @@
 import traceback
 
 from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs
-from automaton_commons.gui.overlay.OverlayNotice import OverlayNotice
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, ScreenNavError
-from automaton_commons.utils.calendar.Reminder import Reminder
 from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.config.SettingsCache import SettingsCache
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
@@ -14,7 +12,7 @@ from automaton_commons.utils.storage.FileHelper import FileHelper
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.suites.MacroSuites import MacroSuites
 from zzz_automaton.suites.OutpostSuite import OutpostSuite
-from zzz_automaton.types.StageDatabase import StageDatabase
+from zzz_automaton.suites.PresetNotice import PresetNotice
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.utils.reporting.Report import GlobalReport, Report
@@ -72,7 +70,6 @@ class LauncherSuites(LauncherCore):
         Logger.Log("-------------------Launching PlayGameDailiesEnergyPreset (via EnterGame)----------------", LogLevel.DEBUG)
 
         gameState = State.GetInstance()
-        stageDB = StageDatabase.GetInstance()
 
         # Validate preselection
         ids = PresetStageIDs()
@@ -86,8 +83,7 @@ class LauncherSuites(LauncherCore):
         gameState.SetStageID(stageID)
 
         # Enter the game
-        OverlayNotice.Show("[PresetMode] Selected Stage: " + OverlayNotice.ARROW + " "
-                           + stageDB.GetNameByID(sTypeID, stageID) + "\n\n" + Reminder.CheckReminders())
+        PresetNotice.Show(sTypeID, stageID, everything=(not withEndScreen))
         if not cls.EnterGameOrEnd():
             return None
 

@@ -44,6 +44,10 @@ class Lang_en:
         "reminder.bounty.AdvancedBounty": "Advanced Bounty: Area Patrol",
         "reminder.bounty.DataBounty": "Data Bounty: Combat Simulation",
 
+        "notice_card.coffee": "Coffee",
+        "notice_card.afterwards": "Afterwards",
+        "notice_card.hollow_zero_outposts": "Hollow Zero, Outposts",
+
 
         # DEDUPE STRINGS!!!!!!!!!!!!!!!!!!!!!!!
         "sixthstreet.coffee": "Try 1 coffee",
