@@ -4,11 +4,12 @@ from automaton_commons.screen.input.GameInput import MouseMove
 from automaton_commons.screen.navigation.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
-from automaton_commons.utils.login.LoginCore import LoginCore
+from automaton_commons.utils.login.LoginCore import DownloadFailed, LoginCore, ReconnectFailed
 from yorha import Sleep, TickCount
 from yorha.vision.PixelGroup import AllOf, AnyOf
 from zzz_automaton.Constants import Vector
 from zzz_automaton.login.CheckInEvent import CheckInEvent
+from zzz_automaton.login.GreyText import GreyText
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm, FindAndClick, GetMoreFeaturesMenu
@@ -17,6 +18,11 @@ from zzz_automaton.ui_navigation.Navigation import Back, Confirm, FindAndClick, 
 class LoginManager(LoginCore):
     MORE_FEATURES_MS = 5000
     CONFIRM_SWITCH_MS = 5000
+    PROMPT_ATTEMPTS = 3
+    PROMPT_SETTLE_MS = 1000
+
+    reconnects = 0
+    downloads = 0
 
     SERVER_SELECTOR = PixelDef("0x313131", Position.C, AspectRatio.U, "Login.SERVER_SELECTOR", {
         Resolution.FHD: [1300, 972, Offset.NONE],
@@ -105,10 +111,21 @@ class LoginManager(LoginCore):
         Resolution.QHD: [1280, 466, Offset.NONE]
     })
     PUZZLE_POPUP = AnyOf(PUZZLE_STRIP_ULTRAWIDE, PUZZLE_STRIP_WIDE)
-    MAINTENANCE_ALERT = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Login.MAINTENANCE_ALERT", {
-        Resolution.FHD: [1327, 900, Offset.NONE],
-        Resolution.QHD: [1767, 873, Offset.NONE]
+
+    # the yellow icons of the two-button popups, in the same columns as Confirm.OPTIONS_2 and its Cancel
+    YELLOW_LEFT = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Login.YELLOW_LEFT", {
+        Resolution.FHD: [1010, 500, 1029, 900, Offset.NONE],
+        Resolution.QHD: [1360, 667, 1385, 1200, Offset.NONE]
     })
+    YELLOW_RIGHT = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Login.YELLOW_RIGHT", {
+        Resolution.FHD: [1312, 500, 1332, 900, Offset.NONE],
+        Resolution.QHD: [1763, 667, 1790, 1200, Offset.NONE]
+    })
+    # "Server connection timed out": Log In Again + Reconnect
+    RECONNECT_PROMPT = AllOf(YELLOW_LEFT, Confirm.OPTIONS_2)
+    # the maintenance notice (Cancel + Go, all white text) and "Download Resources" (Cancel + Confirm, grey text)
+    RED_YELLOW_POPUP = AllOf(Confirm.OPTIONS_2_CANCEL, YELLOW_RIGHT)
+    DOWNLOAD_PROMPT = AllOf(RED_YELLOW_POPUP, GreyText)
 
     # the black banner at the top where the login says what went wrong; its text scrolls, so any part of it counts
     LOGIN_NOTICE = PixelDef("", Position.C, AspectRatio.U, "Login.LOGIN_NOTICE", {
@@ -220,7 +237,7 @@ class LoginManager(LoginCore):
 
     @classmethod
     def MaintenancePopup(cls):
-        return cls.MAINTENANCE_ALERT
+        return cls.RED_YELLOW_POPUP
 
     # Clicking into a field only selects its text when it comes from outside: unfocus first.
     @classmethod
@@ -239,7 +256,8 @@ class LoginManager(LoginCore):
 
     @classmethod
     def BeginLogin(cls):
-        ready = AnyOf(cls.PUZZLE_POPUP, cls.EULA.POPUP, cls.LOGIN_FORM, cls.COGWHEEL)
+        ready = AnyOf(cls.PUZZLE_POPUP, cls.EULA.POPUP, cls.LOGIN_FORM, cls.RECONNECT_PROMPT, cls.DOWNLOAD_PROMPT,
+                      cls.COGWHEEL)
         if not ready.Wait(cls.LOGIN_SCREEN_MS):
             return False
         if ready.matched is cls.COGWHEEL:
@@ -252,13 +270,47 @@ class LoginManager(LoginCore):
         if not CheckInEvent.BACK.Wait(1):
             Click(cls.VCR)
 
+    @classmethod
+    def _ContinueLogin(cls, triedCredentials):
+        cls.reconnects = 0
+        cls.downloads = 0
+        return super()._ContinueLogin(triedCredentials)
+
+    # The download prompt has the same icons, and its text can still be fading in.
+    @classmethod
+    def IsInMaintenance(cls):
+        return (not cls.DOWNLOAD_PROMPT.Wait(cls.PROMPT_SETTLE_MS)) and super().IsInMaintenance()
+
+    @classmethod
+    def Reconnect(cls):
+        if cls.reconnects >= cls.PROMPT_ATTEMPTS:
+            raise ReconnectFailed()
+        cls.reconnects += 1
+        Logger.Log(f"Server connection timed out, reconnecting ({cls.reconnects}/{cls.PROMPT_ATTEMPTS})", LogLevel.WARN)
+        ClickWhile(Confirm.OPTIONS_2, cls.RECONNECT_PROMPT, clickDelay=250, retryMs=1000)
+
+    @classmethod
+    def AcceptDownload(cls):
+        if cls.downloads >= cls.PROMPT_ATTEMPTS:
+            raise DownloadFailed()
+        cls.downloads += 1
+        Logger.Log(f"Accepting the game's download ({cls.downloads}/{cls.PROMPT_ATTEMPTS})", LogLevel.INFO)
+        ClickWhile(cls.YELLOW_RIGHT, cls.DOWNLOAD_PROMPT, clickDelay=250, retryMs=1000)
+
     # A game closed mid-combat or mid Hollow Zero reopens asking to go back to it: always no. During login it is the
     # only Cancel + Confirm popup with the green Confirm (update, maintenance and account switch use 0xB0D700).
     @classmethod
     def AnswerWorldPopup(cls, waitMs):
-        popup = AnyOf(Confirm.OPTIONS_2, CheckInEvent.BACK)
+        # the reconnect prompt has the green icon too, so it is looked for first
+        popup = AnyOf(cls.RECONNECT_PROMPT, cls.DOWNLOAD_PROMPT, Confirm.OPTIONS_2, CheckInEvent.BACK)
         if not popup.Wait(max(50, waitMs)):
             return cls.IsHudCovered(waitMs)
+        if popup.matched is cls.RECONNECT_PROMPT:
+            cls.Reconnect()
+            return True
+        if popup.matched is cls.DOWNLOAD_PROMPT:
+            cls.AcceptDownload()
+            return True
         if popup.matched is CheckInEvent.BACK:
             CheckInEvent.Claim()
             return CheckInEvent.Leave()
