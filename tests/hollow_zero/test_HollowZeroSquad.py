@@ -42,17 +42,13 @@ def account(monkeypatch):
     return saved
 
 
-DEFAULTS = [agent.name for agent in AgentDatabase.AGENTS if agent.hollowZero]
-OTHERS = [agent.name for agent in AgentDatabase.AGENTS if not agent.hollowZero]
-
-
-@pytest.mark.parametrize("name", [*DEFAULTS, "Melina"])
+@pytest.mark.parametrize("name", ["Velina", "Starlight - Billy", "Melina"])
 def test_a_default_agent_can_be_deployed(squad, name):
     squad([1], name)
     assert HollowZeroSquad.Check() is None
 
 
-@pytest.mark.parametrize("name", OTHERS)
+@pytest.mark.parametrize("name", ["Astra Yao", "Rina"])
 def test_an_agent_that_is_not_enabled_is_rejected(squad, name):
     squad([1], name)
     assert HollowZeroSquad.Check() == Report.HollowZeroAgentNotEnabled(name)

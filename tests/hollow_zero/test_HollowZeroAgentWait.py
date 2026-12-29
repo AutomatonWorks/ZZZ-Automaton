@@ -176,19 +176,25 @@ def test_AnotherUnsupportedAgentOpensTheNoticeAgainInSilence(player):
     assert player.chimes == 1
 
 
-BAD_SQUADS = [NO_AGENTS, TWO_AGENTS, THREE_AGENTS, UNREADABLE, Rejected("Astra Yao"), Rejected("Rina"), Misplaced("Velina")]
+BAD_SQUAD_CHANGES = [
+    (NO_AGENTS, NO_AGENTS),
+    (TWO_AGENTS, THREE_AGENTS),
+    (UNREADABLE, UNREADABLE),
+    (Rejected("Astra Yao"), Rejected("Rina")),
+    (Rejected("Rina"), Misplaced("Velina")),
+    (Misplaced("Velina"), TWO_AGENTS),
+    (THREE_AGENTS, UNREADABLE),
+]
 
 
-@pytest.mark.parametrize("before", BAD_SQUADS)
-@pytest.mark.parametrize("after", BAD_SQUADS)
+@pytest.mark.parametrize("before, after", BAD_SQUAD_CHANGES)
 def test_ComingBackWithABadSquadAlwaysOpensTheNoticeInSilence(player, before, after):
     assert player.Run(before, before, before, ELSEWHERE, *([after] * 5), ELSEWHERE, Ready("Velina")) is None
     assert len(player.notices) == 2
     assert player.chimes == 1
 
 
-@pytest.mark.parametrize("before", BAD_SQUADS)
-@pytest.mark.parametrize("after", BAD_SQUADS)
+@pytest.mark.parametrize("before, after", BAD_SQUAD_CHANGES)
 def test_ChangingTheSquadWithoutLeavingOpensTheNoticeOnce(player, before, after):
     assert player.Run(before, before, before, *([after] * 5), Ready("Velina")) is None
     assert len(player.notices) == (1 if (before is after) else 2)

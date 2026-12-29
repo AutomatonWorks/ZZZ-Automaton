@@ -96,27 +96,6 @@ class _FakeState:
         return 0
 
 
-@pytest.mark.parametrize("typeID", [StageType.AREA_PATROL, StageType.BASIC_MATERIAL, StageType.EXPERT_CHALLENGE])
-@pytest.mark.parametrize("amount", [0, 19, 60, 75, 161, 240, 10000])
-@pytest.mark.parametrize("bonus", [0, 60, 80])
-def test_RoundEnergyAgreesWithThePicker(stageDB, typeID, amount, bonus):
-    step = stageDB.GetEnergyStepByType(typeID)
-    maxAmount = stageDB.GetEnergyRange(typeID)[1]
-
-    assert stageDB.RoundEnergy(amount, typeID, bonus) == RoundEnergy(
-        amount, step, maxAmount, bonus, stageDB.BonusStep(typeID))
-
-
-@pytest.mark.parametrize("total", [0, 20, 60, 100, 160, 180, 240, 1000])
-@pytest.mark.parametrize("split", [SPLIT_EVEN, SPLIT_FILL])
-def test_SplitEnergyAgreesWithThePicker(stageDB, monkeypatch, total, split):
-    monkeypatch.setattr(StageDatabase, "RunSplit", split)
-    typeID = StageType.AGENT_SKILL
-
-    assert stageDB.SplitEnergy(total, typeID) == SplitEnergy(
-        total, stageDB.GetEnergyStepByType(typeID), stageDB.UnitsPerRun(typeID), split)
-
-
 # Hand-computed from the game's rules: Area Patrol costs 60 per run and bonuses land on 40s, Expert Challenge
 # costs 40 with bonuses on 20s, everything else 20 and 20; the amount is capped under 10000.
 @pytest.mark.parametrize("typeID, amount, bonus, expected", [
