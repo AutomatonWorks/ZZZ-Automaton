@@ -86,7 +86,8 @@ class LauncherSuites(LauncherCore):
         gameState.SetStageID(stageID)
 
         # Enter the game
-        PresetNotice.Show(sTypeID, stageID, everything=(not withEndScreen))
+        if not LauncherCore.accountVerified:
+            PresetNotice.Show(sTypeID, stageID, everything=(not withEndScreen))
         if not cls.EnterGameOrEnd():
             return None
 
@@ -109,6 +110,12 @@ class LauncherSuites(LauncherCore):
         if not cls.EnterGameOrEnd():
             return
         HollowZero.Run()
+
+    # The card of the active account's preset run, for an all accounts run that shows it before the login.
+    @staticmethod
+    def ShowPresetCard() -> None:
+        sTypeID, stageID = PresetStageIDs()
+        PresetNotice.Show(sTypeID, stageID, everything=True)
 
     # PlayGameDailiesEnergyPreset, then Hollow Zero and the outposts.
     @classmethod

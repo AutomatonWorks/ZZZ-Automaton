@@ -319,6 +319,8 @@ class Lang_en:
         "launch_mode.outposts.tip": "Starts ZZZ, logs in and runs your Outpost commissions.",
         "launch_mode.hollow_zero.label": "Do HZ Withered Domain",
         "launch_mode.hollow_zero.tip": "Starts ZZZ, logs in and runs Hollow Zero until this week's rewards are all claimed.",
+        "launch_mode.everything_all.label": "Do everything for all",
+        "launch_mode.everything_all.tip": "Asks which accounts to play, then does everything on each one with its own settings.",
         "launch_mode.dailies_energy.label": "Do dailies and battery",
         "launch_mode.dailies_energy.tip": "Starts ZZZ, logs in, does your dailies, then uses all battery.",
         "launch_mode.everything.label": "Do everything",

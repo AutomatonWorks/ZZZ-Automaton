@@ -145,3 +145,10 @@ def test_AManagerRunLeavesTheEndActionToTheManager(board, monkeypatch):
     monkeypatch.setattr(RemoteRuns, "IsRemoteRun", classmethod(lambda cls: True))
     OutpostSuite.Run()
     assert board.actions == []
+
+
+@pytest.mark.parametrize(("accountFollows", "actions"), [(False, [SUSPEND_PC]), (True, [])])
+def test_TheEndActionWaitsForTheLastAccount(board, monkeypatch, accountFollows, actions):
+    monkeypatch.setattr(RemoteRuns, "accountFollows", accountFollows)
+    OutpostSuite.Run()
+    assert board.actions == actions

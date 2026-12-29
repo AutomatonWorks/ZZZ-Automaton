@@ -314,6 +314,8 @@ class Lang_de:
         "launch_mode.outposts.tip": "Startet ZZZ, meldet dich an und erledigt deine Outpost-Aufträge.",
         "launch_mode.hollow_zero.label": "Verwelkte Stadt",
         "launch_mode.hollow_zero.tip": "Startet ZZZ, meldet dich an und spielt die Höhle Null, bis alle Belohnungen dieser Woche abgeholt sind.",
+        "launch_mode.everything_all.label": "Alles für alle erledigen",
+        "launch_mode.everything_all.tip": "Fragt, welche Konten gespielt werden, und erledigt dann auf jedem alles mit dessen eigenen Einstellungen.",
         "launch_mode.dailies_energy.label": "Tägliches und Batterie",
         "launch_mode.dailies_energy.tip": "Startet ZZZ, meldet dich an, erledigt Tägliches und verbraucht dann die gesamte Batterie.",
         "launch_mode.everything.label": "Alles erledigen",

@@ -172,6 +172,8 @@ class OutpostSuite:
         GlobalReport.EndReport()
         if RemoteRuns.IsRemoteRun():
             Logger.Log("Outpost end action skipped: the manager's finish action applies", LogLevel.INFO)
+        elif RemoteRuns.IsFollowed():
+            Logger.Log("Outpost end action skipped: another account follows", LogLevel.INFO)
         elif not DryRun.Skip("the outposts end action"):
             RunEndAction(self.endAction)
 

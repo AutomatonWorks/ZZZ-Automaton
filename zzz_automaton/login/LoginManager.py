@@ -147,6 +147,7 @@ class LoginManager(LoginCore):
         cls.OpenMoreFeatures()
         cls.FindLogOutButton()
         cls.AcceptConfirmPopup()
+        cls.LeftWorld()
         IsInScreen(cls.COGWHEEL, 20000)
 
     # The bottom bar slides in after the menu's back button: scan for More again until its menu opens.

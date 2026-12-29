@@ -66,7 +66,8 @@ CONF = IniFile(
                       dailies_energy - Do dailies and battery
                       outposts - Do outpost
                       hollow_zero - Do HZ Withered Domain
-                      everything - Do everything"""),
+                      everything - Do everything
+                      everything_all - Do everything for all"""),
             Key("show_report", 1, "Show a report at the end of a macro to see what it has done"),
             *OverlayKeys(),
             *TeamHoverKeys(),

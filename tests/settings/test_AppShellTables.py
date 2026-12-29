@@ -31,6 +31,11 @@ def test_LaunchOptionTablesFollowTheMenuOrder():
         LaunchOption.DAILIES_ENERGY, LaunchOption.EVERYTHING]
 
 
+def test_TheManagerIsNotOfferedTheModeThatAsksForAccounts():
+    assert LaunchOption.EVERYTHING_ALL in LaunchOption.BUTTONS
+    assert LaunchOption.EVERYTHING_ALL not in [mode["key"] for mode in LaunchOption.ManifestJson()]
+
+
 def test_ManifestTablesListTheLaunchModesAndMacros():
     assert LaunchOption.ManifestJson()[0] == {"key": "open_game", "label": "Open the game",
                                               "needs_stage": False, "ends_in_game": True}

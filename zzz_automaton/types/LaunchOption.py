@@ -33,6 +33,7 @@ class LaunchOption(LaunchOptionCore):
     OUTPOST = "outposts"
     HOLLOW_ZERO = "hollow_zero"
     EVERYTHING = "everything"
+    EVERYTHING_ALL = "everything_all"
 
     # key -> {label, tip, ...}, fields described in LaunchOptionCore. Order here is the launch menu order.
     BUTTONS = {
@@ -48,6 +49,8 @@ class LaunchOption(LaunchOptionCore):
         HOLLOW_ZERO: {"label": _Label(HOLLOW_ZERO), "lock": Lock.HOLLOW_ZERO,
             "tip": _Tip(HOLLOW_ZERO)},
         EVERYTHING: {"needsStage": True, "label": _Label(EVERYTHING), "tip": _StageTip(EVERYTHING)},
+        EVERYTHING_ALL: {"needsGui": True, "label": _Label(EVERYTHING_ALL),
+            "tip": _Tip(EVERYTHING_ALL)},
     }
 
     @staticmethod
