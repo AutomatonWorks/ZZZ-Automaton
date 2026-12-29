@@ -23,6 +23,7 @@ from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 # =======================================
 
 class LauncherSuites(LauncherCore):
+    LAUNCH_QUIET_MS = 15000
 
     @classmethod
     def InGameScreen(cls):
