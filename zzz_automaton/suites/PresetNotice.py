@@ -39,7 +39,7 @@ class PresetNotice:
             events=Reminder.CardEvents(),
         ))
 
-    # Empty while the account has no team set, the run stops on that by itself
+    # Empty while the account has no team set, the run skips its fights then
     @staticmethod
     def _Portraits(typeID: int, stageID: int) -> tuple[str, ...]:
         teamID = StageTeams.TeamFor(typeID, stageID)
@@ -70,7 +70,7 @@ class PresetNotice:
         steps = []
         if EverythingSteps.HasHollowZero():
             steps.append(Locale.Get("report.hollow_zero"))
-        if EverythingSteps.HasOutposts():
+        if EverythingSteps.HasOutposts() and BattleMaster.HasTeam(BattleMaster.PRESET):
             steps.append(Locale.Get("report.outposts"))
         return steps
 

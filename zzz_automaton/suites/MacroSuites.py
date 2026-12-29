@@ -17,6 +17,7 @@ from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
 from zzz_automaton.battle.modes.VRTraining import VRTraining
+from zzz_automaton.battle.team_selection.StageTeams import StageTeams
 from zzz_automaton.Constants import (
     BatteryDefaults,
     Coffee,
@@ -125,6 +126,15 @@ class MacroSuites:
 
         Logger.Log("----------------------------Finished DoDailies!----------------------------", LogLevel.DEBUG)
 
+    # False when neither the stage nor the account has a team: the run goes on without the fight
+    @staticmethod
+    def _HasTeamFor(typeID: int, stageID: int) -> bool:
+        if BattleMaster.HasTeam(StageTeams.TeamFor(typeID, stageID)):
+            return True
+        Logger.Log("No team for the selected stage, skipping the combat.", LogLevel.INFO)
+        GlobalReport.AddItem("nothing", Report.COMBAT, Report.NO_TEAM)
+        return False
+
     @staticmethod
     def _ClaimAfterCombat() -> None:
         StatusOverlay.Step(Locale.Get("step.ridu_weekly"))
@@ -188,11 +198,12 @@ class MacroSuites:
             Mail.ClaimAllMail()
 
             # Combat (CombatSim or Area Patrol)
-            StatusOverlay.Step(Locale.Get("step.combat"))
-            OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
-            Compendium.ClickOnTrainingTab()
-            StageSelect.OrchestratorUntilExhausted()
-            BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
+            if MacroSuites._HasTeamFor(sTypeID, stageID):
+                StatusOverlay.Step(Locale.Get("step.combat"))
+                OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
+                Compendium.ClickOnTrainingTab()
+                StageSelect.OrchestratorUntilExhausted()
+                BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
             # Post Combat
             MacroSuites._ClaimAfterCombat()
@@ -318,16 +329,17 @@ class MacroSuites:
                 StatusOverlay.Step(Locale.Get("step.mail"))
                 Mail.ClaimAllMail()
 
-                # Combat
-                StatusOverlay.Step(Locale.Get("step.combat"))
-                TrainingTarget.Toggle(False)
-                StageSelect.Orchestrator()
-                BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
+                if MacroSuites._HasTeamFor(int(gameState.GetStageTypeID()), int(gameState.GetStageID())):
+                    # Combat
+                    StatusOverlay.Step(Locale.Get("step.combat"))
+                    TrainingTarget.Toggle(False)
+                    StageSelect.Orchestrator()
+                    BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
-                # Post Combat - TrainingTarget
-                StatusOverlay.Step(Locale.Get("step.training_target"))
-                TrainingTarget.Toggle(True)
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+                    # Post Combat - TrainingTarget
+                    StatusOverlay.Step(Locale.Get("step.training_target"))
+                    TrainingTarget.Toggle(True)
+                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - NotoHunt rewards
                 StatusOverlay.Step(Locale.Get("step.notorious_hunt_rewards"))

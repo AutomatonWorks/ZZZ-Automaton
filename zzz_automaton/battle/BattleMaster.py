@@ -169,6 +169,13 @@ class BattleMaster:
     def SelectTeam(cls, teamID) -> None:
         AccountSettings.Write(teamID, cls.DEFAULT_TEAM_KEY)
 
+    # A team without a preset slot counts as none: LoadPreset would wait on an alert nobody may be there to close
+    @classmethod
+    def HasTeam(cls, teamID) -> bool:
+        if teamID not in cls.PRESET_KEYS:
+            return False
+        return IniValidator.ValidateNumberOption(AccountSettings.Read(cls.PRESET_KEYS[teamID]), 99) > 0
+
     @classmethod
     def LoadPreset(cls, teamID):
         Logger.Log("+=+=+ LoadPreset +=+=+", LogLevel.DEBUG)

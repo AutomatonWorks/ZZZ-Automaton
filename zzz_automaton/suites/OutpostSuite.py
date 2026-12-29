@@ -10,6 +10,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep
+from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.OutpostRewards import OutpostRewards
 from zzz_automaton.ui_navigation.Outposts import Outposts
@@ -66,6 +67,13 @@ class OutpostSuite:
         if locked:
             Logger.Log("Outpost weekly cap already reached, nothing to do until the weekly reset.", LogLevel.INFO)
             self._EndWithoutFarming("locked", Report.OUTPOSTS_LOCKED)
+            return
+
+        if not BattleMaster.HasTeam(BattleMaster.PRESET):
+            Logger.Log("No default team on this account, skipping the outposts.", LogLevel.INFO)
+            GlobalReport.AddItem("nothing", Report.OUTPOSTS, Report.NO_TEAM)
+            self.rewards.AddToReport()
+            self._Close()
             return
 
         Outposts.OpenIntelBoard()

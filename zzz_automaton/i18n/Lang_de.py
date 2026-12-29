@@ -398,6 +398,7 @@ class Lang_de:
         "report.bp_tab_not_opened": "einer der Tabs hat sich nicht geöffnet",
         "report.endgame_not_opened": "die Seite im Kompendium hat sich nicht geöffnet",
         "report.temple_unavailable": "auf diesem Konto noch nicht verfügbar: Die automatische Tempelverwaltung wurde ausgeschaltet",
+        "report.no_team": "übersprungen, kein Team ausgewählt",
         "report.hollow_zero_capped": "Wochenbelohnungen abgeholt",
         "report.hollow_zero_not_cleared": "Zone 1 auf 2500 ist nicht abgeschlossen und der Schnellabschluss hat nicht geklappt (keine Service Card?)",
         "report.hollow_zero_not_one_agent": "wähle nur einen Agenten im Team der Verwelkten Stadt",

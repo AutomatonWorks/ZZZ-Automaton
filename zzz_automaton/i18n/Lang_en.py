@@ -403,6 +403,7 @@ class Lang_en:
         "report.bp_tab_not_opened": "one of its tabs did not open",
         "report.endgame_not_opened": "its compendium page did not open",
         "report.temple_unavailable": "not available yet on this account: Auto Temple administration was turned off",
+        "report.no_team": "skipped, no team selected",
         "report.hollow_zero_capped": "weekly rewards claimed",
         "report.hollow_zero_not_cleared": "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)",
         "report.hollow_zero_not_one_agent": "select only one agent in the Withered Domain squad",

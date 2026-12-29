@@ -20,6 +20,7 @@ from zzz_automaton.utils.calendar.Bounty import Bounty
 
 HOUR = 3600
 DAY = 86400
+WITH_TEAM = {BattleMaster.DEFAULT_TEAM_KEY: str(Team.MIYABI), BattleMaster.PRESET_KEYS[Team.MIYABI]: "1"}
 
 
 @pytest.fixture
@@ -95,9 +96,10 @@ def test_AFollowedRunHasNoEndScreen(settings, monkeypatch):
     ({}, [("Afterwards", "Hollow Zero, Outposts")]),
     ({"HollowZeroEnabled": "0"}, [("Afterwards", "Outposts")]),
     ({"OutpostsEnabled": "0"}, [("Afterwards", "Hollow Zero")]),
+    ({BattleMaster.DEFAULT_TEAM_KEY: "0"}, [("Afterwards", "Hollow Zero")]),
     ({"HollowZeroEnabled": "0", "OutpostsEnabled": "0"}, [])])
 def test_EverythingSaysWhatComesAfterwards(settings, monkeypatch, changes, afterwards):
-    settings.update(changes)
+    settings.update(WITH_TEAM | changes)
     assert Infos(Shown(monkeypatch, everything=True))[2:] == afterwards
 
 

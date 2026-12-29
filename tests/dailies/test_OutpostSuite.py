@@ -42,6 +42,7 @@ def board(monkeypatch):
     monkeypatch.setattr(module, "StatusOverlay", SimpleNamespace(Step=lambda text: None, SetLock=lambda text: None))
     monkeypatch.setattr(module, "AccountSettings", SimpleNamespace(Read=lambda key, default=None: game.settings.get(key, default)))
     monkeypatch.setattr(module, "Sleep", lambda ms: None)
+    monkeypatch.setattr(module, "BattleMaster", SimpleNamespace(PRESET=1, HasTeam=lambda teamID: True))
     monkeypatch.setattr(module, "BackToScreen", lambda *args: game.events.append("leave"))
     monkeypatch.setattr(module, "RunEndAction", game.actions.append)
     for name, result in (("OpenIntelBoard", None), ("OpenAndFilterIntelBoard", True), ("ResetCommissions", None),
@@ -100,6 +101,15 @@ def test_AHeldWeeklyLockOnlyClaims(board, monkeypatch):
     assert board.events == ["claim", "leave"]
     assert board.items == [("locked", Report.OUTPOSTS, Report.OUTPOSTS_LOCKED)]
     assert board.actions == []
+
+
+def test_WithoutATeamItOnlyClaims(board, monkeypatch):
+    board.outcomes = [Outcome.CLAIMED]
+    monkeypatch.setattr(module.BattleMaster, "HasTeam", lambda teamID: False)
+    OutpostSuite.Run()
+    assert board.events == ["claim", "leave"]
+    assert board.items == [("nothing", Report.OUTPOSTS, Report.NO_TEAM)]
+    assert board.actions == [SUSPEND_PC]
 
 
 def test_TurnedOffCommissionsOnlyEndTheRun(board):

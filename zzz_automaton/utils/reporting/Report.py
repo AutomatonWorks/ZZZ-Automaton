@@ -44,6 +44,7 @@ class Report(ReportCore):
     BP_TAB_NOT_OPENED = LocaleText("report.bp_tab_not_opened")
     ENDGAME_NOT_OPENED = LocaleText("report.endgame_not_opened")
     TEMPLE_UNAVAILABLE = LocaleText("report.temple_unavailable")
+    NO_TEAM = LocaleText("report.no_team")
     HOLLOW_ZERO_CAPPED = LocaleText("report.hollow_zero_capped")
     HOLLOW_ZERO_NOT_CLEARED = LocaleText("report.hollow_zero_not_cleared")
     HOLLOW_ZERO_NOT_ONE_AGENT = LocaleText("report.hollow_zero_not_one_agent")
