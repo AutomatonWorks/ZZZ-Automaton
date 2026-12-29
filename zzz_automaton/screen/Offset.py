@@ -123,6 +123,11 @@ class Offset:
         Resolution.FHD: 45,
         Resolution.QHD: 60
     })
+    # --- Login events ----------------------------------------------------------------
+    CHECK_IN_CARD_WIDTH = OffsetDef({
+        Resolution.FHD: 212,
+        Resolution.QHD: 283
+    })
     # Residual screen-width correction (pre-new-system legacy - to be removed)
     SCREEN_RATIO = OffsetDef({
         Resolution.FHD: 65,

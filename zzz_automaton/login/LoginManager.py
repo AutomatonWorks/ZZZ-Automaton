@@ -1,4 +1,4 @@
-from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, ResolveClickCoords, SendKey, SendKeyUntil
+from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, ResolveClickCoords, SendKeyUntil
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.input.GameInput import MouseMove
 from automaton_commons.screen.navigation.ScreenNav import UI_TIMEOUT_MS, IsInScreen, WaitGone
@@ -8,6 +8,7 @@ from automaton_commons.utils.login.LoginCore import LoginCore
 from yorha import Sleep, TickCount
 from yorha.vision.PixelGroup import AllOf, AnyOf
 from zzz_automaton.Constants import Vector
+from zzz_automaton.login.CheckInEvent import CheckInEvent
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm, FindAndClick, GetMoreFeaturesMenu
@@ -239,17 +240,33 @@ class LoginManager(LoginCore):
             Click(cls.VCR)
         return True
 
+    # An event that opened since the last look may have a reward: the click could close it unclaimed
     @classmethod
     def AdvanceLogin(cls):
-        Click(cls.VCR)
+        if not CheckInEvent.BACK.Wait(1):
+            Click(cls.VCR)
 
     # A game closed mid-combat or mid Hollow Zero reopens asking to go back to it: always no. During login it is the
     # only Cancel + Confirm popup with the green Confirm (update, maintenance and account switch use 0xB0D700).
     @classmethod
     def AnswerWorldPopup(cls, waitMs):
-        if not Confirm.CancelOptions2(max(50, waitMs)):
+        popup = AnyOf(Confirm.OPTIONS_2, CheckInEvent.BACK)
+        if not popup.Wait(max(50, waitMs)):
+            return cls.IsHudCovered(waitMs)
+        if popup.matched is CheckInEvent.BACK:
+            CheckInEvent.Claim()
+            return CheckInEvent.Leave()
+        if not Confirm.CancelOptions2():
             return False
         Logger.Log("Declined the prompt to resume the last fight", LogLevel.INFO)
+        return True
+
+    # The HUD was seen, but a screen we do not know opened over it: the login goes on clicking until it is back
+    @classmethod
+    def IsHudCovered(cls, waitMs) -> bool:
+        if (waitMs <= 0) or cls.InGameScreen().Wait(1):
+            return False
+        Logger.Log("Something opened over the game after login", LogLevel.DEBUG)
         return True
 
     # For when an update occurs that has to be confirmed
@@ -258,10 +275,3 @@ class LoginManager(LoginCore):
         if cls.UPDATE_GAME.Wait(50):
             Sleep(50)
             Click(cls.UPDATE_GAME)
-
-    # Skip Boopon or Pull Events
-    @classmethod
-    def DismissEventPopup(cls):
-        if Back.NORMAL.Wait(100):
-            SendKey("Esc")
-            Sleep(500)
