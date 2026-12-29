@@ -9,6 +9,8 @@ __pycache__/
 *.sav
 *.bak
 *.log
+# pictures of the UID that the account check could not read or did not know
+/uid_*.png
 .logs/
 logs/
 Locks.json
