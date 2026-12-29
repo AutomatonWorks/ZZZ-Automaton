@@ -377,7 +377,7 @@ class Lang_de:
         "report.ridu": "Ridu-Wochenlog",
         "report.notohunt": "Belohnungen der Notorischen Jagd",
         "report.shiyu_defense": "Belohnungen der Shiyu-Verteidigung",
-        "report.deadly_assault": "Belohnungen von Gefährlicher Überfall",
+        "report.deadly_assault": "Belohnungen: Gefährlicher Überfall",
         "report.hollow_zero": "Höhle Null",
         "report.outposts": "Outposts",
         "report.outpost_rewards": "Outpost-Belohnungen",
