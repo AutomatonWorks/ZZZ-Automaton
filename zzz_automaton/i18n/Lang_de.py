@@ -10,8 +10,6 @@ class Lang_de:
         "ocr.compendium_go": "Fortfahren",
         "ocr.dont_show_again": "Nicht mehr zeigen",
         "ocr.confirm": "Bestätigen",
-        "ocr.outpost_cap_limit": "Erhaltslimit",
-        "ocr.outpost_cap_weekly": "Limit des Zyklus",
         "ocr.refill_subtitle_bbc": "gleiche Menge",
         "ocr.refill_subtitle_eb": "nach der Verwendung",
         "ocr.refill_title_bbc": "Reserve-Batterieladung",

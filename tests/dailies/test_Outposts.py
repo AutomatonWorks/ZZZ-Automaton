@@ -1,9 +1,11 @@
+from types import SimpleNamespace
+
 import pytest
 
-from automaton_commons.i18n import Locale as LocaleModule
-from automaton_commons.i18n.Locale import Locale
+from automaton_commons.screen.capture import LibScreen
+from automaton_commons.screen.resolution import ResolutionProfiles
+from automaton_commons.types import PixelDef as PixelDefModule
 from automaton_commons.utils.diagnostics.Logger import Logger
-from zzz_automaton.i18n.Lang_en import Lang_en
 from zzz_automaton.ui_navigation import Outposts as OutpostsModule
 from zzz_automaton.ui_navigation.Outposts import Outposts
 
@@ -130,13 +132,25 @@ def test_JoinedOutpostsGetFiltered(board, monkeypatch):
     assert Outposts.State.EC_FILTER is States.ENABLED
 
 
-def test_WeeklyCapPopupTextSetsTheCap(board, monkeypatch):
-    monkeypatch.setattr(LocaleModule, "Lang_en", Lang_en)
-    monkeypatch.setattr(Locale, "Lang", classmethod(lambda cls: "en"))
-    monkeypatch.setattr(OutpostsModule, "GetGameClientSize", lambda: [3440, 1440])
-    monkeypatch.setattr(OutpostsModule, "GetGameClientOrigin", lambda: [0, 0])
-    monkeypatch.setattr(Outposts.Commission.CAP_TEXT, "GetCoords", lambda: [224, 695])
-    monkeypatch.setattr(OutpostsModule.LibOCR, "ReadText", staticmethod(lambda x, y, w, h, scales=None: "Weekly acquisition limit reached"))
+@pytest.mark.parametrize("popup,red,capped", [(True, True, True), (True, False, False), (False, True, False)])
+def test_OnlyRedTextInThePopupSetsTheCap(board, monkeypatch, popup, red, capped):
+    keys = []
+    monkeypatch.setattr(OutpostsModule, "SendKey", keys.append)
+    monkeypatch.setattr(OutpostsModule, "Confirm", SimpleNamespace(DEFAULT=SimpleNamespace(Wait=lambda *_: popup)))
+    monkeypatch.setattr(Outposts.Commission, "CAP_TEXT", SimpleNamespace(Wait=lambda *_: red))
 
-    assert Outposts.ReadWeeklyCap()
-    assert Outposts.State.WEEKLY_CAPPED is True
+    assert Outposts.DismissWeeklyCapPopup() is capped
+    assert Outposts.State.WEEKLY_CAPPED is capped
+    assert keys == (["Esc"] if capped else [])
+
+
+# The German text runs from 1056 px left of the centre to 914 px right of it at 1440p, with the limit at its end
+@pytest.mark.parametrize(("width", "height"), [(3440, 1440), (2560, 1440), (2560, 1080), (1920, 1080)])
+def test_TheWholeWeeklyCapTextIsSearched(host, monkeypatch, width, height):
+    for module in (LibScreen, PixelDefModule, ResolutionProfiles):
+        monkeypatch.setattr(module, "GetGameClientSize", lambda: [width, height])
+    area = Outposts.Commission.CAP_TEXT.Get()
+    left, right = area.GetTopLeftCoords()[0], area.GetBottomRightCoords()[0]
+    scale = height / 1440
+    assert 0 <= left <= ((width / 2) - (1056 * scale))
+    assert ((width / 2) + (914 * scale)) <= right <= width

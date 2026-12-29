@@ -8,8 +8,6 @@ class Lang_en:
         "ocr.compendium_go": "Go",
         "ocr.dont_show_again": "Don't show again",
         "ocr.confirm": "Confirm",
-        "ocr.outpost_cap_limit": "Acquisition limit",
-        "ocr.outpost_cap_weekly": "Weekly acq",
         "ocr.refill_subtitle_bbc": "extract backup",
         "ocr.refill_subtitle_eb": "use to restore",
         "ocr.refill_title_bbc": "backup battery",

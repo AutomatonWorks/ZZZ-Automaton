@@ -1,7 +1,6 @@
 import traceback
 from types import SimpleNamespace
 
-from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import AddOffset, Click, GetColor, GridCell, SendKey
 from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.capture.LibOCR import LibOCR
@@ -120,13 +119,13 @@ class Outposts:
         # OCR area under NAME, as fractions of the client height (900x50 px at 1440p)
         NAME_OCR_WIDTH_RATIO = 900 / 1440
         NAME_OCR_HEIGHT_RATIO = 50 / 1440
-        # Body text of the "Delegated Commission Complete" popup, width and height are fractions of the client height
-        CAP_TEXT = PixelDef("", Position.C, AspectRatio.U, "Commission.CAP_TEXT", {
-            Resolution.FHD: [168, 521, Offset.NONE],
-            Resolution.QHD: [224, 695, Offset.NONE]
+        # The "Delegated Commission Complete" popup writes the weekly limit in this red, and nothing else
+        CAP_TEXT = PixelDef("0xCF4029", Position.C, AspectRatio.U, "Commission.CAP_TEXT", {
+            Resolution.FHD: [470, 521, 2036, 582, Offset.NONE],
+            Resolution.QHD: [640, 695, 2728, 776, Offset.NONE]
         })
-        CAP_TEXT_WIDTH_RATIO = 1.45
-        CAP_TEXT_HEIGHT_RATIO = 0.056
+        CAP_TEXT_VARIATION = 15
+        CAP_TEXT_WAIT_MS = 500
         CAP_POPUP_WAIT_MS = 800
         ACCEPT_POPUP_WAIT_MS = 400
         EXPIRE_POPUP_WAIT_MS = 800
@@ -452,19 +451,11 @@ class Outposts:
         Logger.Log("+=+=+ CreateDefaultStage +=+=+", LogLevel.DEBUG)
         return stageDB.GetNotFound()
 
-    # The popup that appears once the 1000 weekly points are reached. Sets State.WEEKLY_CAPPED.
+    # Only with the popup up. True once the 1000 weekly points are reached, which sets State.WEEKLY_CAPPED.
     @classmethod
     def ReadWeeklyCap(cls):
         Logger.Log("+=+=+ ReadWeeklyCap +=+=+", LogLevel.DEBUG)
-        size = GetGameClientSize()
-        origin = GetGameClientOrigin()
-        pos = cls.Commission.CAP_TEXT.GetCoords()
-        w = int((size[1] * cls.Commission.CAP_TEXT_WIDTH_RATIO) + 0.5)
-        h = int((size[1] * cls.Commission.CAP_TEXT_HEIGHT_RATIO) + 0.5)
-
-        normalized = LibOCR.NormalizeName(LibOCR.ReadText(origin[0] + pos[0], origin[1] + pos[1], w, h))
-        capped = (LibOCR.NormalizeName(Locale.GameText("ocr.outpost_cap_limit")) in normalized) \
-            or (LibOCR.NormalizeName(Locale.GameText("ocr.outpost_cap_weekly")) in normalized)
+        capped = bool(cls.Commission.CAP_TEXT.Wait(cls.Commission.CAP_TEXT_WAIT_MS, cls.Commission.CAP_TEXT_VARIATION))
         if capped:
             Logger.Log("Weekly acquisition limit popup detected.", LogLevel.INFO)
             cls.State.WEEKLY_CAPPED = True
