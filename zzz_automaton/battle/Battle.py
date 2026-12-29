@@ -132,16 +132,3 @@ class Battle(LibBattle):
                     # stop after completing the battle
                     return -1
             # TODO figure out what happens when you die in the tower
-            # kiaStatus = PostBattle.killed_in_action()
-            # if kiaStatus == CombatStatus.KIA_RETRY:
-            #     battling = False
-            #     currentlyLocked = False
-            #     # Continue after death. NH have 3 rewind chances
-            #     cls.do_farming(selectedTypeID, totalRuns, currentRun)
-            # elif kiaStatus == CombatStatus.KIA_GIVE_UP:
-            #     battling = False
-            #     currentlyLocked = False
-            #     GlobalReport.add(Report.DEATH currentRun)
-            #     PostBattle.end_battle(currentRun, currentRun)
-            #     # stop after dying 3 times
-            #     return 2

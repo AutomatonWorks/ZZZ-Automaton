@@ -149,18 +149,14 @@ class Waifei:
         Logger.Log("----> ManageTemple Start", LogLevel.DEBUG)
 
         try:
-            # cls._teleport_to_temple()
-
             # If you are in the Auto-Manage screen you are either ready to claim or about to force a refresh
             Logger.Log("- Entered Auto-Manage screen", LogLevel.DEBUG)
             if not Back.WaitForBackNormalButton(60000):
                 raise RuntimeError("Temple auto-manage screen did not open")
 
-            # autoManage := this.Temple.AUTO_MANAGE.wait(207)
             if cls.Temple.BUSINESS_POLICY.Wait(207):
                 Click(cls.Temple.BUSINESS_POLICY, 350)
 
-            # if autoManage {
             DryRun.End("stop, claim and restart the temple management cycle", cls.Temple.START_STOP)
             Logger.Log("- Clicking Start|Stop Auto-Manage regardless of status", LogLevel.DEBUG)
             Click(cls.Temple.START_STOP, 100)
@@ -175,22 +171,6 @@ class Waifei:
             Click(cls.Temple.START_STOP, 500)
             GlobalReport.AddItem("done", Report.TEMPLE)
             Lock.UpdateLock(Lock.TEMPLE)
-            # }
-            # if you are not, that means you didn't start to auto manage yet.
-            # else {
-            #     Logger.Log("- There is no auto-managing going on", LogLevel.DEBUG)
-            #     ; if Back.NORMAL.wait(1012) {
-            #     Click(this.Temple.BUSINESS_POLICY, 350)
-            #     ; if this.Temple.BusinessLog.wait(704) {
-            #     ;     Click(this.Temple.AutoManage, 100)
-            #     ; }
-            #     if this.Temple.AUTO_MANAGE.wait(503) {
-            #         Logger.Log("- Starting new Management Cycle", LogLevel.DEBUG)
-            #         Click(this.Temple.START_STOP, 400)
-            #     }
-            #     GlobalReport.Add(Report.TEMPLE Report.DONE)
-            #     Lock.UpdateLock(Lock.TEMPLE)
-            # }
             BackToScreen(Game.PHONE_CIRCLE, 4, 900, 0)  # end in game
 
             Logger.Log("<---- ManageTemple End", LogLevel.DEBUG)
@@ -207,7 +187,7 @@ class Waifei:
             GlobalReport.AddError(e)
             GlobalReport.EndReport()
 
-    # Dead code: the only call (in ManageTemple) is commented out
+    # Dead code: nothing calls it
     @classmethod
     def _TeleportToTemple(cls):
         Logger.Log("----> TeleportToTemple Start", LogLevel.DEBUG)
