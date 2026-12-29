@@ -29,6 +29,17 @@ def test_OutpostLockDisablesRunsAndAction(qapp, tmp_path):
     assert editor._controls[f"Account0.{OUTPOST_MAX_KEY}"].isEnabled()
 
 
+def test_TurnedOffCommissionsLeaveTheEndActionToTheLock(qapp, tmp_path):
+    controls = AccountManagerEditor(tmp_path / "Accounts.ini")._controls
+    controls["Account0.OutpostsEnabled"].setChecked(False)
+    assert not controls[f"Account0.{OUTPOST_MAX_KEY}"].isEnabled()
+    assert controls[f"Account0.{OUTPOST_ACTION_KEY}"].isEnabled()
+    controls[f"Account0.{OUTPOST_LOCK_KEY}"].setChecked(True)
+    assert not controls[f"Account0.{OUTPOST_ACTION_KEY}"].isEnabled()
+    controls["Account0.OutpostsEnabled"].setChecked(True)
+    assert not controls[f"Account0.{OUTPOST_MAX_KEY}"].isEnabled()
+
+
 def test_EveryAccountSettingHasAShortTooltip(qapp, tmp_path):
     editor = AccountManagerEditor(tmp_path / "Accounts.ini")
     for name, setting in editor.settings.items():

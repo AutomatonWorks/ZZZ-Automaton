@@ -191,7 +191,9 @@ PRESET_TYPE_KEY = "PresetModeStageTypeID"
 PRESET_STAGE_KEY = "PresetModeStageID"
 PRESET_SKIP_KEY = "PresetModeSkipSelect"
 ACCOUNT_NAME_KEY = "AccountName"
+HOLLOW_ZERO_ENABLED_KEY = "HollowZeroEnabled"
 HOLLOW_ZERO_AGENTS_KEY = "HollowZeroAgents"
+OUTPOSTS_ENABLED_KEY = "OutpostsEnabled"
 OUTPOST_LOCK_KEY = "OutpostLockWeekly"
 OUTPOST_MAX_KEY = "OutpostMaxCommissions"
 OUTPOST_ACTION_KEY = "OutpostEndAction"
@@ -364,12 +366,25 @@ def _RunGroup(At) -> SettingGroup:
 def _HollowZeroAndOutpostsGroup(At) -> SettingGroup:
     newestFirst = [RosterItem(agent.id, agent.gameName, agent.image, agent.rank, agent.hollowZero)
                    for agent in reversed(AgentDatabase.AGENTS)]
+    hollowZeroEnabled = BoolSetting(
+        HOLLOW_ZERO_ENABLED_KEY,
+        At("hollow_zero_enabled.label", "Enable Hollow Zero"),
+        default=ACCOUNTS.Default("Account", HOLLOW_ZERO_ENABLED_KEY),
+        help=At("hollow_zero_enabled.help", "Hollow Zero as part of Do everything."),
+    )
     hollowZeroAgents = RosterSetting(
         HOLLOW_ZERO_AGENTS_KEY,
         At("hollow_zero_agents.label", "Hollow Zero agents"),
         newestFirst,
         default=ACCOUNTS.Default("Account", HOLLOW_ZERO_AGENTS_KEY),
         help=At("hollow_zero_agents.help", "Agents that can do Hollow Zero alone."),
+        enabledBy=HOLLOW_ZERO_ENABLED_KEY,
+    )
+    outpostsEnabled = BoolSetting(
+        OUTPOSTS_ENABLED_KEY,
+        At("outposts_enabled.label", "Enable Commissions"),
+        default=ACCOUNTS.Default("Account", OUTPOSTS_ENABLED_KEY),
+        help=At("outposts_enabled.help", "Outposts as part of Do everything."),
     )
     outpostLock = BoolSetting(
         OUTPOST_LOCK_KEY,
@@ -383,6 +398,7 @@ def _HollowZeroAndOutpostsGroup(At) -> SettingGroup:
         default=ACCOUNTS.Default("Account", OUTPOST_MAX_KEY), min=0, max=999,
         help=At("outpost_max.help", "Commissions per run. 0 = no limit."),
         disabledBy=OUTPOST_LOCK_KEY,
+        enabledBy=OUTPOSTS_ENABLED_KEY,
     )
     outpostAction = ChoiceSetting(
         OUTPOST_ACTION_KEY,
@@ -400,7 +416,7 @@ def _HollowZeroAndOutpostsGroup(At) -> SettingGroup:
     )
     return Group(
         At("group.outposts", "Hollow Zero and Outposts"),
-        [hollowZeroAgents],
-        [outpostMax, outpostAction],
-        [outpostLock],
+        [hollowZeroEnabled, hollowZeroAgents],
+        [outpostsEnabled, outpostMax],
+        [outpostLock, outpostAction],
     )

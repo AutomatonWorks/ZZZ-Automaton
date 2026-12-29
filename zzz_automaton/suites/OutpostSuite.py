@@ -21,19 +21,31 @@ class OutpostSuite:
     def __init__(self) -> None:
         self.lockWeekly = IniValidator.ValidateBool(AccountSettings.Read("OutpostLockWeekly", 0))
         self.maxCommissions = IniValidator.ValidateNumberOption(AccountSettings.Read("OutpostMaxCommissions", 50), 999, 0)
-        self.endAction = IniValidator.ValidateNumberOption(AccountSettings.Read("OutpostEndAction", 0), 4, 0)
+        self.endAction = self.EndAction()
         self.rewards = OutpostRewards()
         self.commissionsDone = 0
         self.weeklyCapped = False
         self.noCommissionsLeft = False
         self.gaveUp = False
 
+    # The weekly lock means nothing happens afterwards, whatever is saved: the account form greys the choice out then
+    @staticmethod
+    def EndAction() -> int:
+        if IniValidator.ValidateBool(AccountSettings.Read("OutpostLockWeekly", 0)):
+            return 0
+        return IniValidator.ValidateNumberOption(AccountSettings.Read("OutpostEndAction", 0), 4, 0)
+
+    # Without commissions only the end of the run is left: end screen, report and end action
     @classmethod
-    def Run(cls) -> None:
+    def Run(cls, withCommissions: bool = True) -> None:
         Logger.Log("--------------------------------OutpostSuite--------------------------------", LogLevel.INFO)
         suite = cls()
         try:
-            suite._Run()
+            if withCommissions:
+                suite._Run()
+            else:
+                Logger.Log("Commissions are turned off for this account.", LogLevel.INFO)
+                suite._Close()
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
@@ -140,6 +152,9 @@ class OutpostSuite:
     def _Finish(self) -> None:
         self.rewards.ClaimPending()
         self._AddToReport()
+        self._Close()
+
+    def _Close(self) -> None:
         # A screen the way back does not know still ends the run, so the end action runs unattended
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)

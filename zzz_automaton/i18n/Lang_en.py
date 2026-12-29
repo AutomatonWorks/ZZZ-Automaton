@@ -50,7 +50,6 @@ class Lang_en:
 
         "notice_card.coffee": "Coffee",
         "notice_card.afterwards": "Afterwards",
-        "notice_card.hollow_zero_outposts": "Hollow Zero, Outposts",
 
 
         # DEDUPE STRINGS!!!!!!!!!!!!!!!!!!!!!!!
@@ -281,6 +280,10 @@ class Lang_en:
         "gui.account_settings.end_screen.option_bag": "Bag",
         "gui.account_settings.end_screen.option_events": "Events",
         "gui.account_settings.end_screen.option_characters": "Characters",
+        "gui.account_settings.hollow_zero_enabled.label": "Enable Hollow Zero",
+        "gui.account_settings.hollow_zero_enabled.help": "Hollow Zero as part of Do everything.",
+        "gui.account_settings.outposts_enabled.label": "Enable Commissions",
+        "gui.account_settings.outposts_enabled.help": "Outposts as part of Do everything.",
         "gui.account_settings.hollow_zero_agents.label": "Hollow Zero agents",
         "gui.account_settings.hollow_zero_agents.help": "Agents that can do Hollow Zero alone.",
         "gui.account_settings.outpost_lock.label": "Lock Outposts at weekly cap",

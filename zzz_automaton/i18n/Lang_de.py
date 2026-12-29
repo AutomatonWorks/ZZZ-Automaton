@@ -66,7 +66,6 @@ class Lang_de:
 
         "notice_card.coffee": "Kaffee",
         "notice_card.afterwards": "Danach",
-        "notice_card.hollow_zero_outposts": "Höhle Null, Outposts",
 
         "gui.host.title": "ZZZ-Automaton (Python GUI)",
 
@@ -276,6 +275,10 @@ class Lang_de:
         "gui.account_settings.end_screen.option_bag": "Lager",
         "gui.account_settings.end_screen.option_events": "Aktionen",
         "gui.account_settings.end_screen.option_characters": "Charaktere",
+        "gui.account_settings.hollow_zero_enabled.label": "Höhle Null aktivieren",
+        "gui.account_settings.hollow_zero_enabled.help": "Höhle Null als Teil von \"Alles erledigen\".",
+        "gui.account_settings.outposts_enabled.label": "Aufträge aktivieren",
+        "gui.account_settings.outposts_enabled.help": "Outposts als Teil von \"Alles erledigen\".",
         "gui.account_settings.hollow_zero_agents.label": "Agenten für Höhle Null",
         "gui.account_settings.hollow_zero_agents.help": "Agenten, die die Höhle Null allein schaffen.",
         "gui.account_settings.outpost_lock.label": "Outposts beim Wochenlimit sperren",

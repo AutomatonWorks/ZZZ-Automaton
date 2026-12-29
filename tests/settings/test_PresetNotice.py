@@ -36,7 +36,6 @@ def settings(host, stageDB, monkeypatch):
     monkeypatch.setattr(PresetNoticeModule, "StageIcon", lambda name: name)
     monkeypatch.setattr(PresetNoticeModule.RemoteRuns, "IsRemoteRun", lambda: False)
     monkeypatch.setattr(PresetNoticeModule.RemoteRuns, "IsFollowed", lambda: False)
-    monkeypatch.setattr(PresetNoticeModule.Lock, "IsLocked", lambda name: False)
     monkeypatch.setattr(StageTeams, "TeamFor", classmethod(lambda cls, typeID, stageID: Team.MIYABI))
     return values
 
@@ -92,17 +91,26 @@ def test_AFollowedRunHasNoEndScreen(settings, monkeypatch):
     assert "End screen" not in dict(Infos(Shown(monkeypatch)))
 
 
-def test_EverythingSaysWhatComesAfterwards(settings, monkeypatch):
-    infos = Infos(Shown(monkeypatch, everything=True))
-    assert infos[2:] == [("Afterwards", "Hollow Zero, Outposts")]
+@pytest.mark.parametrize(("changes", "afterwards"), [
+    ({}, [("Afterwards", "Hollow Zero, Outposts")]),
+    ({"HollowZeroEnabled": "0"}, [("Afterwards", "Outposts")]),
+    ({"OutpostsEnabled": "0"}, [("Afterwards", "Hollow Zero")]),
+    ({"HollowZeroEnabled": "0", "OutpostsEnabled": "0"}, [])])
+def test_EverythingSaysWhatComesAfterwards(settings, monkeypatch, changes, afterwards):
+    settings.update(changes)
+    assert Infos(Shown(monkeypatch, everything=True))[2:] == afterwards
 
 
-@pytest.mark.parametrize(("isRemote", "isFollowed", "isLocked", "warns"), [
+@pytest.mark.parametrize(("isRemote", "isFollowed", "locksWeekly", "warns"), [
     (False, False, False, True), (True, False, False, False), (False, True, False, False), (False, False, True, False)])
-def test_AShutdownIsAnnouncedOnlyWhenItWillHappen(settings, monkeypatch, isRemote, isFollowed, isLocked, warns):
-    settings.update({"OutpostEndAction": "2", "OutpostLockWeekly": "1"})
+def test_AShutdownIsAnnouncedOnlyWhenItWillHappen(settings, monkeypatch, isRemote, isFollowed, locksWeekly, warns):
+    settings.update({"OutpostEndAction": "2", "OutpostLockWeekly": str(int(locksWeekly))})
     monkeypatch.setattr(PresetNoticeModule.RemoteRuns, "IsRemoteRun", lambda: isRemote)
     monkeypatch.setattr(PresetNoticeModule.RemoteRuns, "IsFollowed", lambda: isFollowed)
-    monkeypatch.setattr(PresetNoticeModule.Lock, "IsLocked", lambda name: isLocked)
     alarming = [info.value for info in Shown(monkeypatch, everything=True).infos if info.alarming]
     assert alarming == (["Shutdown computer"] if warns else [])
+
+
+def test_TurnedOffCommissionsStillShutDown(settings, monkeypatch):
+    settings.update({"OutpostEndAction": "2", "OutpostsEnabled": "0"})
+    assert any(info.alarming for info in Shown(monkeypatch, everything=True).infos)

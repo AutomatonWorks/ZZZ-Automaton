@@ -28,6 +28,7 @@ from zzz_automaton.dailies.Dailies import Dailies
 from zzz_automaton.dailies.Mail import Mail
 from zzz_automaton.dailies.RiduWeekly import RiduWeekly
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
+from zzz_automaton.suites.EverythingSteps import EverythingSteps
 from zzz_automaton.suites.OutpostSuite import OutpostSuite
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Bag import Bag
@@ -368,10 +369,11 @@ class MacroSuites:
             return
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
-            StatusOverlay.Step(Locale.Get("step.hollow_zero"))
-            HollowZero.Run(0, False)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
-            OutpostSuite.Run()
+            if EverythingSteps.HasHollowZero():
+                StatusOverlay.Step(Locale.Get("step.hollow_zero"))
+                HollowZero.Run(0, False)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
+            OutpostSuite.Run(EverythingSteps.HasOutposts())
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)

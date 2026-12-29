@@ -102,9 +102,25 @@ def test_AHeldWeeklyLockOnlyClaims(board, monkeypatch):
     assert board.actions == []
 
 
+def test_TurnedOffCommissionsOnlyEndTheRun(board):
+    board.outcomes = [Outcome.CLAIMED]
+    OutpostSuite.Run(False)
+    assert board.events == ["leave"]
+    assert board.items == []
+    assert board.actions == [SUSPEND_PC]
+
+
 def test_OutpostsRunTheirEndActionByHand(board):
     OutpostSuite.Run()
     assert board.actions == [SUSPEND_PC]
+
+
+@pytest.mark.parametrize("withCommissions", [True, False])
+def test_TheWeeklyLockMeansNoEndAction(board, monkeypatch, withCommissions):
+    board.settings["OutpostLockWeekly"] = 1
+    monkeypatch.setattr(Lock, "IsLocked", lambda lock: False)
+    OutpostSuite.Run(withCommissions)
+    assert [action for action in board.actions if action] == []
 
 
 def test_NoOutpostsJoinedStopsWithAReportAndNoEndAction(board, monkeypatch):

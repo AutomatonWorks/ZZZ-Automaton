@@ -11,6 +11,7 @@ from automaton_commons.utils.launch.LauncherCore import LauncherCore
 from automaton_commons.utils.storage import FileHelper as FileHelperModule
 from automaton_commons.utils.storage.FileHelper import FileHelper
 from zzz_automaton.hollow_zero.HollowZero import HollowZero
+from zzz_automaton.suites.EverythingSteps import EverythingSteps
 from zzz_automaton.suites.MacroSuites import MacroSuites
 from zzz_automaton.suites.OutpostSuite import OutpostSuite
 from zzz_automaton.suites.PresetNotice import PresetNotice
@@ -119,10 +120,11 @@ class LauncherSuites(LauncherCore):
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             # Hollow Zero until this week's rewards are all claimed, a failure there does not stop the outposts
-            HollowZero.Run(0, False)
-            BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
+            if EverythingSteps.HasHollowZero():
+                HollowZero.Run(0, False)
+                BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             # Last Outpost
-            OutpostSuite.Run()
+            OutpostSuite.Run(EverythingSteps.HasOutposts())
         except Exception as e:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
