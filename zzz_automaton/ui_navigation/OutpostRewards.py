@@ -1,7 +1,7 @@
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
-from automaton_commons.LibCommon import AddOffset, Click, ClickUntil, ClickWhile
+from automaton_commons.LibCommon import AddOffset, Click, ClickUntil, SendKeyUntil
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.navigation.ScreenNav import (
     UI_TIMEOUT_MS,
@@ -12,6 +12,7 @@ from automaton_commons.screen.navigation.ScreenNav import (
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
+from yorha import Sleep
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -22,10 +23,11 @@ MANAGE_RETRY_MS = 1500
 MANAGE_OPEN_MS = 10000
 MANAGE_BADGE_MS = 1000
 CLAIM_BADGE_MS = 1500
-# the reward popup slides in: a click before it settles does nothing
+# the reward popup slides in: input before it settles does nothing
 POPUP_READY_MS = 500
+# long enough for the popup to go: one Esc too many leaves Manage Commission
 POPUP_RETRY_MS = 2000
-POPUP_CLOSE_MS = 10000
+POPUP_ATTEMPTS = 5
 
 
 # Rewards of finished commissions that were left unclaimed: Intel Board > Manage
@@ -120,13 +122,12 @@ class OutpostRewards:
         while self._SelectClaimable():
             if DryRun.Skip("claim an outpost reward", self.CLAIM_BADGE):
                 return
-            Click(self.CLAIM)
-            if not Confirm.OPTION_1.Wait(UI_TIMEOUT_MS):
-                raise RuntimeError("The outpost reward did not show after Claim")
+            # a single click: Deletion Record can take the button's place before the popup shows
+            ClickUntil(self.CLAIM, Confirm.OPTION_1, UI_TIMEOUT_MS, 0, UI_TIMEOUT_MS)
             self.claimed += 1
-            ClickWhile(Confirm.OPTION_1, Confirm.OPTION_1, timeout=POPUP_CLOSE_MS, clickDelay=POPUP_READY_MS,
-                       retryMs=POPUP_RETRY_MS)
-            if not WaitSettled(self.MANAGE_SCREEN, UI_TIMEOUT_MS):
+            Sleep(POPUP_READY_MS)
+            closed = SendKeyUntil("Esc", self.MANAGE_SCREEN, POPUP_RETRY_MS, POPUP_ATTEMPTS)
+            if not (closed and WaitSettled(self.MANAGE_SCREEN, UI_TIMEOUT_MS)):
                 raise ScreenNavError("Manage Commission did not come back after claiming")
 
     # The game may leave a claimed commission selected, so the next one is picked by its mark in the list

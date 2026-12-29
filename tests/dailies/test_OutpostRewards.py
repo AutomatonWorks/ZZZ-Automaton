@@ -14,7 +14,8 @@ ROW_HEIGHT = 132
 class FakeManage:
     """The board and Manage Commission: `claimable` says which rows still hold a reward, the first starts selected."""
 
-    def __init__(self, claimable: list[bool], selectsNext: bool, rewardShows: bool) -> None:
+    def __init__(self, claimable: list[bool], selectsNext: bool, rewardShows: bool, popupCloses: bool) -> None:
+        self.popupCloses = popupCloses
         self.claimable = list(claimable)
         self.selectsNext = selectsNext
         self.rewardShows = rewardShows
@@ -30,7 +31,13 @@ class FakeManage:
         self.boardChecks += 1
         return (self.screen == "board") and any(self.claimable)
 
-    def OpenManage(self, *_) -> bool:
+    def ClickUntil(self, target, waitPixel, delay, variation, timeout) -> bool:
+        if target is OutpostRewards.CLAIM:
+            assert delay >= timeout, "a second click can land on Deletion Record"
+            self.Click(target)
+            if not self.popup:
+                raise RuntimeError("no reward popup")
+            return True
         self.screen = "manage"
         self.timesOpened += 1
         return True
@@ -44,9 +51,6 @@ class FakeManage:
     def RowBadge(self, *_):
         return [110, ROW_TOP + (self.claimable.index(True) * ROW_HEIGHT)] if any(self.claimable) else False
 
-    def Popup(self, *_) -> bool:
-        return self.popup
-
     def Click(self, target, *_) -> None:
         if target is not OutpostRewards.CLAIM:
             self.selected = (target[1] - ROW_TOP) // ROW_HEIGHT
@@ -56,7 +60,11 @@ class FakeManage:
             self.claimable[self.selected] = False
             self.popup = True
 
-    def ClosePopup(self, *_, **__) -> bool:
+    def SendKeyUntil(self, key, waitPixel, *_) -> bool:
+        assert (key, waitPixel) == ("Esc", OutpostRewards.MANAGE_SCREEN)
+        assert self.popup, "Esc without the popup leaves Manage Commission"
+        if not self.popupCloses:
+            return False
         self.popup = False
         if self.selectsNext and any(self.claimable):
             self.selected = self.claimable.index(True)
@@ -66,8 +74,8 @@ class FakeManage:
 @pytest.fixture
 def play(host, monkeypatch):
     def Play(claimable: list[bool], selectsNext: bool = True, rewardShows: bool = True, dryRun: bool = False,
-             wheelMark: bool = True) -> FakeManage:
-        game = FakeManage(claimable, selectsNext, rewardShows)
+             wheelMark: bool = True, popupCloses: bool = True) -> FakeManage:
+        game = FakeManage(claimable, selectsNext, rewardShows, popupCloses)
         offsets = SimpleNamespace(CLAIM_ROW_X=SimpleNamespace(Get=lambda: 200), CLAIM_ROW_Y=SimpleNamespace(Get=lambda: 60))
         monkeypatch.setattr(module, "Offset", offsets)
         monkeypatch.setattr(module, "StatusOverlay", SimpleNamespace(Step=lambda text: None))
@@ -75,8 +83,9 @@ def play(host, monkeypatch):
         monkeypatch.setattr(Outposts, "BackToIntelBoard", game.BackToBoard)
         monkeypatch.setattr(Outposts.State, "COMMISSIONS_AVAILABLE", True)
         monkeypatch.setattr(module, "Click", game.Click)
-        monkeypatch.setattr(module, "ClickUntil", game.OpenManage)
-        monkeypatch.setattr(module, "ClickWhile", game.ClosePopup)
+        monkeypatch.setattr(module, "ClickUntil", game.ClickUntil)
+        monkeypatch.setattr(module, "SendKeyUntil", game.SendKeyUntil)
+        monkeypatch.setattr(module, "Sleep", lambda ms: None)
         monkeypatch.setattr(module, "WaitSettled", lambda *args: True)
         monkeypatch.setattr(module, "BackToScreen", lambda *args: True)
         monkeypatch.setattr(module.Game, "ShortcutWheelEXChecker", classmethod(lambda cls: wheelMark))
@@ -85,7 +94,6 @@ def play(host, monkeypatch):
         monkeypatch.setattr(OutpostRewards.MANAGE_BADGE, "Wait", game.ManageBadge)
         monkeypatch.setattr(OutpostRewards.CLAIM_BADGE, "Wait", game.ClaimBadge)
         monkeypatch.setattr(OutpostRewards.ROW_BADGE, "Wait", game.RowBadge)
-        monkeypatch.setattr(module.Confirm.OPTION_1, "Wait", game.Popup)
         OutpostRewards.Claim()
         assert game.deletions == 0
         assert game.screen == "board"
@@ -118,6 +126,12 @@ def test_WithoutTheMarkOfTheWheelTheBoardIsNotChecked(play):
 def test_ARewardThatDoesNotShowIsReportedWithoutRaising(play):
     game = play([True, True], rewardShows=False)
     assert [item[0] for item in game.report] == ["failed"]
+
+
+def test_APopupThatDoesNotCloseIsReportedWithoutRaising(play):
+    game = play([True, True], popupCloses=False)
+    assert game.report == [("failed", Report.OUTPOST_REWARDS,
+                            Report.Commissions(1) + ", " + Report.OUTPOST_REWARD_NOT_CLAIMED)]
 
 
 def test_ADryRunClaimsNothing(play):
