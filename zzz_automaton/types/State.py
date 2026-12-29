@@ -9,10 +9,8 @@ from zzz_automaton.utils.config.GameIni import GameIni
 class State(StateCore):
     def __init__(self):
         super().__init__()
-        self.batteryValid = False
         self.espresso = False
         self.notoriousRuns = 0
-        self.notoriousRunsValid = False
         # the battery OCR read before the picker, None when the read failed
         self.detectedBattery = None
         # backup charge and ether batteries from the same bar, None when unread
@@ -45,11 +43,6 @@ class State(StateCore):
         """runs: list, computed per-run battery breakdown"""
         self.SetRuns(runs)
 
-    def SetBatteryValid(self, flag):
-        """flag: bool, whether the battery value has been validated"""
-        self.batteryValid = flag
-        Logger.Log(">> STATE - BatteryValid set to: " + ("True" if flag else "False"), LogLevel.DEBUG)
-
     def SetEspresso(self, flag):
         """flag: bool, True to use 60-energy espresso, false for 80-energy special"""
         self.espresso = flag
@@ -60,11 +53,6 @@ class State(StateCore):
         self.notoriousRuns = count
         Logger.Log(f">> STATE - Runs set to: {self.notoriousRuns}", LogLevel.DEBUG)
 
-    def SetNotoriousRunsValid(self, flag):
-        """flag: bool, whether the notorious runs value has been validated"""
-        self.notoriousRunsValid = flag
-        Logger.Log(">> STATE - RunsValid set to: " + ("True" if flag else "False"), LogLevel.DEBUG)
-
     # =========
     # Getters
     # =========
@@ -74,9 +62,6 @@ class State(StateCore):
 
     def GetBatteryRuns(self):
         return self.GetRuns()
-
-    def IsBatteryValid(self):
-        return self.batteryValid
 
     def IsEspresso(self):
         """True if using 60-energy espresso"""
@@ -94,9 +79,6 @@ class State(StateCore):
 
     def GetRefillBudget(self) -> RefillBudget:
         return self.refillBudget
-
-    def IsNotoriousRunsValid(self):
-        return self.notoriousRunsValid
 
     # =========
     # Clearers
@@ -131,13 +113,11 @@ class State(StateCore):
         if self.stageTypeID == StageType.NOTORIOUS_HUNT:
             runString += (
                 "N.Hunt Runs:\t" + str(self.notoriousRuns) + "\n"
-                + "Valid:\t\t" + ("True" if self.notoriousRunsValid else "False") + "\n"
             )
         else:
             runString += (
                 "Battery:\t" + str(self.GetEnergy()) + "\n"
                 + "Battery Runs:\t" + Logger.ArrayToString(self.GetRuns()) + "\n"
-                + "Valid:\t\t" + ("True" if self.batteryValid else "False") + "\n"
             )
         if self.IsInteractiveAuto():
             runString += "Espresso:\t" + ("True" if self.espresso else "False") + "\n"

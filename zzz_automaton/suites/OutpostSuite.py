@@ -17,6 +17,9 @@ from zzz_automaton.ui_navigation.Outposts import Outposts
 from zzz_automaton.utils.locks.Lock import Lock
 from zzz_automaton.utils.reporting.Report import GlobalReport, Report
 
+# Commissions that fail in a row before the board is left: the same one may come up again
+MAX_FAILURES = 3
+
 
 class OutpostSuite:
     def __init__(self) -> None:
@@ -28,6 +31,7 @@ class OutpostSuite:
         self.weeklyCapped = False
         self.noCommissionsLeft = False
         self.gaveUp = False
+        self.failuresInARow = 0
 
     # The weekly lock means nothing happens afterwards, whatever is saved: the account form greys the choice out then
     @staticmethod
@@ -135,7 +139,12 @@ class OutpostSuite:
             Logger.Log("The team gave up on the commission, stopping the outposts.", LogLevel.WARN)
             self.gaveUp = True
             return False
+        if outcome == Outposts.CommissionOutcome.FAILED:
+            self.failuresInARow += 1
+            Logger.Log(f"The commission failed ({self.failuresInARow}/{MAX_FAILURES}), not counted.", LogLevel.WARN)
+            return (self.failuresInARow < MAX_FAILURES) and (not self._IsLimitReached())
 
+        self.failuresInARow = 0
         self.commissionsDone += 1
         return not self._IsLimitReached()
 
@@ -181,6 +190,9 @@ class OutpostSuite:
         commissions = Report.Commissions(self.commissionsDone)
         if self.gaveUp:
             GlobalReport.AddItem("failed", Report.OUTPOSTS, commissions + ", " + Report.OUTPOSTS_GAVE_UP)
+        elif self.failuresInARow >= MAX_FAILURES:
+            reason = str(Report.OUTPOSTS_FAILED).replace("{n}", str(MAX_FAILURES))
+            GlobalReport.AddItem("failed", Report.OUTPOSTS, commissions + ", " + reason)
         elif self.weeklyCapped:
             GlobalReport.AddItem("done", Report.OUTPOSTS, commissions + ", " + Report.OUTPOSTS_CAPPED)
         else:

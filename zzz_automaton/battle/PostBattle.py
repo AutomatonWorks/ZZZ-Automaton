@@ -157,8 +157,6 @@ class PostBattle:
     @classmethod
     def EndBattleTrialBattle(cls, index):
         global restartCounter
-        gameState = State.GetInstance()  # noqa: F841  kept from the AHK, unused there too
-
         Logger.Log("+=+=+ EndBattleTrialBattle +=+=+", LogLevel.DEBUG)
         # Check if we are in the result screen
         if cls.BattleTrialResult().Wait(75, 0, LoggerModule.LOG_WAIT):

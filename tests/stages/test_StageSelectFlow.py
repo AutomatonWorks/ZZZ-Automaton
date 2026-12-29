@@ -1,4 +1,5 @@
 import importlib
+from types import SimpleNamespace
 
 import pytest
 
@@ -158,3 +159,12 @@ def test_CarouselScrollsDownOnlyAsFarAsTheTarget(lib, carousel):
     line = lib.LibStageSelect.FindCard(AGENT_PROMOTION, 7, "Defense")
     assert line.x == 1300
     assert lib.calls == [("wheel", "WheelDown", 2)]
+
+
+def test_ATeamWithoutAPresetSlotStopsBeforeTheTeamList(stageSelect, monkeypatch):
+    preset = SimpleNamespace(GetCharOrder=list, GetPresetPosition=lambda: None)
+    monkeypatch.setattr(LocaleModule, "Lang_en", Lang_en)
+    monkeypatch.setattr(Locale, "Lang", classmethod(lambda cls: "en"))
+    monkeypatch.setattr(stageSelect.StageSelect, "IsExpectedTeam", classmethod(lambda cls, characters: False))
+    with pytest.raises(RuntimeError, match="No team preset"):
+        stageSelect.StageSelect.SelectTeam(preset)

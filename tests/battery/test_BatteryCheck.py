@@ -5,6 +5,7 @@ import pytest
 from automaton_commons.libs.Ocr import OCR, Line, Rect, Result, Word
 from automaton_commons.screen.capture import LibOCR
 from automaton_commons.utils.diagnostics.Logger import Logger
+from zzz_automaton.utils.battery import BatteryRefill
 from zzz_automaton.utils.battery.BatteryCheck import BatteryCheck
 
 
@@ -53,3 +54,21 @@ def test_AnUnreadStockIsNone(monkeypatch):
 def test_APassThatDropsACountGivesWayToOneThatReadsAll(monkeypatch):
     HudBand(monkeypatch, lambda options: "055/240 321" if (options["scale"] == 1) else "055/240 79 321")
     assert BatteryCheck.ReadBatteryBar() == ("55", 79, 321)
+
+
+@pytest.mark.parametrize(("asks", "restores", "result"), [
+    (0, 0, 0), (1, 1, BatteryRefill.RESTORED), (BatteryCheck.MAX_RESTORES, BatteryCheck.MAX_RESTORES, BatteryRefill.RESTORED),
+    (99, BatteryCheck.MAX_RESTORES, BatteryRefill.CANCELLED),
+])
+def test_ARunRestoresNoMoreThanTheMaximum(monkeypatch, asks, restores, result):
+    done = []
+
+    def Restore():
+        done.append(1)
+        return BatteryRefill.RESTORED
+
+    monkeypatch.setattr(BatteryCheck, "IsRestoreDialogShown", classmethod(lambda cls: len(done) < asks))
+    monkeypatch.setattr(BatteryRefill, "Restore", Restore)
+    monkeypatch.setattr(BatteryRefill, "Cancel", lambda reason: BatteryRefill.CANCELLED)
+    assert BatteryCheck.ResolveRestore(lambda: None) == result
+    assert len(done) == restores

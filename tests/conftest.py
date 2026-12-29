@@ -52,7 +52,6 @@ def host(tmp_path, monkeypatch):
     monkeypatch.setattr(FileHelperModule, "Ini", Constants.Ini)
     monkeypatch.setattr(LibCommon, "ResetRules", ResetRules)
     monkeypatch.setattr(IniValidatorModule, "ResetRules", ResetRules)
-    monkeypatch.setattr(FileHelper, "dataDir", str(tmp_path))
     monkeypatch.setattr(FileHelper, "logDir", str(tmp_path / ".logs"))
     monkeypatch.setattr(DevMode, "CONF_FILE", FileHelper.GetConfFileLocation())
     monkeypatch.setattr(Logger, "Log", classmethod(lambda cls, message, level=None: None))

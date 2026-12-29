@@ -64,6 +64,9 @@ class NotoriousHunt(LibBattle):
         Logger.Log("+=+=+ DoNotoriousHunt +=+=+", LogLevel.DEBUG)
 
         battling = cls.WaitingForIsInBattle()
+        if not battling:
+            Logger.Log("The battle did not start in time, sending no input.", LogLevel.ERROR)
+            return None
         Logger.Log(f"--- Notorious Hunt Battle started! Run: {currentRun}/{totalRuns}", LogLevel.DEBUG)
 
         if doWalk:
@@ -83,28 +86,23 @@ class NotoriousHunt(LibBattle):
 
             endStatus = PostBattle.EndBattle(totalRuns, currentRun)
             if endStatus == CombatStatus.BATTLE_COMPLETED:
-                battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 # stop after completing the battle
                 return 1
             elif endStatus == CombatStatus.BATTLE_STOPPED:
-                battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 return 3
             elif endStatus == CombatStatus.BATTLE_CONTINUE:
-                battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 currentRun += 1
                 # Continue in a new battle - propagate the recursion's 1/2 result
                 return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, True, stopsRun)
             kiaStatus = PostBattle.KilledInAction(stopsRun)
             if kiaStatus == CombatStatus.KIA_RETRY:
-                battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 # Continue after death. NH have 3 rewind chances
                 return cls.DoNotoriousHunt(selectedStageID, totalRuns, currentRun, False, stopsRun)
             elif kiaStatus == CombatStatus.KIA_GIVE_UP:
-                battling = False
                 battle_module.CURRENTLY_LOCKED = False
                 GlobalReport.CombatDied(currentRun)
                 # stop after dying 3 times

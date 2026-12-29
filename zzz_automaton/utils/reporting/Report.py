@@ -9,13 +9,7 @@ from zzz_automaton.utils.locks.Lock import Lock
 class Report(ReportCore):
     def __init__(self):
         super().__init__()
-        self.combatEntry = None
-        self.combatRuns = 0
-        self.combatBattery = 0
-        self.combatBatteryPerRun = 0
-        self.batteryWasRestored = False
-        self.combatDeathRun = 0
-        self.combatOpen = False
+        self._ResetCombat()
 
     DAILIES = LocaleText("report.dailies")
     COFFEE = LocaleText("report.coffee")
@@ -56,6 +50,7 @@ class Report(ReportCore):
     OUTPOSTS_CAPPED = LocaleText("report.outposts_capped")
     OUTPOSTS_LOCKED = LocaleText("report.outposts_locked")
     OUTPOSTS_GAVE_UP = LocaleText("report.outposts_gave_up")
+    OUTPOSTS_FAILED = LocaleText("report.outposts_failed")
     OUTPOSTS_NONE_JOINED = LocaleText("report.outposts_none_joined")
 
     DAILIES_ENERGY = LocaleText("report.dailies_energy")
@@ -219,6 +214,9 @@ class Report(ReportCore):
 
     def Clear(self):
         super().Clear()
+        self._ResetCombat()
+
+    def _ResetCombat(self):
         self.combatEntry = None
         self.combatRuns = 0
         self.combatBattery = 0

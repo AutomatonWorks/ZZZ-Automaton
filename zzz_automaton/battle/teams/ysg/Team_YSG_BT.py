@@ -12,8 +12,6 @@ from zzz_automaton.utils.hotkeys.Key import Key
 
 class Team_YSG_BT(LibBattle):
 
-    # ENLIGHTENED_MIND_STATE = False
-
     @classmethod
     def GetCallbacks(cls):
         return {
@@ -30,8 +28,6 @@ class Team_YSG_BT(LibBattle):
 
         # Check for any useful stuff to do
         cls.RefreshBuffs()
-
-        # cls.update_enlightened_mind_state()
 
         Logger.Log("Finished initial buffs, starting combat loop!", LogLevel.DEBUG)
 
@@ -79,8 +75,6 @@ class Team_YSG_BT(LibBattle):
     # This decision tree will choose what actions YeShunguang takes during the battle
     @classmethod
     def CombatLoop(cls):
-        # Logger.log(f"Entering combat loop with state: {cls.ENLIGHTENED_MIND_STATE}", LogLevel.DEBUG)
-
         if not cls.IsInBattle(25):
             cls.SkipChainAttack()
             return
@@ -130,16 +124,6 @@ class Team_YSG_BT(LibBattle):
                 MouseClick("left")
                 Sleep(25)
                 cls.RefreshBuffs()
-
-            # cls.update_enlightened_mind_state()
         else:
             Logger.Log("CORRECTING CHARACTER TO YSG", LogLevel.DEBUG)
             cls.SwitchTo(Team.DPS.YSG)
-
-    # @classmethod
-    # def UpdateEnlightenedMindState(cls):
-    #     prevState = cls.ENLIGHTENED_MIND_STATE
-    #     newState = not Team.DPS.ActiveResource.YSG_FRAME.wait(50, 0)
-    #     cls.ENLIGHTENED_MIND_STATE = newState
-    #     if prevState != newState:
-    #         Logger.log("Set Enlightened Mind State to " + ("ENABLED" if newState else "DISABLED"), LogLevel.DEBUG)

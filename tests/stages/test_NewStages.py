@@ -74,7 +74,6 @@ def test_OtherTypesAreIgnored(newStages, source):
 
 
 STAGE_TYPES = os.path.join(os.path.dirname(__file__), "..", "..", "zzz_automaton", "types", "StageTypeDatabase.py")
-HUNT_WALKS = os.path.join(os.path.dirname(__file__), "..", "..", "zzz_automaton", "battle", "modes", "NotoriousHunt.py")
 
 
 def Read(path):
@@ -84,18 +83,18 @@ def Read(path):
 
 def test_NewHuntGetsAnIdAndADefaultWalk(newStages):
     idSource, huntSource = newStages.add_hunt_walks(
-        Read(STAGE_TYPES), Read(HUNT_WALKS), [("Corrupted Overlord - Gilded Lantern", 99)])
+        Read(STAGE_TYPES), Read(newStages.HUNT_WALKS), [("Corrupted Overlord - Gilded Lantern", 99)])
     namespace = {}
     exec(compile(idSource, STAGE_TYPES, "exec"), namespace)
     assert namespace["NotoriousHuntID"].GILDED_LANTERN == 99
-    compile(huntSource, HUNT_WALKS, "exec")
+    compile(huntSource, newStages.HUNT_WALKS, "exec")
     assert ("            case NotoriousHuntID.GILDED_LANTERN:\n"
             "                cls.WalkByDefault()\n"
             "            case _:\n") in huntSource
 
 
 def test_KnownHuntIdIsLeftAlone(newStages):
-    sources = (Read(STAGE_TYPES), Read(HUNT_WALKS))
+    sources = (Read(STAGE_TYPES), Read(newStages.HUNT_WALKS))
     assert newStages.add_hunt_walks(*sources, [("Kusarikku", 11)]) == sources
 
 

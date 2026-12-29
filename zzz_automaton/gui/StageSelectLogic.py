@@ -132,7 +132,7 @@ class StageSelectHooks(StageSelectHooksCore):
             updatedBattery = gameState.GetBattery()
             gameState.SetBatteryRuns(StageDatabase.GetInstance().SplitEnergy(updatedBattery, typeID, stageID))
 
-        if (not preview) or (not ShowConfirmMsgBox(originalBattery)):
+        if preview and (not ShowConfirmMsgBox(originalBattery)):
             gameState.SetBattery(originalBattery)
             SaveState()
             Logger.Log("<---- ProcessStageSelection End (cancelled)", LogLevel.DEBUG)
@@ -166,13 +166,13 @@ def RunRemoteStageSelect(pick: dict) -> bool:
                f", amount={amount}, espresso={espresso})", LogLevel.INFO)
 
     State.GetInstance().SetEspresso(espresso != 0)
-    StageSelectHooks.ProcessSelection(typeID, stageID, amount, False)
+    isPicked = StageSelectHooks.ProcessSelection(typeID, stageID, amount, False)
     try:
         ActivateGame()
     except TargetError:
         pass
     Logger.Log("<---- RunRemoteStageSelect End", LogLevel.DEBUG)
-    return True
+    return isPicked
 
 
 # Notorious Hunt plans every run as a Pursuit of the Depths run: free weekly attempts left just

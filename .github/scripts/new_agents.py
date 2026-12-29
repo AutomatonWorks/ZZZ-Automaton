@@ -54,10 +54,13 @@ PORTRAIT_NAMES = {"Astra Yao": "Astra"}
 class Changes:
     agents: list = field(default_factory=list)
     portraits: list = field(default_factory=list)
+    # of agents already in the database, whose picture nanoka had not published when they were added
+    pictures: list = field(default_factory=list)
     missing: list = field(default_factory=list)
 
     def branch(self):
-        names = [str(agent["id"]) for agent in self.agents] + [name for name, _ in self.portraits]
+        names = ([str(agent["id"]) for agent in self.agents] + [name for name, _ in self.portraits]
+                 + [f"picture{agent['id']}" for agent in self.pictures])
         return "-".join(names).lower()[:80]
 
 
@@ -162,8 +165,11 @@ def update(agents, source, img_dir, fetch=fetch_icon):
     added_ids = {agent["id"] for agent in added}
     portraits = img_dir / "characters"
     for agent in agents:
+        had_picture = (img_dir / "agents" / f"{agent['id']}.png").exists()
         if not add_picture(agent, img_dir / "agents", fetch):
             changes.missing.append(f"{agent['name']}: picture for the GUI")
+        elif (not had_picture) and (agent["id"] not in added_ids):
+            changes.pictures.append(agent)
         if (agent["id"] in added_ids) or portraits_of(portrait_name(agent["name"]), portraits):
             add_portraits(agent, portraits, fetch, changes)
     return source, changes
@@ -183,6 +189,9 @@ def pr_body(version, changes):
     if changes.portraits:
         rows = "\n".join(f"- `{name}.png` from `{icon}`" for name, icon in changes.portraits)
         parts.append(f"Battle portraits:\n\n{rows}\n")
+    if changes.pictures:
+        rows = "\n".join(f"- `{agent['id']}.png` for {agent['name']}" for agent in changes.pictures)
+        parts.append(f"Pictures for the GUI of agents that lacked one:\n\n{rows}\n")
     if changes.missing:
         rows = "\n".join(f"- {text}" for text in changes.missing)
         parts.append(f"Not on nanoka yet, added by a later pull request:\n\n{rows}\n")
@@ -199,7 +208,7 @@ def main():
     with open(DATABASE, encoding="utf-8", newline="") as handle:
         original = handle.read()
     source, changes = update(calendar.get("agents", []), original, IMG_DIR)
-    if not (changes.agents or changes.portraits):
+    if not (changes.agents or changes.portraits or changes.pictures):
         return 0
     with open(DATABASE, "w", encoding="utf-8", newline="") as handle:
         handle.write(source)

@@ -68,6 +68,15 @@ def test_ALateSkinIsAddedOnceNanokaHasIt(script, tmp_path):
     assert [name for name, _ in changes.portraits] == ["NovaStar2"]
 
 
+def test_APictureThatWasMissingIsProposedOnItsOwn(script, tmp_path):
+    source, _ = script.update([NOVA], SOURCE, tmp_path, _Fetch())
+    (tmp_path / "agents" / "2.png").unlink()
+    again, changes = script.update([NOVA], source, tmp_path, _Fetch())
+    assert (again, changes.agents, changes.portraits, changes.pictures) == (source, [], [], [NOVA])
+    assert changes.branch() == "picture2"
+    assert "`2.png`" in script.pr_body("3.4", changes)
+
+
 def test_AKnownAgentWithoutPortraitsGetsNone(script, tmp_path):
     _, changes = script.update([ANBY], SOURCE, tmp_path, _Fetch())
     assert changes.portraits == []

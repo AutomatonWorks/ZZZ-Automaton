@@ -232,6 +232,35 @@ class MacroSuites:
     # Macros that utilize a GUI
     # ==========================
 
+    # Reads the battery and opens the stage picker. False when the user closes the picker.
+    @staticmethod
+    def _PickStage(startTime: int) -> bool:
+        gameState = State.GetInstance()
+        OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
+        readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
+        gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
+        gameState.SetOwnedStock(ownedBbc, ownedEb)
+        gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
+
+        # Block until the user confirms the stage picker or closes it.
+        StatusOverlay.Step(Locale.Get("step.picking_stage"))
+        confirmed = RunStageSelect()
+        Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+        return confirmed
+
+    @staticmethod
+    def _FightSelection(orchestrate) -> None:
+        # Combat
+        StatusOverlay.Step(Locale.Get("step.combat"))
+        TrainingTarget.Toggle(False)
+        orchestrate()
+        BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
+
+        # Post Combat - TrainingTarget
+        StatusOverlay.Step(Locale.Get("step.training_target"))
+        TrainingTarget.Toggle(True)
+        BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+
     # Reads the battery and opens the stage picker; after the combat, Training Target and
     # Notorious Hunt rewards. No dailies.
     @staticmethod
@@ -249,27 +278,9 @@ class MacroSuites:
         try:
             Logger.PrintAscii(asciiArtAutoCombat)
             StatusOverlay.Step(Locale.Get("step.reading_battery"))
-            OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
-            readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
-            gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
-            gameState.SetOwnedStock(ownedBbc, ownedEb)
-            gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
-
-            # Block until the user confirms the stage picker or closes it.
-            StatusOverlay.Step(Locale.Get("step.picking_stage"))
-            confirmed = RunStageSelect()
-            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+            confirmed = MacroSuites._PickStage(startTime)
             if confirmed:
-                # Combat
-                StatusOverlay.Step(Locale.Get("step.combat"))
-                TrainingTarget.Toggle(False)
-                StageSelect.Orchestrator()
-                BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
-
-                # Post Combat - TrainingTarget
-                StatusOverlay.Step(Locale.Get("step.training_target"))
-                TrainingTarget.Toggle(True)
-                BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+                MacroSuites._FightSelection(StageSelect.Orchestrator)
 
                 # Post Combat - NotoHunt rewards
                 StatusOverlay.Step(Locale.Get("step.notorious_hunt_rewards"))
@@ -307,16 +318,7 @@ class MacroSuites:
         try:
             Logger.PrintAscii(asciiArtAutoCombat)
 
-            OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
-            readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
-            gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
-            gameState.SetOwnedStock(ownedBbc, ownedEb)
-            gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
-
-            # Block until the user confirms the stage picker or closes it.
-            StatusOverlay.Step(Locale.Get("step.picking_stage"))
-            confirmed = RunStageSelect()
-            Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
+            confirmed = MacroSuites._PickStage(startTime)
             BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             if confirmed:
                 # Always start on an empty Report
@@ -330,16 +332,7 @@ class MacroSuites:
                 Mail.ClaimAllMail()
 
                 if MacroSuites._HasTeamFor(int(gameState.GetStageTypeID()), int(gameState.GetStageID())):
-                    # Combat
-                    StatusOverlay.Step(Locale.Get("step.combat"))
-                    TrainingTarget.Toggle(False)
-                    StageSelect.Orchestrator()
-                    BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
-
-                    # Post Combat - TrainingTarget
-                    StatusOverlay.Step(Locale.Get("step.training_target"))
-                    TrainingTarget.Toggle(True)
-                    BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
+                    MacroSuites._FightSelection(StageSelect.Orchestrator)
 
                 # Post Combat - NotoHunt rewards
                 StatusOverlay.Step(Locale.Get("step.notorious_hunt_rewards"))
@@ -355,11 +348,9 @@ class MacroSuites:
                     # Report
                     GlobalReport.AddItem("info", Report.MACRO, Report.DAILIES_ENERGY)
                     GlobalReport.EndReport()
-            gameState.SetInteractiveAuto(False)
             Logger.Log("--------------------------Finished DoDailiesEnergy!--------------------------", LogLevel.DEBUG)
             return confirmed
         except Exception as e:
-            gameState.SetInteractiveAuto(False)
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             try:
@@ -370,6 +361,9 @@ class MacroSuites:
             GlobalReport.AddError(e)
             GlobalReport.EndReport()
             return None
+        finally:
+            # a stopped macro (MacroStopped) passes the except above
+            gameState.SetInteractiveAuto(False)
 
     # DoDailiesEnergy (or its saved-stage variant), then Hollow Zero and the outposts.
     @classmethod

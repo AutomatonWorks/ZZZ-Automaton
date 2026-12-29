@@ -51,6 +51,9 @@ class Battle(LibBattle):
         Logger.Log("+=+=+ DoFarming +=+=+", LogLevel.DEBUG)
 
         battling = cls.WaitingForIsInBattle()
+        if not battling:
+            Logger.Log("The battle did not start in time, sending no input.", LogLevel.ERROR)
+            return None
         Logger.Log(f"--- Battle started! ID: {selectedTypeID}. Run: {currentRun}/{totalRuns}", LogLevel.DEBUG)
 
         # Do once in during combat
@@ -67,28 +70,23 @@ class Battle(LibBattle):
 
             endStatus = PostBattle.EndBattle(totalRuns, currentRun)
             if endStatus == CombatStatus.BATTLE_COMPLETED:
-                battling = False
                 CURRENTLY_LOCKED = False
                 # stop after completing the battle
                 return 1
             elif endStatus == CombatStatus.BATTLE_STOPPED:
-                battling = False
                 CURRENTLY_LOCKED = False
                 return 3
             elif endStatus == CombatStatus.BATTLE_CONTINUE:
-                battling = False
                 CURRENTLY_LOCKED = False
                 currentRun += 1
                 # Continue in a new battle - propagate the recursion's 1/2 result
                 return cls.DoFarming(selectedTypeID, totalRuns, currentRun, stopsRun)
             kiaStatus = PostBattle.KilledInAction(stopsRun)
             if kiaStatus == CombatStatus.KIA_RETRY:
-                battling = False
                 CURRENTLY_LOCKED = False
                 # Continue after death. NH have 3 rewind chances
                 return cls.DoFarming(selectedTypeID, totalRuns, currentRun, stopsRun)
             elif kiaStatus == CombatStatus.KIA_GIVE_UP:
-                battling = False
                 CURRENTLY_LOCKED = False
                 GlobalReport.CombatDied(currentRun)
                 # stop after dying 3 times
@@ -100,6 +98,9 @@ class Battle(LibBattle):
         Logger.Log("+=+=+ DoBattleTrial +=+=+", LogLevel.DEBUG)
 
         battling = cls.WaitingForIsInBattle()
+        if not battling:
+            Logger.Log("The battle did not start in time, sending no input.", LogLevel.ERROR)
+            return None
 
         # Do once in during combat
         BattleMaster.GetPreBattleFn()()
@@ -116,32 +117,16 @@ class Battle(LibBattle):
             endStatus = PostBattle.EndBattleTrialBattle(index)
             match endStatus:
                 case CombatStatus.BATTLE_CONTINUE:
-                    battling = False
                     CURRENTLY_LOCKED = False
                     index += 1
                     # Continue in a new battle
                     return index
                 case CombatStatus.BATTLE_TRIAL_RESTART:
-                    battling = False
                     CURRENTLY_LOCKED = False
                     # Repeat same battle - propagate the recursion's index / -1 result
                     return cls.DoBattleTrial(index)
                 case CombatStatus.BATTLE_TRIAL_PAUSE:
-                    battling = False
                     CURRENTLY_LOCKED = False
                     # stop after completing the battle
                     return -1
             # TODO figure out what happens when you die in the tower
-            # kiaStatus = PostBattle.killed_in_action()
-            # if kiaStatus == CombatStatus.KIA_RETRY:
-            #     battling = False
-            #     currentlyLocked = False
-            #     # Continue after death. NH have 3 rewind chances
-            #     cls.do_farming(selectedTypeID, totalRuns, currentRun)
-            # elif kiaStatus == CombatStatus.KIA_GIVE_UP:
-            #     battling = False
-            #     currentlyLocked = False
-            #     GlobalReport.add(Report.DEATH currentRun)
-            #     PostBattle.end_battle(currentRun, currentRun)
-            #     # stop after dying 3 times
-            #     return 2

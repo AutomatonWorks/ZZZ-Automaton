@@ -69,15 +69,6 @@ class Dailies:
             Resolution.FHD: [1616, 302, Offset.NONE],
             Resolution.QHD: [2172, 403, Offset.NONE]
         })
-        # WHITE = PixelDef("",            Position.C, AspectRatio.U, "Claim.WHITE",          {
-        #     1080: [ 808, 281, Offset.NONE]
-        # })
-        # REWARD = PixelDef("",            Position.C, AspectRatio.U, "Claim.REWARD",         {
-        #     1080: [1170, 717, Offset.NONE]
-        # })
-        # REWARD_PREVIEW = PixelDef("",            Position.C, AspectRatio.U, "Claim.REWARD_PREVIEW", {
-        #     1080: [1758, 249, Offset.NONE]
-        # })
 
     # Resolves the configured area id to its list of daily descriptors,
     # mirroring BattleMaster.GetCallbacksFor. Each descriptor is

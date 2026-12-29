@@ -142,6 +142,7 @@ def test_RoundEnergyKnownAmounts(stageDB, typeID, amount, bonus, expected):
 def test_SplitEnergyKnownTotals(stageDB, monkeypatch, total, even, fill):
     typeID = StageType.AGENT_SKILL
     step = stageDB.GetEnergyStepByType(typeID)
+    assert stageDB.UnitsPerRun(typeID) == 5
     for split, expected in ((SPLIT_EVEN, even), (SPLIT_FILL, fill)):
         monkeypatch.setattr(StageDatabase, "RunSplit", split)
         assert stageDB.SplitEnergy(total, typeID) == expected
