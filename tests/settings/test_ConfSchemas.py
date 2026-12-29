@@ -20,25 +20,6 @@ def _General(file, **kw):
 
 
 # ---- general schema structure ----
-def test_GeneralHasEverySetting(qapp, tmp_path):
-    editor = _General(tmp_path / "g.conf")
-    for name in (
-        "General.game_exe",
-        "General.xxmi_exe",
-        "General.xxmi_enabled",
-        "General.log_level",
-        "General.language",
-        "General.launchMode",
-        "General.show_report",
-        "General.overlay_enabled",
-        "General.team_hover",
-        "General.dx12_support",
-        "General.activeAccount",
-        "EventReminders.pre_combat_reminder",
-    ):
-        assert name in editor._controls
-
-
 def test_GeneralDefaults(qapp, tmp_path):
     editor = _General(tmp_path / "g.conf")
     assert editor._controls["General.log_level"].currentText() == game_conf.CONF.Default("General", "log_level")

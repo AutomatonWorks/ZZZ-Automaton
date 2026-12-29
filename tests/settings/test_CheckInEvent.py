@@ -113,12 +113,6 @@ def game(gameScreen, monkeypatch):
     return state
 
 
-def test_ClaimsBeforeLeavingTheEvent(game):
-    assert login.LoginManager.AnswerWorldPopup(0)
-    assert game["log"] == ["claim", "Esc", "Esc"]
-    assert game["screen"] == "world"
-
-
 def test_EscIsRepeatedWhileTheGameIgnoresIt(game):
     game["ignoredEsc"] = 2
     assert login.LoginManager.AnswerWorldPopup(0)

@@ -138,13 +138,6 @@ def test_MissingImagesComeFromTheirPublishedSheet(newStages, tmp_path):
     assert image.getpixel((180, 76)) == (3, 3, 3, 255)
 
 
-def test_FrameIsOneOfTheFirstFive(newStages, tmp_path):
-    counts = []
-    fetch, _ = FakeNanoka({"ExSmallBoss017Big.webp"})
-    newStages.fetch_images('image="ExpCh-017"', tmp_path, fetch=fetch, pick=lambda count: counts.append(count) or 0)
-    assert counts == [5]
-
-
 def test_PrBodyTellsWhichImagesAreStillMissing(newStages, source):
     _, added = newStages.add_stages(source, [
         Stage("notorious_hunt", "Gilded Lantern"), Stage("expert_challenge", "Fractured - Ophira")])

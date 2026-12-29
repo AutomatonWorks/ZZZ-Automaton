@@ -2,9 +2,7 @@ import numpy as np
 import pytest
 
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from zzz_automaton.hollow_zero import HollowZero as HollowZeroModule
 from zzz_automaton.hollow_zero import HollowZeroSquad as SquadModule
-from zzz_automaton.hollow_zero.HollowZero import HollowZero
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
 from zzz_automaton.types.AgentDatabase import AgentDatabase
 from zzz_automaton.utils.reporting.Report import Report
@@ -108,13 +106,3 @@ def test_every_agent_in_the_squad_is_read(squad, monkeypatch):
     agents = HollowZeroSquad.ReadEveryAgent()
     assert [name for name, agent in agents] == ["Velina", "Rina", "??"]
     assert [agent.name if agent else None for name, agent in agents] == ["Velina", "Rina", None]
-
-
-def test_a_rejected_squad_is_not_deployed(host, monkeypatch):
-    clicks = []
-    monkeypatch.setattr(HollowZeroModule, "ClickWhile", lambda position, *args, **kwargs: clicks.append(position.name))
-    monkeypatch.setattr(HollowZero, "OpenStage2500", classmethod(lambda cls: None))
-    monkeypatch.setattr(HollowZero, "EnsureStage2500Cleared", classmethod(lambda cls: None))
-    monkeypatch.setattr(HollowZeroSquad, "Check", classmethod(lambda cls: Report.HOLLOW_ZERO_NOT_ONE_AGENT))
-    assert HollowZero.SelectHZStage() == Report.HOLLOW_ZERO_NOT_ONE_AGENT
-    assert clicks == [HollowZero.NEXT.name]

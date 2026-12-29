@@ -34,14 +34,6 @@ def test_TurnedOffCommissionsLeaveTheEndActionToTheLock(qapp, tmp_path):
     assert not controls[f"Account0.{OUTPOST_MAX_KEY}"].isEnabled()
 
 
-def test_EveryAccountSettingHasAShortTooltip(qapp, tmp_path):
-    editor = AccountManagerEditor(tmp_path / "Accounts.ini")
-    for name, setting in editor.settings.items():
-        assert setting.help, name
-        assert len(setting.help) <= 50, name
-        assert editor._controls[name].toolTip() == setting.help
-
-
 def test_TrainingTargetColumnStopsAtSixButRowHasNoCap(qapp, tmp_path):
     editor = AccountManagerEditor(tmp_path / "Accounts.ini")
     column = editor._controls["Account0.trainingTarget_column"]

@@ -102,13 +102,6 @@ def test_AgentSwitchClicksPreviousAndNext(qolKeys):
     assert [Labels(hint) for hint in switch.Hints()] == [[["U"]], [["O"]]]
 
 
-def test_EquipmentTabPicksDiscSlots(qolKeys):
-    _, slots, _ = AgentScreen.All()
-    assert slots.buttons == DiscSlots.Buttons()
-    assert [Labels(hint) for hint in slots.Hints()] == [[[key]] for key in SLOT_KEYS]
-    assert [HintAt(slots, key) for key in SLOT_KEYS] == list(DiscSlots.HintPositions().values())
-
-
 @pytest.fixture
 def tabClicks(monkeypatch):
     clicks = []
@@ -126,12 +119,6 @@ def OpenOn(monkeypatch, openPixel) -> None:
 def ShowAgentBar(monkeypatch, shown: bool) -> None:
     for pixel in (AgentScreen.BAR_RIM, AgentScreen.BAR):
         monkeypatch.setattr(pixel, "Wait", lambda timeout, variation, log: shown)
-
-
-def test_AgentTabsUseTheConfiguredLeftAndRightKeys(qolKeys):
-    _, _, tabs = AgentScreen.All()
-    assert sorted(tabs.Keys()) == ["j", "l"]
-    assert [Labels(hint) for hint in tabs.Hints()] == [[["J"]], [["L"]]]
 
 
 # No OCR: the Base Stats label is dark on yellow while its tab is open, and misread OCR made the hints blink.

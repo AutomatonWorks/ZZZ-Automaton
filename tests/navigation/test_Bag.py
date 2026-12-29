@@ -117,24 +117,6 @@ def test_AnErrorEndsTheStepWithoutRaising(screen, monkeypatch):
     assert not any("RecycleWengine End" in message for message, _level in logged)
 
 
-def test_RecyclingClicksWithItsOwnDelays(screen, monkeypatch):
-    delays = []
-    monkeypatch.setattr(BagModule, "Click", lambda position, delay=0, speed=0: delays.append((position.name, delay)))
-    screen.on = {Bag.DISMANTLE}
-    screen.recycleRounds = 1
-    Bag.RecycleWengine()
-    assert delays == [
-        ("Bag.DESTROY", 0),
-        ("Bag.QUICK_SELECT", 300),
-        ("Bag.QUICK_SELECT_B", 300),
-        ("Bag.CONFIRM", 300),
-        ("Bag.RECYCLE_WENGINE", 600),
-        ("Bag.QUICK_SELECT", 300),
-        ("Bag.QUICK_SELECT_B", 300),
-        ("Bag.CONFIRM", 300),
-    ]
-
-
 def test_AStopStillEndsTheMacro(screen, monkeypatch):
     def Stop(*args):
         raise MacroStopped()

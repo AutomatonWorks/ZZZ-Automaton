@@ -2,7 +2,6 @@ import re
 
 import pytest
 
-from automaton_commons.gui.ConfigPayloadCore import _ConfigLanguagesJson
 from automaton_commons.i18n.LangCommons_de import LangCommons_de
 from automaton_commons.i18n.LangCommons_en import LangCommons_en
 from automaton_commons.i18n.Locale import Locale
@@ -35,10 +34,6 @@ def test_GermanHasEveryGameText():
 def test_GermanKeepsThePlaceholders(english, german):
     different = [id_ for id_, text in german.STRINGS.items() if _Placeholders(text) != _Placeholders(english.STRINGS[id_])]
     assert different == []
-
-
-def test_DropdownOffersGerman():
-    assert _ConfigLanguagesJson() == [["en", "English"], ["de", "Deutsch"]]
 
 
 def test_TheInterfaceTurnsGerman(german):

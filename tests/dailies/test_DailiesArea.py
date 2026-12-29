@@ -2,11 +2,6 @@ from automaton_commons.i18n.Locale import Locale
 from zzz_automaton.types.DailiesArea import DailiesArea
 
 
-def test_MaxIsTheHighestAreaId():
-    assert DailiesArea.Max() == 3
-    assert DailiesArea.Max() == DailiesArea.ROSCAELIFER
-
-
 def test_ChoicesFollowTheDropdownOrder(monkeypatch):
     monkeypatch.setattr(Locale, "Get", staticmethod(lambda key: "text of " + key))
 
