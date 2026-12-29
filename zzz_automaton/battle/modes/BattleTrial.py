@@ -61,7 +61,7 @@ class BattleTrial(LibBattle):
 
     # Blocks execution until the user picks a floor and clicks Continue, or stops.
     # Returns true to continue, false to stop.
-    # AHK: an always-on-top Gui with Stop/Continue at the game center plus BATTLE_TRIAL_DLG_X/Y;
+    # AHK: an always-on-top Gui with Stop/Continue at the game center;
     # the GUI's confirm window has OK/Cancel and places itself.
     @staticmethod
     def WaitForUserFloorSelect(towerName):
@@ -83,23 +83,19 @@ class BattleTrial(LibBattle):
         if Back.WaitForBackNormalButton(10000):
             # Click the Continue Challenge button
             Click(cls.BOTTOM_RIGHT_BUTTON, 250)
-            # AHK `while ... else`: the else runs only when the loop never iterates
-            if battleResult >= 0:
-                # DoBattleTrial returns None when the battle never started; AHK's "" >= 0 was false
-                while (battleResult is not None) and (battleResult >= 0):
-                    if cls.UNCHALLENGED.Wait(1001):
-                        Sleep(200)
-                        # Wait for the user to click continue
-                        if cls.WaitForUserFloorSelect(btType):
-                            # Click the Start Combat button
-                            WinActivate(_GameWinTitle())
-                            Click(cls.BOTTOM_RIGHT_BUTTON, 200)
+            # DoBattleTrial returns None when the battle never started; AHK's "" >= 0 was false
+            while (battleResult is not None) and (battleResult >= 0):
+                if cls.UNCHALLENGED.Wait(1001):
+                    Sleep(200)
+                    # Wait for the user to click continue
+                    if cls.WaitForUserFloorSelect(btType):
+                        # Click the Start Combat button
+                        WinActivate(_GameWinTitle())
+                        Click(cls.BOTTOM_RIGHT_BUTTON, 200)
 
-                            Logger.Log("Starting Battle Trial Loop!", LogLevel.INFO)
-                            BattleMaster.LoadPreset(Team.YSG_BT)
-                            battleResult = Battle.DoBattleTrial(index)
-                            index += 1
-                        else:
-                            return
-            else:
-                Logger.Log("Pausing!", LogLevel.INFO)
+                        Logger.Log("Starting Battle Trial Loop!", LogLevel.INFO)
+                        BattleMaster.LoadPreset(Team.YSG_BT)
+                        battleResult = Battle.DoBattleTrial(index)
+                        index += 1
+                    else:
+                        return

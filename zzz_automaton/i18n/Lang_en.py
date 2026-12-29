@@ -417,6 +417,7 @@ class Lang_en:
         "report.outposts_capped": "weekly cap reached",
         "report.outposts_locked": "weekly cap already reached",
         "report.outposts_gave_up": "stopped after 4 tries: the team died",
+        "report.outposts_failed": "stopped: {n} commissions in a row failed",
         "report.outposts_none_joined": "no outposts joined: join one on the Inter-Knot to get commissions",
         "report.dailies_energy": "Do dailies and battery",
         "report.dailies_energy_preset": "Do preset stage",
@@ -444,6 +445,6 @@ class Lang_en:
         "team_preset.title": "Team Preset",
         "team_preset.missing": "No team preset was configured!",
         "team_preset.too_high": "Team preset can't be over {max}.",
-        "team_preset.how_to_fix": "Please open {file} and change the value of the keys under 'TeamPresetPosition'",
+        "team_preset.how_to_fix": "Set the preset slot of the team in Team settings.",
         "battle_trial.select_team": "Select a team, then click Continue.\nClose this dialog or click Stop to abort.",
     }

@@ -7,9 +7,6 @@ from zzz_automaton.types.State import State
 from zzz_automaton.utils.config.GameIni import GameIni
 
 
-# ==============================================
-# Lock system
-# ==============================================
 class _PatchLock(LockDef):
     def NextUnlock(self, lockedAt, account=""):
         calendar = EventCalendar.Load()
@@ -43,11 +40,6 @@ class Lock(LockCore):
     @classmethod
     def IsAvailable(cls, lockId):
         return lockId != cls.TEMPLE or GameIni.IsDailiesAreaWaifei()
-
-    @staticmethod
-    def CanRunWithoutDailies():
-        gameState = State.GetInstance()
-        return (not gameState.IsInteractiveAuto()) or (gameState.IsInteractiveAuto() and Lock.IsLocked(Lock.DAILIES))
 
     @staticmethod
     def CanRunWithDailies():

@@ -46,10 +46,6 @@ def _Outposts():
     return OutpostSuite.Run()
 
 
-def _Battle(teamID: int):
-    return Battle.DoBattle(teamID)
-
-
 def _TeamPortraits(teamID: int) -> list[str]:
     charOrder = BattleMaster.GetCallbacksFor(teamID)["charOrder"]
     return [agent["image"] for agent in BattleMaster.TeamAgents(charOrder)]
@@ -63,7 +59,7 @@ def _TeamTooltip(teamID: int) -> str:
 
 # A combat button shows only its team's portraits; the label stays for the overlay and Ultra
 def _TeamButton(id_: str, label: str, teamID: int) -> dict:
-    return {"id": id_, "label": label, "run": lambda: _Battle(teamID),
+    return {"id": id_, "label": label, "run": lambda: Battle.DoBattle(teamID),
             "visible": lambda: BattleMaster.IsTeamEnabled(teamID),
             "portraits": lambda: _TeamPortraits(teamID), "tooltip": lambda: _TeamTooltip(teamID)}
 

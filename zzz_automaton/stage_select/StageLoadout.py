@@ -1,3 +1,4 @@
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, GridCell
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import GetGameClientOrigin
@@ -82,11 +83,14 @@ class StageLoadout(LibStageSelect):
             if isExpectedTeam:
                 Logger.Log("<-- SelectTeam End", LogLevel.DEBUG)
                 return
+        position = preset.GetPresetPosition()
+        if position is None:
+            raise RuntimeError(Locale.Get("team_preset.missing"))
         # only click to change team if the expected team isn't selected
         StageSelect.Preset.Config().WaitError(5000)
         ClickUntil(StageSelect.Preset.Config(), StageSelect.Preset.Deploy(), 500)
         Sleep(500)  # Wait until list can be scrolled
-        cls.SelectTeamPreset(preset.GetPresetPosition())
+        cls.SelectTeamPreset(position)
         ClickUntil(StageSelect.Preset.Deploy(), StageSelect.Preset.Config(), 500)
 
         Logger.Log("<-- SelectTeam End", LogLevel.DEBUG)

@@ -30,7 +30,7 @@ import sprite_generator
 
 IMG_DIR = REPO / "zzz_automaton" / ".img"
 STAGE_TYPES = REPO / "zzz_automaton" / "types" / "StageTypeDatabase.py"
-HUNT_WALKS = REPO / "zzz_automaton" / "battle" / "NotoriousHunt.py"
+HUNT_WALKS = REPO / "zzz_automaton" / "battle" / "modes" / "NotoriousHunt.py"
 # The image is a random one of the sheet's first frames, the ones that show the boss whole
 FIRST_FRAMES = 5
 # Image prefix -> spritesheet file on nanoka; Area Patrol images pair two disc icons and have no sheet

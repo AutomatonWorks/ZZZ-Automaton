@@ -80,6 +80,20 @@ def test_GivingUpStillClaimsBeforeLeaving(board):
     assert [item[0] for item in board.items] == ["failed"]
 
 
+def test_AFailedCommissionIsNotCountedAndTheNextOneIsTaken(board):
+    board.outcomes = [Outcome.FAILED, Outcome.CLAIMED]
+    OutpostSuite.Run()
+    assert board.events.count("fight") == 2
+    assert board.items == [("done", Report.OUTPOSTS, Report.Commissions(1))]
+
+
+def test_CommissionsThatKeepFailingEndTheRun(board):
+    board.outcomes = [Outcome.CLAIMED] + ([Outcome.FAILED] * 9)
+    OutpostSuite.Run()
+    assert board.events.count("fight") == 1 + module.MAX_FAILURES
+    assert [item[0] for item in board.items] == ["failed"]
+
+
 def test_TheWeeklyCapLocksAndStillClaimsBeforeLeaving(board, monkeypatch):
     locked = []
     board.settings["OutpostLockWeekly"] = 1

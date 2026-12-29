@@ -125,10 +125,15 @@ class BatteryCheck:
         Continue). 0 when no dialog showed, 1 when restored, 2 when cancelled."""
         result = cls.CheckRestoreBatteryScreen()
         restored = 0
-        while (result == BatteryRefill.RESTORED) and (restored < cls.MAX_RESTORES):
+        while result == BatteryRefill.RESTORED:
             restored += 1
             retry()
-            result = cls.CheckRestoreBatteryScreen()
+            if restored < cls.MAX_RESTORES:
+                result = cls.CheckRestoreBatteryScreen()
+            elif cls.IsRestoreDialogShown():
+                return BatteryRefill.Cancel(f"the run still lacks battery after {restored} restores")
+            else:
+                result = 0
         if result == 0:
             return BatteryRefill.RESTORED if restored else 0
         return result

@@ -57,6 +57,7 @@ def test_WithoutThePackTheRouteIsTaken(monkeypatch, steps):
 
 
 def test_OtherStagesDoNotUseVision(monkeypatch, steps):
+    _Vision(monkeypatch, steps, True, True)
     _Fight(monkeypatch, MazeCombat.BOSS_ROUTES[1])
     _Fight(monkeypatch, False)
     assert steps[0] == "route"

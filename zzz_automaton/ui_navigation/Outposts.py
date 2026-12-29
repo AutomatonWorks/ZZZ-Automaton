@@ -42,9 +42,6 @@ class Outposts:
     class State:
         COMMISSIONS_AVAILABLE = True
         WEEKLY_CAPPED = False
-        NH_FILTER = None
-        HC_FILTER = None
-        EC_FILTER = None
 
     class Filter:
         class States:
@@ -176,10 +173,6 @@ class Outposts:
         Click(cls.INTEL_BOARD, 300)
         Sleep(500)
 
-    # ==============================================
-    # Intel Board Filter functions
-    # ==============================================
-
     @classmethod
     def OpenIntelBoardFilter(cls):
         Logger.Log("+=+=+ OpenIntelBoardFilter +=+=+", LogLevel.DEBUG)
@@ -291,10 +284,6 @@ class Outposts:
                     Logger.Log(f"Disabling Outpost at [{x0},{y0}] to Disabled", LogLevel.INFO)
                     Click([x0, y0], 25)
 
-    # ==============================================
-    # Outpost Farming functions
-    # ==============================================
-
     @classmethod
     def ResetCommissions(cls):
         Logger.Log("+=+=+ ResetCommissions +=+=+", LogLevel.DEBUG)
@@ -394,6 +383,7 @@ class Outposts:
         NOT_ACCEPTED = "not accepted"
         DRY_RUN = "dry run"
         GAVE_UP = "gave up"
+        FAILED = "failed"
         CLAIMED = "claimed"
 
     # From Accept to the reward back on the Intel Board: a game killed in between reopens asking to resume the fight.
@@ -407,12 +397,16 @@ class Outposts:
                 return cls.CommissionOutcome.NOT_ACCEPTED
             Logger.Log("Found a suitable commission!", LogLevel.INFO)
             Sleep(650)
-            if cls.DoCommission(stage):
-                return cls.CommissionOutcome.GAVE_UP
-            cls.ClaimCommissionReward()
+            failure = cls.DoCommission(stage)
+            if failure is not None:
+                return failure
+            if not cls.ClaimCommissionReward():
+                Logger.Log("The commission's reward never showed.", LogLevel.ERROR)
+                return cls.CommissionOutcome.FAILED
             return cls.CommissionOutcome.CLAIMED
 
-    # True when the team gave up after dying (the battles return 2 then)
+    # None once the fight is over, else how the commission ended: the battles return 2 when the team gave up after
+    # dying and None when they never started
     @classmethod
     def DoCommission(cls, stage):
         from zzz_automaton.stage_select.StageSelect import StageSelect  # lazy: its class body reads the screen ratio
@@ -430,7 +424,7 @@ class Outposts:
             Logger.Log(str(e), LogLevel.ERROR)
             Logger.Log(traceback.format_exc(), LogLevel.ERROR)
             cls.BackToIntelBoard(10, 1000)
-            return False
+            return cls.CommissionOutcome.FAILED
 
         # a give-up ends the outposts (OutpostSuite)
         if stage.type.id == StageType.NOTORIOUS_HUNT:
@@ -442,7 +436,9 @@ class Outposts:
         else:
             Logger.Log("Starting OUTPOST Unknown enemy battle!", LogLevel.INFO)
             result = NotoriousHunt.DoNotoriousHunt(99, 1, stopsRun=True)
-        return result == 2
+        if result is None:
+            return cls.CommissionOutcome.FAILED
+        return cls.CommissionOutcome.GAVE_UP if (result == 2) else None
 
     @classmethod
     def CreateDefaultStage(cls):
@@ -471,9 +467,10 @@ class Outposts:
             return True
         return False
 
-    # Called once the result screen is gone: the loop below waits through the loading screen for either outcome
+    # Called once the result screen is gone: the loop below waits through the loading screen for either outcome.
+    # False when neither showed.
     @classmethod
-    def ClaimCommissionReward(cls):
+    def ClaimCommissionReward(cls) -> bool:
         timeout = 30000
         start = TickCount()
 
@@ -484,11 +481,12 @@ class Outposts:
                     Sleep(500)
                 else:
                     Click(cls.Commission.REWARDS, 500)
-                break
+                return True
             if IsInScreen(Game.PHONE_CIRCLE, 1000):
                 OpenByKey(Key.InterKnot, Back.NORMAL, Game.PHONE_CIRCLE, 3000, 50, 250)
                 cls.ClickIntoIntelBoard()
-                break
+                return True
+        return False
 
     @classmethod
     def ClickIntoIntelBoard(cls):

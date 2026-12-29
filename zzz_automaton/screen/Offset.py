@@ -150,15 +150,6 @@ class Offset:
         Resolution.FHD: 130,
         Resolution.QHD: 173
     })
-    # --- BattleTrial dialog position -------------------------------------------------
-    BATTLE_TRIAL_DLG_X = OffsetDef({
-        Resolution.FHD: 1200,
-        Resolution.QHD: 1200
-    })
-    BATTLE_TRIAL_DLG_Y = OffsetDef({
-        Resolution.FHD: 400,
-        Resolution.QHD: 400
-    })
     # --- Battle ----------------------------------------------------------------------
     BUFF_INCREMENT = OffsetDef({
         Resolution.FHD: 41,

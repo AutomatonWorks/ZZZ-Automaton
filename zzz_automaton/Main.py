@@ -208,10 +208,7 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
 # Labels from the config block's team list, already built for this payload
 def EnabledTeamList(config: dict) -> list[list]:
     labels = {team["id"]: team["label"] for team in config["stage_teams"]["teams"]}
-    teams = []
-    for teamID in BattleMaster.EnabledTeams():
-        teams.append([teamID, labels[teamID]])
-    return teams
+    return [[teamID, labels[teamID]] for teamID in BattleMaster.EnabledTeams()]
 
 
 def SelectReplyTeam(reply) -> None:

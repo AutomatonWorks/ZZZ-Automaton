@@ -1,3 +1,4 @@
+import importlib
 from types import SimpleNamespace
 
 import pytest
@@ -6,6 +7,7 @@ from automaton_commons.screen.capture import LibScreen
 from automaton_commons.screen.resolution import ResolutionProfiles
 from automaton_commons.types import PixelDef as PixelDefModule
 from automaton_commons.utils.diagnostics.Logger import Logger
+from zzz_automaton.types.StageTypeDatabase import StageType
 from zzz_automaton.ui_navigation import Outposts as OutpostsModule
 from zzz_automaton.ui_navigation.Outposts import Outposts
 
@@ -154,3 +156,36 @@ def test_TheWholeWeeklyCapTextIsSearched(host, monkeypatch, width, height):
     scale = height / 1440
     assert 0 <= left <= ((width / 2) - (1056 * scale))
     assert ((width / 2) + (914 * scale)) <= right <= width
+
+
+@pytest.fixture
+def commission(board, monkeypatch):
+    """commission(fight, isRewardShown) takes one; `fight` is what the battle returns, or the deploy's error."""
+    monkeypatch.setattr(OutpostsModule.DryRun, "active", False)
+    for name in ("AcceptCommission", "AcceptFailed", "BackToIntelBoard"):
+        monkeypatch.setattr(Outposts, name, classmethod(lambda cls, *args: None))
+    monkeypatch.setattr(OutpostsModule, "BattleMaster", SimpleNamespace(PRESET=1, LoadPreset=lambda teamID: None))
+    stageSelect = importlib.import_module("zzz_automaton.stage_select.StageSelect").StageSelect
+    for name in ("ClickOnNextHIA", "IsInMaintenanceWarningScreen"):
+        monkeypatch.setattr(OutpostsModule.LibStageSelect, name, classmethod(lambda cls, *args: None))
+    monkeypatch.setattr(stageSelect, "SelectTeam", classmethod(lambda cls, preset: None))
+    monkeypatch.setattr(OutpostsModule.Confirm, "DontShowAgain", lambda: None)
+
+    def Take(fight, isRewardShown=True):
+        def Deploy(cls):
+            if isinstance(fight, Exception):
+                raise fight
+
+        monkeypatch.setattr(stageSelect, "DeployTeam", classmethod(Deploy))
+        monkeypatch.setattr(OutpostsModule.NotoriousHunt, "DoNotoriousHunt", classmethod(lambda cls, *args, **kwargs: fight))
+        monkeypatch.setattr(Outposts, "ClaimCommissionReward", classmethod(lambda cls: isRewardShown))
+        return Outposts.TakeCommission(SimpleNamespace(id=1, type=SimpleNamespace(id=StageType.NOTORIOUS_HUNT)), 1)
+
+    return Take
+
+
+@pytest.mark.parametrize(("fight", "isRewardShown", "outcome"), [
+    (1, True, "CLAIMED"), (1, False, "FAILED"), (2, True, "GAVE_UP"), (None, True, "FAILED"), (RuntimeError("no team"), True, "FAILED"),
+])
+def test_ACommissionIsClaimedOnlyWithItsRewardOnScreen(commission, fight, isRewardShown, outcome):
+    assert commission(fight, isRewardShown) == getattr(Outposts.CommissionOutcome, outcome)

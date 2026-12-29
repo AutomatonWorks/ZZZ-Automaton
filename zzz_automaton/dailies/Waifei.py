@@ -12,7 +12,6 @@ from yorha import Sleep
 from zzz_automaton.Constants import Coffee
 from zzz_automaton.dailies.LibDailies import DailyDescriptor, LibDailies
 from zzz_automaton.screen.Offset import Offset
-from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Back, Confirm
 from zzz_automaton.utils.hotkeys.Key import Key
@@ -186,30 +185,3 @@ class Waifei:
             # Report (including Error)
             GlobalReport.AddError(e)
             GlobalReport.EndReport()
-
-    # Dead code: nothing calls it
-    @classmethod
-    def _TeleportToTemple(cls):
-        Logger.Log("----> TeleportToTemple Start", LogLevel.DEBUG)
-
-        templeAuto = False
-        # Go to temple if you are autoing or not
-        if Compendium.AUTO_MANAGING.Wait(507):
-            Logger.Log("- Auto-temple detected", LogLevel.DEBUG)
-            templeAuto = True
-            Click(Compendium.AUTO_MANAGING, 150)
-        else:
-            Logger.Log("- Auto-temple NOT detected", LogLevel.DEBUG)
-            templeAuto = False
-            Click(Compendium.HEAD_TO_TEMPLE, 150)
-        # Info: When already in Yunkui Area, the tp confirm wont appear and it will instantly teleport you
-        Confirm.OPTIONS_2.Click(300)
-        # Wait for the temple to load
-        if templeAuto:
-            cls.Temple.AUTO_MANAGE.Wait(20007)
-        else:
-            Back.NORMAL.Wait(20008)
-        # If for some crazy reason the screen opens in the BusinessLog (maybe once a week?), escape it
-        if cls.Temple.BUSINESS_LOG.Wait(506):
-            SendKey("esc")
-        Logger.Log("<---- TeleportToTemple End", LogLevel.DEBUG)

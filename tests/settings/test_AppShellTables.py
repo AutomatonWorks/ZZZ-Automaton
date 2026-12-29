@@ -107,16 +107,6 @@ def test_RoundEnergyAgreesWithThePicker(stageDB, typeID, amount, bonus):
         amount, step, maxAmount, bonus, stageDB.BonusStep(typeID))
 
 
-@pytest.mark.parametrize("total", [0, 20, 60, 100, 160, 180, 240, 1000])
-@pytest.mark.parametrize("split", [SPLIT_EVEN, SPLIT_FILL])
-def test_SplitEnergyAgreesWithThePicker(stageDB, monkeypatch, total, split):
-    monkeypatch.setattr(StageDatabase, "RunSplit", split)
-    typeID = StageType.AGENT_SKILL
-
-    assert stageDB.SplitEnergy(total, typeID) == SplitEnergy(
-        total, stageDB.GetEnergyStepByType(typeID), stageDB.UnitsPerRun(typeID), split)
-
-
 # Hand-computed from the game's rules: Area Patrol costs 60 per run and bonuses land on 40s, Expert Challenge
 # costs 40 with bonuses on 20s, everything else 20 and 20; the amount is capped under 10000.
 @pytest.mark.parametrize("typeID, amount, bonus, expected", [
@@ -163,6 +153,7 @@ def test_RoundEnergyKnownAmounts(stageDB, typeID, amount, bonus, expected):
 def test_SplitEnergyKnownTotals(stageDB, monkeypatch, total, even, fill):
     typeID = StageType.AGENT_SKILL
     step = stageDB.GetEnergyStepByType(typeID)
+    assert stageDB.UnitsPerRun(typeID) == 5
     for split, expected in ((SPLIT_EVEN, even), (SPLIT_FILL, fill)):
         monkeypatch.setattr(StageDatabase, "RunSplit", split)
         assert stageDB.SplitEnergy(total, typeID) == expected

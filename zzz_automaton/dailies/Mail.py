@@ -3,7 +3,6 @@ from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Re
 from automaton_commons.screen.input.GameInput import Send
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, WaitGone
 from automaton_commons.types.PixelDef import PixelDef
-from automaton_commons.utils.diagnostics import Logger as LoggerModule
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep
@@ -76,13 +75,6 @@ class Mail:
             if WaitGone(cls.WHEEL_OPEN, WHEEL_GONE_MS):
                 break
         return True
-
-    # Dead code: nothing calls it
-    @classmethod
-    def _ClaimMail(cls):
-        # Waits until the "Claim" button is visible
-        if cls.CLAIM.Wait(6000, 0, LoggerModule.LOG_WAIT):
-            Click(cls.CLAIM, 300)
 
     @classmethod
     def ClaimAllMail(cls):

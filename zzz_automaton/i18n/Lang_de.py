@@ -412,6 +412,7 @@ class Lang_de:
         "report.outposts_capped": "Wochenlimit erreicht",
         "report.outposts_locked": "Wochenlimit war schon erreicht",
         "report.outposts_gave_up": "nach 4 Versuchen gestoppt: Das Team ist gestorben",
+        "report.outposts_failed": "gestoppt: {n} Aufträge in Folge fehlgeschlagen",
         "report.outposts_none_joined": "keinem Outpost beigetreten: Tritt im Inter-Knot einem bei, um Aufträge zu bekommen",
         "report.dailies_energy": "Tägliches und Batterie",
         "report.dailies_energy_preset": "Voreingestellten Kampf spielen",
@@ -439,6 +440,6 @@ class Lang_de:
         "team_preset.title": "Voreingestellte Truppen",
         "team_preset.missing": "Es wurde keine voreingestellte Truppe festgelegt!",
         "team_preset.too_high": "Die Nummer der voreingestellten Truppe kann nicht über {max} sein.",
-        "team_preset.how_to_fix": "Öffne {file} und ändere den Wert der Tasten unter 'TeamPresetPosition'",
+        "team_preset.how_to_fix": "Lege den Platz der voreingestellten Truppe in den Team-Einstellungen fest.",
         "battle_trial.select_team": "Wähle ein Team und klicke dann auf OK.\nSchließe diesen Dialog oder klicke auf Abbrechen, um abzubrechen.",
     }

@@ -42,7 +42,6 @@ class LauncherSuites(LauncherCore):
     # Enters the game, then DoDailies with its report.
     @classmethod
     def PlayGameDailies(cls) -> None:
-        gameState = State.GetInstance()  # noqa: F841  (kept from the AHK version)
         Logger.Log("-------------------Launching PlayGameDailies (via EnterGame)----------------", LogLevel.DEBUG)
 
         # Entering the game

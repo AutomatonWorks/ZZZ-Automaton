@@ -2,7 +2,7 @@ from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
-from zzz_automaton.Constants import BatteryDefaults, Coffee, Ini
+from zzz_automaton.Constants import BatteryDefaults, Coffee
 from zzz_automaton.types.DailiesArea import DailiesArea
 
 # Game-domain ini validators (coffee, dailies area, team preset, battery).
@@ -42,9 +42,6 @@ class GameIni:
             return 9
         return num
 
-    # =======================
-    # Validate the .conf file
-    # =======================
     @staticmethod
     def ValidateCoffee(value):
         Logger.Log(f"===> ValidateCoffee: {value}", LogLevel.VERYVERBOSE)
@@ -83,7 +80,7 @@ class GameIni:
         Logger.Log(f"===> ValidateTeamPreset: {value}", LogLevel.VERYVERBOSE)
         num = _Integer(value, 0)
 
-        errorMsg = "\n" + Locale.Get("team_preset.how_to_fix").replace("{file}", Ini.Config.NAME)
+        errorMsg = "\n" + Locale.Get("team_preset.how_to_fix")
         if num < 1:
             GuiBridge.Alert(Locale.Get("team_preset.missing") + errorMsg, Locale.Get("team_preset.title"))
             return None
