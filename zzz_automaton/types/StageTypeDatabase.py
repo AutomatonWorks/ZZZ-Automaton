@@ -1,4 +1,6 @@
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.types.StageTypeDatabaseCore import StageTypeDatabaseCore
+from zzz_automaton.i18n.GameNames import GameNames
 
 
 class StageEntry:
@@ -35,9 +37,23 @@ class NotoriousHuntID:
 
 
 class StageTypeDatabase(StageTypeDatabaseCore):
+    _instances: dict = {}
+
+    # One per game language: the names follow it, and a settings save can change it while the app runs.
+    @classmethod
+    def GetInstance(cls):
+        language = Locale.GameLang()
+        if language not in cls._instances:
+            cls._instances[language] = cls()
+        return cls._instances[language]
+
     # =========================
     # Data load
     # =========================
+
+    def _Add(self, stage) -> None:
+        stage.name = GameNames.StageType(stage.id, stage.name)
+        super()._Add(stage)
 
     def _LoadAllStageTypes(self) -> None:
         self._Add(StageEntry(id=1, name="Area Patrol"))

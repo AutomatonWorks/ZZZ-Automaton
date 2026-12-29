@@ -43,12 +43,12 @@ class MazeEvents:
         Resolution.FHD: [1915, 742, 2560, 832, Offset.NONE],
         Resolution.QHD: [2580, 990, 3440, 1110, Offset.NONE]
     })
-    STORE_TEXT = _StaticGetter(lambda: Locale.Get("ocr.maze_store"))
+    STORE_TEXT = _StaticGetter(lambda: Locale.GameText("ocr.maze_store"))
     SHOP_ESC_WAIT_MS = 300
 
     # Buttons that are always the one to press, the leftmost one when there are several.
-    OPTION_TEXTS = _StaticGetter(lambda: [Locale.Get("ocr.maze_remove"), Locale.Get("ocr.maze_recover"),
-                                          Locale.Get("ocr.maze_confirm"), Locale.Get("ocr.maze_discard")])
+    OPTION_TEXTS = _StaticGetter(lambda: [Locale.GameText("ocr.maze_remove"), Locale.GameText("ocr.maze_recover"),
+                                          Locale.GameText("ocr.maze_confirm"), Locale.GameText("ocr.maze_discard")])
     OPTION_THRESHOLD = 0.25
     # the white italic button labels (the card picks' "Recover HP") read as nothing at 1080 high without it
     OPTION_OCR_SCALE = 2

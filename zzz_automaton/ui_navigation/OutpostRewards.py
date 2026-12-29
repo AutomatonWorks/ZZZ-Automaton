@@ -1,6 +1,7 @@
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import AddOffset, Click, ClickUntil, SendKeyUntil
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.navigation.ScreenNav import (
@@ -78,7 +79,7 @@ class OutpostRewards:
     # Ends in the Intel Board. Never raises: a reward that cannot be claimed must not end the run around it.
     def ClaimPending(self) -> None:
         Logger.Log("+++ ClaimPending outpost rewards Start", LogLevel.DEBUG)
-        StatusOverlay.Step("Outpost rewards")
+        StatusOverlay.Step(Locale.Get("step.outpost_rewards"))
         self.failed = False
         try:
             self._ReachBoard()

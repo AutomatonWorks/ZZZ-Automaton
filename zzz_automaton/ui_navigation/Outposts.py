@@ -463,8 +463,8 @@ class Outposts:
         h = int((size[1] * cls.Commission.CAP_TEXT_HEIGHT_RATIO) + 0.5)
 
         normalized = LibOCR.NormalizeName(LibOCR.ReadText(origin[0] + pos[0], origin[1] + pos[1], w, h))
-        capped = (LibOCR.NormalizeName(Locale.Get("ocr.outpost_cap_limit")) in normalized) \
-            or (LibOCR.NormalizeName(Locale.Get("ocr.outpost_cap_weekly")) in normalized)
+        capped = (LibOCR.NormalizeName(Locale.GameText("ocr.outpost_cap_limit")) in normalized) \
+            or (LibOCR.NormalizeName(Locale.GameText("ocr.outpost_cap_weekly")) in normalized)
         if capped:
             Logger.Log("Weekly acquisition limit popup detected.", LogLevel.INFO)
             cls.State.WEEKLY_CAPPED = True

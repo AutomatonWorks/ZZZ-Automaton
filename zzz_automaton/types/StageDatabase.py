@@ -1,6 +1,8 @@
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.types.StageDatabaseCore import StageDatabaseCore
 from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.login.AccountSettings import AccountSettings
+from zzz_automaton.i18n.GameNames import GameNames
 from zzz_automaton.types.StageTypeDatabase import StageEntry, StageType, StageTypeDatabase
 from zzz_automaton.types.State import State
 from zzz_automaton.utils.battery.Burnout import Burnout
@@ -8,6 +10,15 @@ from zzz_automaton.utils.battery.Burnout import Burnout
 
 class StageDatabase(StageDatabaseCore):
     BURNOUT = "[Burnout] "
+    _instances: dict = {}
+
+    # One per game language: the names follow it, and a settings save can change it while the app runs.
+    @classmethod
+    def GetInstance(cls):
+        language = Locale.GameLang()
+        if language not in cls._instances:
+            cls._instances[language] = cls()
+        return cls._instances[language]
 
     # =========================
     # Game rules
@@ -102,6 +113,12 @@ class StageDatabase(StageDatabaseCore):
     # =========================
     # Data load
     # =========================
+
+    def _Add(self, stage) -> None:
+        names = GameNames.Stage(stage.type.id, stage.id)
+        if names is not None:
+            stage.name, stage.ocrName = names
+        super()._Add(stage)
 
     def _LoadAllStages(self) -> None:
 

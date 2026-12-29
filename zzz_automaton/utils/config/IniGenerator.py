@@ -55,7 +55,7 @@ CONF = IniFile(
             *LaunchDisplayKeys(),
             Key("dx12_support", 0, "Launch the game in DirectX 12 mode. Value: 1 or 0"),
             Key("log_level", "INFO", "Log levels available: VERBOSE, DEBUG, INFO, WARNING, ERROR, FATAL"),
-            Key("language", "en", "Interface and detection language. Available: en"),
+            Key("language", "en", "Language of the app and of the game. Available: en, de"),
             Key("theme", "Win11Light", "GUI theme. Set from the Theme menu."),
             Key("launchMode", "launch_menu", r"""
                 Choose the way the game is launched

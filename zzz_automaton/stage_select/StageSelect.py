@@ -7,6 +7,7 @@ from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.modes.NotoriousHunt import NotoriousHunt
 from zzz_automaton.battle.team_selection.StageTeams import StageTeams
 from zzz_automaton.Constants import TrainingOptions
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.StageLoadout import StageLoadout
 from zzz_automaton.types.StageDatabase import StageDatabase
@@ -109,10 +110,27 @@ class StageSelect(StageLoadout):
             Resolution.FHD: [450, 1030, Offset.NONE],
             Resolution.QHD: [605, 1373, Offset.NONE]
         })
+        # The same buttons with their German labels.
+        CONFIG_DE = PixelDef("0xFFFFFF", Position.L, AspectRatio.U, "Preset.CONFIG_DE", {
+            Resolution.FHD: [399, 1023, Offset.NONE],
+            Resolution.QHD: [532, 1364, Offset.NONE]
+        })
         DEPLOY = PixelDef("0x666666", Position.R, AspectRatio.U, "Preset.DEPLOY", {
             Resolution.FHD: [2363, 1016, Offset.NONE],
             Resolution.QHD: [3175, 1355, Offset.NONE]
         })
+        DEPLOY_DE = PixelDef("0x666666", Position.R, AspectRatio.U, "Preset.DEPLOY_DE", {
+            Resolution.FHD: [2383, 1028, Offset.NONE],
+            Resolution.QHD: [3204, 1371, Offset.NONE]
+        })
+
+        @classmethod
+        def Config(cls) -> PixelDef:
+            return GameLabel(cls.CONFIG, cls.CONFIG_DE)
+
+        @classmethod
+        def Deploy(cls) -> PixelDef:
+            return GameLabel(cls.DEPLOY, cls.DEPLOY_DE)
 
     # =======================================
     # StageTypeSelect

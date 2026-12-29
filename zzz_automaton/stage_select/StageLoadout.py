@@ -5,6 +5,7 @@ from automaton_commons.utils.diagnostics import Logger as LoggerModule
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep, TickCount
+from zzz_automaton.i18n.GameNames import GameNames
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.stage_select.LibStageSelect import LibStageSelect
 
@@ -82,11 +83,11 @@ class StageLoadout(LibStageSelect):
                 Logger.Log("<-- SelectTeam End", LogLevel.DEBUG)
                 return
         # only click to change team if the expected team isn't selected
-        StageSelect.Preset.CONFIG.WaitError(5000)
-        ClickUntil(StageSelect.Preset.CONFIG, StageSelect.Preset.DEPLOY, 500)
+        StageSelect.Preset.Config().WaitError(5000)
+        ClickUntil(StageSelect.Preset.Config(), StageSelect.Preset.Deploy(), 500)
         Sleep(500)  # Wait until list can be scrolled
         cls.SelectTeamPreset(preset.GetPresetPosition())
-        ClickUntil(StageSelect.Preset.DEPLOY, StageSelect.Preset.CONFIG, 500)
+        ClickUntil(StageSelect.Preset.Deploy(), StageSelect.Preset.Config(), 500)
 
         Logger.Log("<-- SelectTeam End", LogLevel.DEBUG)
 
@@ -95,7 +96,7 @@ class StageLoadout(LibStageSelect):
         from zzz_automaton.stage_select.StageSelect import StageSelect
         Logger.Log("--> DeployTeam Start", LogLevel.DEBUG)
         # Finally we click on "Deploy"
-        StageSelect.Preset.CONFIG.WaitError(5000)
+        StageSelect.Preset.Config().WaitError(5000)
         if costsBattery:
             DryRun.End("deploy the team into a fight that costs battery", StageSelect.BOTTOM_RIGHT_CONFIRM)
         Click(StageSelect.BOTTOM_RIGHT_CONFIRM)
@@ -122,7 +123,7 @@ class StageLoadout(LibStageSelect):
             ocrText = LibOCR.ReadText(x, y, w, h)
             Logger.Log("-- Character from input: " + character.name, LogLevel.VERBOSE)
 
-            if LibOCR.NameMatches(ocrText, character.name):
+            if LibOCR.NameMatches(ocrText, GameNames.Agent(character.id, character.name)):
                 Logger.Log("-- Matched: " + character.name, LogLevel.DEBUG)
                 arr.append(True)
         Logger.Log(f"-- Time taken to OCR: {TickCount() - startTime}ms", LogLevel.VERBOSE)

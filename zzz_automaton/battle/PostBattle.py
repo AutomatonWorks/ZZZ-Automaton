@@ -7,6 +7,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import SetTimer, Sleep, TickCount
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.Constants import CombatStatus, Vector
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.StageTypeDatabase import StageType
 from zzz_automaton.types.State import State
@@ -45,6 +46,11 @@ class PostBattle:
         Resolution.FHD: [184, 631, Offset.NONE],
         Resolution.QHD: [247, 841, Offset.NONE]
     })
+    # On a letter of the "Gesamtzeit" label
+    RESULT_SCREEN_DE = PixelDef("0xFFC300",  Position.L, AspectRatio.U, "PostBattle.RESULT_SCREEN_DE", {
+        Resolution.FHD: [189, 635, 194, 643, Offset.NONE],
+        Resolution.QHD: [253, 847, 257, 857, Offset.NONE]
+    })
     EXIT_BUTTON = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.EXIT_BUTTON", {
         Resolution.FHD: [2400, 1030, Offset.NONE],
         Resolution.QHD: [3225, 1373, Offset.NONE]
@@ -54,6 +60,10 @@ class PostBattle:
     BATTLE_TRIAL_RESULT = PixelDef("0xFFC300",  Position.L, AspectRatio.U, "PostBattle.BATTLE_TRIAL_RESULT", {
         Resolution.FHD: [186, 493, Offset.NONE],
         Resolution.QHD: [247, 656, Offset.NONE]
+    })
+    BATTLE_TRIAL_RESULT_DE = PixelDef("0xFFC300",  Position.L, AspectRatio.U, "PostBattle.BATTLE_TRIAL_RESULT_DE", {
+        Resolution.FHD: [189, 497, 194, 505, Offset.NONE],
+        Resolution.QHD: [253, 662, 257, 672, Offset.NONE]
     })
     NEXT_FLOOR = PixelDef("",          Position.R, AspectRatio.U, "PostBattle.NEXT_FLOOR", {
         Resolution.FHD: [2368, 1030, Offset.NONE],
@@ -95,12 +105,20 @@ class PostBattle:
     # ========================================================
 
     @classmethod
+    def ResultScreen(cls) -> PixelDef:
+        return GameLabel(cls.RESULT_SCREEN, cls.RESULT_SCREEN_DE)
+
+    @classmethod
+    def BattleTrialResult(cls) -> PixelDef:
+        return GameLabel(cls.BATTLE_TRIAL_RESULT, cls.BATTLE_TRIAL_RESULT_DE)
+
+    @classmethod
     def EndBattle(cls, totalRuns, currentRun):
         global deathCounter
 
         Logger.Log("+=+=+ EndBattle +=+=+", LogLevel.DEBUG)
         # Check if we are in the result screen
-        if cls.RESULT_SCREEN.Wait(75, 0, LoggerModule.LOG_WAIT):
+        if cls.ResultScreen().Wait(75, 0, LoggerModule.LOG_WAIT):
             Logger.Log(f"--- Battle {currentRun}/{totalRuns} Completed", LogLevel.INFO)
             deathCounter = 0
             # Disable battle timer
@@ -121,7 +139,7 @@ class PostBattle:
                 restoreBattery = BatteryCheck.ResolveRestore(cls.ContinueToNextRun)
                 if restoreBattery == 2:
                     # the results screen takes a moment to show again from under the cancelled dialog
-                    if not cls.RESULT_SCREEN.Wait(cls.RESULT_BACK_TIMEOUT, 0, LoggerModule.LOG_WAIT):
+                    if not cls.ResultScreen().Wait(cls.RESULT_BACK_TIMEOUT, 0, LoggerModule.LOG_WAIT):
                         Logger.Log("The results screen did not come back after cancelling the restore", LogLevel.ERROR)
                     cls.LeaveResultScreen(cls.COMPLETED)
                     return CombatStatus.BATTLE_COMPLETED
@@ -134,7 +152,7 @@ class PostBattle:
 
     @classmethod
     def LeaveResultScreen(cls, button):
-        ClickWhile(button, cls.RESULT_SCREEN, 100, 0, cls.LEAVE_RESULT_TIMEOUT, cls.CLICK_WAIT, cls.LEAVE_RESULT_RETRY_MS)
+        ClickWhile(button, cls.ResultScreen(), 100, 0, cls.LEAVE_RESULT_TIMEOUT, cls.CLICK_WAIT, cls.LEAVE_RESULT_RETRY_MS)
 
     @classmethod
     def EndBattleTrialBattle(cls, index):
@@ -143,7 +161,7 @@ class PostBattle:
 
         Logger.Log("+=+=+ EndBattleTrialBattle +=+=+", LogLevel.DEBUG)
         # Check if we are in the result screen
-        if cls.BATTLE_TRIAL_RESULT.Wait(75, 0, LoggerModule.LOG_WAIT):
+        if cls.BattleTrialResult().Wait(75, 0, LoggerModule.LOG_WAIT):
             Logger.Log(f"--- Battle {index} Completed", LogLevel.INFO)
             # Disable battle timer
             # SetTimer(BattleMaster.get_main_loop_fn(), 0)
@@ -154,7 +172,7 @@ class PostBattle:
             result = cls.NO_DAMAGE_RUN.Wait(300, 0, LoggerModule.LOG_WAIT)
             Sleep(500)
             SendKey("Esc")
-            cls.BATTLE_TRIAL_RESULT.Wait(301, 0, LoggerModule.LOG_WAIT)
+            cls.BattleTrialResult().Wait(301, 0, LoggerModule.LOG_WAIT)
 
             if result:
                 Logger.Log("--- Perfect battle! Continuing to next battle", LogLevel.INFO)
@@ -189,7 +207,7 @@ class PostBattle:
         while True:
             Click(cls.CONTINUE, cls.CLICK_WAIT)
             Sleep(cls.LEAVE_RESULT_RETRY_MS)
-            if not cls.RESULT_SCREEN.Wait(100, 0, LoggerModule.LOG_WAIT):
+            if not cls.ResultScreen().Wait(100, 0, LoggerModule.LOG_WAIT):
                 return
             if BatteryCheck.IsRestoreDialogShown() or (notoriousHunt and cls.IsConfirmDialogShown()):
                 return
@@ -234,7 +252,7 @@ class PostBattle:
                 Click(cls.Defeat.RETREAT)
                 deathCounter = 0
                 # Retreat opens the challenge results screen: leave it without counting a run
-                if cls.RESULT_SCREEN.Wait(cls.RETREAT_RESULT_TIMEOUT, 0, LoggerModule.LOG_WAIT):
+                if cls.ResultScreen().Wait(cls.RETREAT_RESULT_TIMEOUT, 0, LoggerModule.LOG_WAIT):
                     cls.LeaveResultScreen(cls.EXIT_BUTTON)
                 else:
                     Logger.Log("The results screen did not show up after retreating", LogLevel.WARN)

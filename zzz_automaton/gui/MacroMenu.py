@@ -1,5 +1,6 @@
 from automaton_commons.gui.menus.MacroMenuCore import MacroMenuCore
 from automaton_commons.gui.menus.StageSelectCore import PresetSkipReady
+from automaton_commons.i18n.Locale import Locale
 from zzz_automaton.battle.Battle import Battle
 from zzz_automaton.battle.BattleMaster import BattleMaster
 from zzz_automaton.battle.teams.Team import Team
@@ -79,30 +80,30 @@ class MacroMenu(MacroMenuCore):
     @classmethod
     def Sections(cls) -> list[dict]:
         return [
-            {"title": "Individual macros", "cols": 3, "rows": [4, 3, 3], "items": [
-                {"id": "do_errands", "label": "Do Errands", "run": _Dailies},
-                {"id": "claim_mail", "label": "Claim Mail", "run": _Mail},
-                {"id": "claim_bp", "label": "Claim BP", "run": _BattlePass},
-                {"id": "do_temple", "label": "Do Temple", "run": _Temple, "visible": GameIni.IsDailiesAreaWaifei},
-                {"id": "farm_mats", "label": "Farm Mats", "run": lambda: _Suites().FarmMats(), "gui": True,
+            {"title": Locale.Get("macro_menu.individual"), "cols": 3, "rows": [4, 3, 3], "items": [
+                {"id": "do_errands", "label": Locale.Get("macro.do_errands"), "run": _Dailies},
+                {"id": "claim_mail", "label": Locale.Get("macro.claim_mail"), "run": _Mail},
+                {"id": "claim_bp", "label": Locale.Get("macro.claim_bp"), "run": _BattlePass},
+                {"id": "do_temple", "label": Locale.Get("macro.do_temple"), "run": _Temple, "visible": GameIni.IsDailiesAreaWaifei},
+                {"id": "farm_mats", "label": Locale.Get("macro.farm_mats"), "run": lambda: _Suites().FarmMats(), "gui": True,
                  "stagePicker": "combat"},
-                {"id": "recycle_w_engines", "label": "Recycle W-Engines", "run": lambda: _CleanInventory(InventoryTab.WENGINES)},
-                {"id": "dismantle_discs", "label": "Dismantle Discs", "run": lambda: _CleanInventory(InventoryTab.DISCS)},
-                {"id": "do_hollow_zero", "label": "Do Hollow Zero", "run": _HollowZero},
-                {"id": "do_outposts", "label": "Do Outposts", "run": _Outposts},
-                {"id": "enter_vr_training", "label": "Enter VR Training", "run": lambda: _Suites().EnterVrTraining()},
+                {"id": "recycle_w_engines", "label": Locale.Get("macro.recycle_w_engines"), "run": lambda: _CleanInventory(InventoryTab.WENGINES)},
+                {"id": "dismantle_discs", "label": Locale.Get("macro.dismantle_discs"), "run": lambda: _CleanInventory(InventoryTab.DISCS)},
+                {"id": "do_hollow_zero", "label": Locale.Get("macro.do_hollow_zero"), "run": _HollowZero},
+                {"id": "do_outposts", "label": Locale.Get("macro.do_outposts"), "run": _Outposts},
+                {"id": "enter_vr_training", "label": Locale.Get("macro.enter_vr_training"), "run": lambda: _Suites().EnterVrTraining()},
             ]},
-            {"title": "Combination macros", "cols": 4, "items": [
-                {"id": "do_dailies", "label": "Do dailies", "run": lambda: _Suites().DoDailies(), "lock": Lock.DAILIES},
-                {"id": "do_dailies_energy", "label": "Do dailies and battery", "run": lambda: _Suites().DoDailiesEnergy(),
+            {"title": Locale.Get("macro_menu.combination"), "cols": 4, "items": [
+                {"id": "do_dailies", "label": Locale.Get("macro.do_dailies"), "run": lambda: _Suites().DoDailies(), "lock": Lock.DAILIES},
+                {"id": "do_dailies_energy", "label": Locale.Get("macro.do_dailies_energy"), "run": lambda: _Suites().DoDailiesEnergy(),
                  "menuRun": lambda: _Suites().DoDailiesEnergyPreset() if PresetSkipReady() else _Suites().DoDailiesEnergy(),
                  "gui": True, "stagePicker": "interactive"},
-                {"id": "do_everything", "label": "Do everything", "run": lambda: _Suites().DoEverything(),
+                {"id": "do_everything", "label": Locale.Get("macro.do_everything"), "run": lambda: _Suites().DoEverything(),
                  "menuRun": lambda: _Suites().DoEverything(PresetSkipReady()), "gui": True,
                  "stagePicker": "interactive"},
-                {"id": "clean_inventory", "label": "Clean Inventory", "run": lambda: _CleanInventory(InventoryTab.ALL)},
+                {"id": "clean_inventory", "label": Locale.Get("macro.clean_inventory"), "run": lambda: _CleanInventory(InventoryTab.ALL)},
             ]},
-            {"title": "Combat team", "cols": 4, "balance": True, "items": [
+            {"title": Locale.Get("macro_menu.combat_team"), "cols": 4, "balance": True, "items": [
                 _TeamButton("miyabi_yuzuha_astra", "Miyabi-Yuzuha-Astra", Team.MIYABI),
                 _TeamButton("ysg_lucia_zhao", "YSG-Lucia-Zhao", Team.YSG),
                 _TeamButton("ysg_zhao_sunna", "YSG-Zhao-Sunna", Team.YSG2),

@@ -1,3 +1,4 @@
+from automaton_commons.i18n.Locale import Locale, LocaleText
 from automaton_commons.utils.reporting.ReportCore import ReportCore
 from automaton_commons.utils.screen.ImageLoader import ImageLoader
 from zzz_automaton.Constants import Coffee
@@ -16,66 +17,75 @@ class Report(ReportCore):
         self.combatDeathRun = 0
         self.combatOpen = False
 
-    DAILIES = "Dailies"
-    COFFEE = "Coffee"
-    BATTLEPASS = "BattlePass"
-    EMAIL = "E-Mail"
-    TEMPLE = "Temple"
-    RIDU = "Ridu Weekly"
-    NOTOHUNT = "Notorious Hunt rewards"
-    SHIYU_DEFENSE = "Shiyu Defense rewards"
-    DEADLY_ASSAULT = "Deadly Assault rewards"
-    HOLLOW_ZERO = "Hollow Zero"
-    OUTPOSTS = "Outposts"
-    OUTPOST_REWARDS = "Outpost rewards"
-    COMBAT = "Combat"
-    MACRO = "Macro"
+    DAILIES = LocaleText("report.dailies")
+    COFFEE = LocaleText("report.coffee")
+    BATTLEPASS = LocaleText("report.battlepass")
+    EMAIL = LocaleText("report.email")
+    TEMPLE = LocaleText("report.temple")
+    RIDU = LocaleText("report.ridu")
+    NOTOHUNT = LocaleText("report.notohunt")
+    SHIYU_DEFENSE = LocaleText("report.shiyu_defense")
+    DEADLY_ASSAULT = LocaleText("report.deadly_assault")
+    HOLLOW_ZERO = LocaleText("report.hollow_zero")
+    OUTPOSTS = LocaleText("report.outposts")
+    OUTPOST_REWARDS = LocaleText("report.outpost_rewards")
+    COMBAT = LocaleText("report.combat")
+    MACRO = LocaleText("report.macro")
 
-    ALREADY_CLAIMED = "already claimed"
-    NOTHING_TO_CLAIM = "nothing to claim"
-    BATTERY_FULL = "the battery is full, spend some and run it again"
-    DAILIES_NOT_FULL = "the 400 points were not reached"
-    WHEEL_NOT_OPENED = "the shortcut wheel did not open"
-    MAIL_NOT_OPENED = "the mail screen did not open"
-    CITY_NOT_SHOWN = "the city screen did not show up"
-    BP_NOT_OPENED = "its menu did not open"
-    RIDU_NOT_OPENED = "its screen did not open"
-    BP_TAB_NOT_OPENED = "one of its tabs did not open"
-    ENDGAME_NOT_OPENED = "its compendium page did not open"
-    TEMPLE_UNAVAILABLE = "not available yet on this account: Auto Temple administration was turned off"
-    HOLLOW_ZERO_CAPPED = "weekly rewards claimed"
-    HOLLOW_ZERO_NOT_CLEARED = "Zone 1 on 2500 is not cleared and the quick completion did not go through (no Service Card?)"
-    HOLLOW_ZERO_NOT_ONE_AGENT = "select only one agent in the Withered Domain squad"
-    HOLLOW_ZERO_NOT_LEADER = "put your agent in the Leader slot of the Withered Domain squad"
-    HOLLOW_ZERO_NOBODY_CHOSE = "nobody chose a supported agent in 5 minutes"
-    HOLLOW_ZERO_DEPLOYED_BY_HAND = "stopped, you deployed a squad that Hollow Zero can't use"
-    HOLLOW_ZERO_LEFT = "stopped, you went back to the city"
-    OUTPOST_REWARD_NOT_CLAIMED = "a reward could not be claimed"
-    OUTPOSTS_CAPPED = "weekly cap reached"
-    OUTPOSTS_LOCKED = "weekly cap already reached"
-    OUTPOSTS_GAVE_UP = "stopped after 4 tries: the team died"
-    OUTPOSTS_NONE_JOINED = "no outposts joined: join one on the Inter-Knot to get commissions"
+    ALREADY_CLAIMED = LocaleText("report.already_claimed")
+    NOTHING_TO_CLAIM = LocaleText("report.nothing_to_claim")
+    BATTERY_FULL = LocaleText("report.battery_full")
+    DAILIES_NOT_FULL = LocaleText("report.dailies_not_full")
+    WHEEL_NOT_OPENED = LocaleText("report.wheel_not_opened")
+    MAIL_NOT_OPENED = LocaleText("report.mail_not_opened")
+    CITY_NOT_SHOWN = LocaleText("report.city_not_shown")
+    BP_NOT_OPENED = LocaleText("report.bp_not_opened")
+    RIDU_NOT_OPENED = LocaleText("report.ridu_not_opened")
+    BP_TAB_NOT_OPENED = LocaleText("report.bp_tab_not_opened")
+    ENDGAME_NOT_OPENED = LocaleText("report.endgame_not_opened")
+    TEMPLE_UNAVAILABLE = LocaleText("report.temple_unavailable")
+    HOLLOW_ZERO_CAPPED = LocaleText("report.hollow_zero_capped")
+    HOLLOW_ZERO_NOT_CLEARED = LocaleText("report.hollow_zero_not_cleared")
+    HOLLOW_ZERO_NOT_ONE_AGENT = LocaleText("report.hollow_zero_not_one_agent")
+    HOLLOW_ZERO_NOT_LEADER = LocaleText("report.hollow_zero_not_leader")
+    HOLLOW_ZERO_NOBODY_CHOSE = LocaleText("report.hollow_zero_nobody_chose")
+    HOLLOW_ZERO_DEPLOYED_BY_HAND = LocaleText("report.hollow_zero_deployed_by_hand")
+    HOLLOW_ZERO_LEFT = LocaleText("report.hollow_zero_left")
+    OUTPOST_REWARD_NOT_CLAIMED = LocaleText("report.outpost_reward_not_claimed")
+    OUTPOSTS_CAPPED = LocaleText("report.outposts_capped")
+    OUTPOSTS_LOCKED = LocaleText("report.outposts_locked")
+    OUTPOSTS_GAVE_UP = LocaleText("report.outposts_gave_up")
+    OUTPOSTS_NONE_JOINED = LocaleText("report.outposts_none_joined")
 
-    DAILIES_ENERGY = "Do dailies and battery"
-    DAILIES_ENERGY_PRESET = "Do preset stage"
-    DAILIES_ONLY = "Do dailies"
+    DAILIES_ENERGY = LocaleText("report.dailies_energy")
+    DAILIES_ENERGY_PRESET = LocaleText("report.dailies_energy_preset")
+    DAILIES_ONLY = LocaleText("report.dailies_only")
+    ENTER_GAME = LocaleText("report.enter_game")
 
     @staticmethod
     def Runs(amount):
-        return f"{amount} " + ("run" if amount == 1 else "runs")
+        return Locale.Get("report.run_count_one" if (amount == 1) else "report.run_count").replace("{n}", str(amount))
 
     @staticmethod
     def HollowZeroAgentNotEnabled(name):
-        return (f"select another agent in the Withered Domain squad, '{name}' is not enabled in "
-                f"\"Account settings \u2192 Hollow Zero agents\"")
+        return Locale.Get("report.hollow_zero_agent_not_enabled").replace("{name}", name)
 
     @staticmethod
     def HollowZeroAgentUnknown(nameRead):
-        return f"select another agent in the Withered Domain squad, '{nameRead}' was not recognized"
+        return Locale.Get("report.hollow_zero_agent_unknown").replace("{name}", nameRead)
+
+    @staticmethod
+    def HollowZeroRunFailed(run):
+        return Locale.Get("report.hollow_zero_run_failed").replace("{n}", str(run))
+
+    @staticmethod
+    def HollowZeroLeavingFailed(run):
+        return Locale.Get("report.hollow_zero_leaving_failed").replace("{n}", str(run))
 
     @staticmethod
     def Commissions(amount):
-        return f"{amount} " + ("commission" if amount == 1 else "commissions")
+        text = Locale.Get("report.commission_count_one" if (amount == 1) else "report.commission_count")
+        return text.replace("{n}", str(amount))
 
     # COMBAT
 
@@ -126,15 +136,15 @@ class Report(ReportCore):
         rows = []
         if stageTypeID != StageType.NOTORIOUS_HUNT:
             if not ignoreAmount:
-                rows.append(cls.RowJson("Battery", gameState.GetBattery()))
+                rows.append(cls.RowJson(Locale.Get("gui.stage_select.energy"), gameState.GetBattery()))
             if Lock.IsUnlocked(Lock.DAILIES):
                 if gameState.IsEspresso():
-                    coffeeText = f"+{Coffee.ESPRESSO} (Espresso)"
+                    coffeeText = f"+{Coffee.ESPRESSO} ({Locale.Get('coffee.espresso')})"
                 else:
-                    coffeeText = f"+{Coffee.SPECIAL} (Special)"
-                rows.append(cls.RowJson("Coffee", coffeeText))
+                    coffeeText = f"+{Coffee.SPECIAL} ({Locale.Get('coffee.special')})"
+                rows.append(cls.RowJson(cls.COFFEE, coffeeText))
         elif not ignoreAmount:
-            rows.append(cls.RowJson("Runs", gameState.GetNotoriousRuns()))
+            rows.append(cls.RowJson(Locale.Get("gui.stage_select.runs"), gameState.GetNotoriousRuns()))
 
         image = ""
         try:
@@ -192,16 +202,16 @@ class Report(ReportCore):
         if self.combatRuns > 0:
             parts.append(Report.Runs(self.combatRuns))
             if self.combatBattery > 0:
-                parts.append(f"{self.combatBattery} battery")
+                parts.append(Locale.Get("report.battery_spent").replace("{n}", str(self.combatBattery)))
 
         status = "done" if self.combatRuns > 0 else "nothing"
         if self.combatDeathRun:
             status = "failed"
-            parts.append(f"stopped after 4 tries: the team died on run {self.combatDeathRun}")
+            parts.append(Locale.Get("report.combat_died").replace("{n}", str(self.combatDeathRun)))
         elif self.combatRuns == 0:
-            parts.append("no runs done")
+            parts.append(Locale.Get("report.no_runs"))
         if self.batteryWasRestored:
-            parts.append("battery restored")
+            parts.append(Locale.Get("report.battery_restored"))
 
         self.combatEntry["status"] = status
         self.combatEntry["detail"] = ", ".join(parts)

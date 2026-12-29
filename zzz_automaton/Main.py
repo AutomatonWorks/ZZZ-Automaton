@@ -54,6 +54,7 @@ from zzz_automaton.gui.AccountDetails import AccountDetails
 from zzz_automaton.gui.ConfigPayload import AccountForm, ConfigBlock
 from zzz_automaton.gui.MacroMenu import MacroMenu
 from zzz_automaton.gui.StageSelectLogic import StageSelectHooks
+from zzz_automaton.i18n.Lang_de import Lang_de
 from zzz_automaton.i18n.Lang_en import Lang_en
 from zzz_automaton.login.AccountCheck import AccountCheck
 from zzz_automaton.login.LoginManager import LoginManager
@@ -84,6 +85,7 @@ def AssignHosts() -> None:
     Reminder.BOUNTY_IDS = list(Bounty.RULES)
     Reminder.BOUNTY_FARMED = Bounty.FarmedToday
     LocaleModule.Lang_en = Lang_en
+    LocaleModule.OtherLangs = {"de": Lang_de}
     MacroStack.GlobalReport = GlobalReport
     LibCommon.ResetRules = ResetRules
     IniValidatorModule.ResetRules = ResetRules
@@ -159,7 +161,6 @@ def RegisterScreenKeys() -> None:
 # Launch modes
 # =======================================
 def RunLaunchMode(launchMode, stageChosen) -> None:
-    buttons = LaunchOption.BUTTONS
     match launchMode:
         case LaunchOption.LAUNCH_GUI:
             Logger.Log("Launch Mode selected: Launch menu", LogLevel.INFO)
@@ -169,10 +170,10 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
             LauncherSuites.OpenGame()
         case LaunchOption.LAUNCH_LOGIN:
             Logger.Log("Launch Mode selected: Launch + Enter the game", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.LAUNCH_LOGIN]["label"], lambda: LauncherSuites.LogIn())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.LAUNCH_LOGIN), lambda: LauncherSuites.LogIn())
         case LaunchOption.DAILIES:
             Logger.Log("Launch Mode selected: Launch + Enter + DoDailies", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.DAILIES]["label"], lambda: LauncherSuites.PlayGameDailies())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.DAILIES), lambda: LauncherSuites.PlayGameDailies())
         case LaunchOption.DAILIES_ENERGY:
             Logger.Log("Launch Mode selected: Launch + Enter + DoDailiesEnergyPreset", LogLevel.INFO)
             if not PresetStageChosen(stageChosen):
@@ -180,19 +181,19 @@ def RunLaunchMode(launchMode, stageChosen) -> None:
                 # at all - fall back to the launch menu rather than a dead end.
                 LaunchFlow.ShowMenu()
                 return
-            StatusOverlay.RunMacro(buttons[LaunchOption.DAILIES_ENERGY]["label"], lambda: LauncherSuites.PlayGameDailiesEnergyPreset())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.DAILIES_ENERGY), lambda: LauncherSuites.PlayGameDailiesEnergyPreset())
         case LaunchOption.OUTPOST:
             Logger.Log("Launch Mode selected: Launch + Enter + Outposts", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.OUTPOST]["label"], lambda: LauncherSuites.PlayGameOutpost())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.OUTPOST), lambda: LauncherSuites.PlayGameOutpost())
         case LaunchOption.HOLLOW_ZERO:
             Logger.Log("Launch Mode selected: Launch + Enter + Hollow Zero", LogLevel.INFO)
-            StatusOverlay.RunMacro(buttons[LaunchOption.HOLLOW_ZERO]["label"], lambda: LauncherSuites.PlayGameHollowZero())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.HOLLOW_ZERO), lambda: LauncherSuites.PlayGameHollowZero())
         case LaunchOption.EVERYTHING:
             Logger.Log("Launch Mode selected: Launch + Enter + DoDailiesEnergyPreset + Hollow Zero + Outposts", LogLevel.INFO)
             if not PresetStageChosen(stageChosen):
                 LaunchFlow.ShowMenu()
                 return
-            StatusOverlay.RunMacro(buttons[LaunchOption.EVERYTHING]["label"], lambda: LauncherSuites.PlayGameEverything())
+            StatusOverlay.RunMacro(LaunchOption.Label(LaunchOption.EVERYTHING), lambda: LauncherSuites.PlayGameEverything())
         case _:
             Logger.Log("No valid mode found, opening the launch menu.", LogLevel.INFO)
             LaunchFlow.ShowMenu()
@@ -213,8 +214,8 @@ def SelectReplyTeam(reply) -> None:
         BattleMaster.SelectTeam(team)
 
 
-def _Run(label: str, fn):
-    return lambda *_: StatusOverlay.RunMacro(label, fn)
+def _Run(labelId: str, fn):
+    return lambda *_: StatusOverlay.RunMacro(Locale.Get(labelId), fn)
 
 
 # The macro menu blocks until the user picks, so it gets its own thread rather than the hotkey dispatcher's.
@@ -234,20 +235,20 @@ def HotkeyDefs() -> list[dict]:
     from zzz_automaton.ui_navigation.Bag import Bag
 
     defs = [
-        {"name": "DoErrandsHK", "default": "~Tab & 1", "opt": "P0 T1", "func": _Run("Do Errands", lambda: Dailies.DoDailies())},
-        {"name": "BattlePassHK", "default": "~Tab & 2", "opt": "P0 T1", "func": _Run("Claim BP", lambda: BattlePass.Claim())},
-        {"name": "MailHK", "default": "~Tab & 3", "opt": "P0 T1", "func": _Run("Claim Mail", lambda: Mail.ClaimAllMail())},
-        {"name": "CleanInventoryHK", "default": "~Tab & 4", "opt": "P0 T1", "func": _Run("Clean Inventory", lambda: Bag.CleanInventory())},
-        {"name": "OutpostHK", "default": "~Tab & 7", "opt": "P0 T1", "func": _Run("Do Outposts", lambda: OutpostSuite.Run())},
+        {"name": "DoErrandsHK", "default": "~Tab & 1", "opt": "P0 T1", "func": _Run("macro.do_errands", lambda: Dailies.DoDailies())},
+        {"name": "BattlePassHK", "default": "~Tab & 2", "opt": "P0 T1", "func": _Run("macro.claim_bp", lambda: BattlePass.Claim())},
+        {"name": "MailHK", "default": "~Tab & 3", "opt": "P0 T1", "func": _Run("macro.claim_mail", lambda: Mail.ClaimAllMail())},
+        {"name": "CleanInventoryHK", "default": "~Tab & 4", "opt": "P0 T1", "func": _Run("macro.clean_inventory", lambda: Bag.CleanInventory())},
+        {"name": "OutpostHK", "default": "~Tab & 7", "opt": "P0 T1", "func": _Run("macro.do_outposts", lambda: OutpostSuite.Run())},
 
-        {"name": "FarmMatsHK", "default": "~F5", "opt": "P0 T1", "func": _Run("Farm Mats", lambda: MacroSuites.FarmMats())},
-        {"name": "DoDailiesHK", "default": "~F7", "opt": "P0 T1", "func": _Run("Do dailies", lambda: MacroSuites.DoDailies())},
+        {"name": "FarmMatsHK", "default": "~F5", "opt": "P0 T1", "func": _Run("macro.farm_mats", lambda: MacroSuites.FarmMats())},
+        {"name": "DoDailiesHK", "default": "~F7", "opt": "P0 T1", "func": _Run("macro.do_dailies", lambda: MacroSuites.DoDailies())},
         {"name": "DoDailiesEnergyHK", "default": "~F8", "opt": "P0 T1",
-         "func": _Run("Do dailies and battery", lambda: MacroSuites.DoDailiesEnergy())},
+         "func": _Run("macro.do_dailies_energy", lambda: MacroSuites.DoDailiesEnergy())},
         {"name": "DoDailiesEnergyPresetHK", "default": "~Alt & F8", "opt": "P0 T1",
-         "func": _Run("Do preset stage", lambda: MacroSuites.DoDailiesEnergyPreset())},
+         "func": _Run("macro.do_preset_stage", lambda: MacroSuites.DoDailiesEnergyPreset())},
         {"name": "HandleContextHK", "default": "unassigned", "opt": "P0 T2",
-         "func": _Run("Handle context", lambda: MacroSuites.HandleCurrentContext())},
+         "func": _Run("macro.handle_context", lambda: MacroSuites.HandleCurrentContext())},
 
         {"name": "MacroMenuHK", "default": "Home", "opt": "P0 T2", "func": _ShowMacroMenu},
 
@@ -255,8 +256,8 @@ def HotkeyDefs() -> list[dict]:
         {"name": "ReloadHK", "default": "Insert", "opt": "P10 T1 Panic", "func": lambda *_: AppBootstrap.Reload()},
         {"name": "ExitHK", "default": "Delete", "opt": "P10 T1", "func": lambda *_: AppBootstrap.ExitApp()},
 
-        {"name": "ExitGameHK", "default": "~Tab & 5", "opt": "P10 T1", "func": _Run("Exit game", lambda: LoginManager.ExitGame())},
-        {"name": "RelogHK", "default": "~Tab & 6", "opt": "P10 T1", "func": _Run("Relog", lambda: LoginManager.Relog())},
+        {"name": "ExitGameHK", "default": "~Tab & 5", "opt": "P10 T1", "func": _Run("macro.exit_game", lambda: LoginManager.ExitGame())},
+        {"name": "RelogHK", "default": "~Tab & 6", "opt": "P10 T1", "func": _Run("macro.relog", lambda: LoginManager.Relog())},
 
 
         # Some secret functions and macros for those who look at the code!
@@ -265,7 +266,7 @@ def HotkeyDefs() -> list[dict]:
         # Usually, adding DX (Deluxe) before the HK part of the name (HotKey) should suffice!
         # Example: HandleContextHK -> HandleContextDXHK
         {"name": "HandleContextDXHK", "default": "unassigned", "opt": "P0 T2",
-         "func": _Run("Handle context deluxe", lambda: MacroSuites.HandleCurrentContextDeluxe())},
+         "func": _Run("macro.handle_context_deluxe", lambda: MacroSuites.HandleCurrentContextDeluxe())},
     ]
     defs.extend(AccountHotkeys.Build(LoginManager))
     return defs
@@ -278,7 +279,7 @@ def RegisterHotkeys() -> None:
     from zzz_automaton.testing.Tests import TestFunction
 
     IniValidator.MakeHotkey(HotkeyDefs())
-    DevMode.RegisterHotkeys(_Run("Test function", TestFunction))
+    DevMode.RegisterHotkeys(_Run("macro.test_function", TestFunction))
     # the context bindings and screen keys register their keys again on the next refresh
     ContextSuite.lastState.clear()
     with ScreenKeys._lock:

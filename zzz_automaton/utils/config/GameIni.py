@@ -83,14 +83,14 @@ class GameIni:
         Logger.Log(f"===> ValidateTeamPreset: {value}", LogLevel.VERYVERBOSE)
         num = _Integer(value, 0)
 
-        errorMsg = f"\nPlease open {Ini.Config.NAME} and change the value of the keys under 'TeamPresetPosition'"
+        errorMsg = "\n" + Locale.Get("team_preset.how_to_fix").replace("{file}", Ini.Config.NAME)
         if num < 1:
-            GuiBridge.Alert("No team preset was configured!" + errorMsg, "Team Preset")
+            GuiBridge.Alert(Locale.Get("team_preset.missing") + errorMsg, Locale.Get("team_preset.title"))
             return None
 
         maxPreset = 20
         if num > maxPreset:
-            GuiBridge.Alert(f"Team preset can't be over {maxPreset}." + errorMsg, "Team Preset")
+            GuiBridge.Alert(Locale.Get("team_preset.too_high").replace("{max}", str(maxPreset)) + errorMsg, Locale.Get("team_preset.title"))
             return None
 
         return num

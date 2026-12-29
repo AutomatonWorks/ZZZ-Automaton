@@ -1,3 +1,4 @@
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.markers.PixelMarker import PixelMarker
 from automaton_commons.screen.navigation.ButtonKeys import ButtonKeys
@@ -28,6 +29,20 @@ class AgentListScreen:
         Resolution.QHD: [2383, 1293, Offset.NONE],
     })
 
+    # The same spots on the German labels.
+    BASE_LABEL_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "AgentListScreen.BASE_LABEL_DE", {
+        Resolution.FHD: [1722, 823, Offset.NONE],
+        Resolution.QHD: [2323, 1097, Offset.NONE],
+    })
+    SKILLS_LABEL_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "AgentListScreen.SKILLS_LABEL_DE", {
+        Resolution.FHD: [1874, 897, Offset.NONE],
+        Resolution.QHD: [2525, 1196, Offset.NONE],
+    })
+    EQUIPMENT_LABEL_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "AgentListScreen.EQUIPMENT_LABEL_DE", {
+        Resolution.FHD: [1891, 979, Offset.NONE],
+        Resolution.QHD: [2548, 1305, Offset.NONE],
+    })
+
     BASE_BUTTON = PixelDef("", Position.R, AspectRatio.U, "AgentListScreen.BASE_BUTTON", {
         Resolution.FHD: [1795, 817, Offset.NONE],
         Resolution.QHD: [2418, 1089, Offset.NONE],
@@ -56,10 +71,16 @@ class AgentListScreen:
 
     VARIATION = 25
 
-    # Built after each settings save: Equipment follows the QoL main action key.
+    @classmethod
+    def Labels(cls) -> list:
+        if Locale.GameLang() == "de":
+            return [cls.BASE_LABEL_DE, cls.SKILLS_LABEL_DE, cls.EQUIPMENT_LABEL_DE]
+        return [cls.BASE_LABEL, cls.SKILLS_LABEL, cls.EQUIPMENT_LABEL]
+
+    # Built after each settings save: Equipment follows the QoL main action key, the labels the game's language.
     @classmethod
     def All(cls) -> list:
-        marker = PixelMarker([Back.NORMAL, cls.BASE_LABEL, cls.SKILLS_LABEL, cls.EQUIPMENT_LABEL], cls.VARIATION)
+        marker = PixelMarker([Back.NORMAL, *cls.Labels()], cls.VARIATION)
         buttons = {cls.BASE_KEY: cls.BASE_BUTTON, cls.SKILLS_KEY: cls.SKILLS_BUTTON,
                    QoLKey.MainAction: cls.EQUIPMENT_BUTTON}
         hints = {cls.BASE_KEY: cls.BASE_HINT, cls.SKILLS_KEY: cls.SKILLS_HINT, QoLKey.MainAction: cls.EQUIPMENT_HINT}

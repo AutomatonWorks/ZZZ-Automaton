@@ -144,13 +144,13 @@ class Dailies:
         # area's dailies whose detection string is on screen.
         Logger.Log(f">>> OCR.FromRect scanning: x={x} y={y} w={w} h={h}", LogLevel.VERBOSE)
         # LibOCR.highlight(x, y, w, h, 500)
-        result = OCR.FromRect(x, y, w, h, {"scale": 3, "monochrome": 150, "lang": "en-us"})
+        result = OCR.FromRect(x, y, w, h, {"scale": 3, "monochrome": 150, "lang": Locale.OcrLanguage()})
         Logger.Log(f"OCR read: {result.text!r}", LogLevel.VERBOSE)
 
         errand = None
         for daily in areaDailies:
             try:
-                result.FindString(Locale.Get(daily.localeKey))
+                result.FindString(Locale.GameText(daily.localeKey))
                 errand = daily
                 break
             except TargetError:
@@ -174,7 +174,7 @@ class Dailies:
     @staticmethod
     def _DoErrand(daily, areaDailies) -> bool:
         Logger.Log("Doing daily: " + daily.localeKey, LogLevel.DEBUG)
-        StatusOverlay.Step("Errand: " + daily.localeKey)
+        StatusOverlay.Step(Locale.Get("step.errand").replace("{name}", daily.localeKey))
         try:
             daily.run()
         except BatteryFull:
@@ -209,7 +209,7 @@ class Dailies:
                     goButton = cls.TP_BUTTON
                     if isDailiesUnlocked:
                         Compendium.ClickOnErrandsTab()
-                        StatusOverlay.Step("Scanning errands")
+                        StatusOverlay.Step(Locale.Get("step.scanning_errands"))
                         Sleep(550)
 
                         nextDaily, goButton = cls._NextErrand(areaDailies, skippedErrands)
@@ -238,7 +238,7 @@ class Dailies:
                         BackToScreen(Game.PHONE_CIRCLE, 10, 1000, 0)
                     else:
                         # All dailies are done so we go do other things:
-                        StatusOverlay.Step("Claiming rewards")
+                        StatusOverlay.Step(Locale.Get("step.claiming_rewards"))
                         if isDailiesUnlocked:
                             Compendium.ClickOnErrandsTab()
                             cls.ClaimDailies()

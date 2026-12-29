@@ -2,6 +2,7 @@ import itertools
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, SendKey
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, IsInScreen, OpenByKey
@@ -11,6 +12,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.macros.DryRun import DryRun
 from yorha import Sleep
 from zzz_automaton.Constants import InventoryTab
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Game import Game
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -81,11 +83,17 @@ class Bag:
         Resolution.FHD: [2336, 899, Offset.NONE],
         Resolution.QHD: [3139, 1199, Offset.NONE]
     })
+    # The German label of both buttons, white once something is selected
+    RECYCLE_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Bag.RECYCLE_DE", {
+        Resolution.FHD: [2290, 890, 2425, 916, Offset.NONE],
+        Resolution.QHD: [3080, 1186, 3260, 1222, Offset.NONE]
+    })
 
     @classmethod
     def RecycleWengine(cls) -> None:
         Logger.Log("----> RecycleWengine Start", LogLevel.DEBUG)
-        StatusOverlay.Step("Recycling W-Engines")
+        StatusOverlay.Step(Locale.Get("step.recycling_w_engines"))
+        recycle = GameLabel(cls.RECYCLE_WENGINE, cls.RECYCLE_DE)
         try:
             Click(cls.DESTROY)
             for roundNumber in itertools.count(1):
@@ -97,10 +105,10 @@ class Bag:
                 # Wait for the Quick Select screen to disappear.
                 IsInScreen(cls.DISMANTLE, 50000)
                 # if something can be recycled click on it
-                if cls.RECYCLE_WENGINE.Wait(1001, 0, LoggerModule.LOG_WAIT):
-                    if DryRun.Skip("recycle the quick-selected W-Engines", cls.RECYCLE_WENGINE):
+                if recycle.Wait(1001, 0, LoggerModule.LOG_WAIT):
+                    if DryRun.Skip("recycle the quick-selected W-Engines", recycle):
                         break
-                    Click(cls.RECYCLE_WENGINE, 600)
+                    Click(recycle, 600)
                     if Confirm.OPTION_1.Wait(5000, 0, LoggerModule.LOG_WAIT):
                         Sleep(400)
                         SendKey("Esc")
@@ -116,7 +124,8 @@ class Bag:
     @classmethod
     def DismantleDiscs(cls, bardic: bool = False) -> None:
         Logger.Log("----> DismantleDiscs Start", LogLevel.DEBUG)
-        StatusOverlay.Step("Dismantling discs")
+        StatusOverlay.Step(Locale.Get("step.dismantling_discs"))
+        recycle = GameLabel(cls.RECYCLE_DISCS, cls.RECYCLE_DE)
         try:
             Click(cls.BARDIC_NEEDLE if bardic else cls.DESTROY)
             for roundNumber in itertools.count(1):
@@ -129,10 +138,10 @@ class Bag:
                 # Wait for the Quick Select screen to disappear.
                 IsInScreen(cls.DISMANTLE, 50000)
                 # if something can be recycled click on it
-                if cls.RECYCLE_DISCS.Wait(1001, 0, LoggerModule.LOG_WAIT):
-                    if DryRun.Skip("dismantle the quick-selected Drive Discs", cls.RECYCLE_DISCS):
+                if recycle.Wait(1001, 0, LoggerModule.LOG_WAIT):
+                    if DryRun.Skip("dismantle the quick-selected Drive Discs", recycle):
                         break
-                    Click(cls.RECYCLE_DISCS, 600)
+                    Click(recycle, 600)
                     Confirm.OPTIONS_2.Click(300)
                     if Confirm.OPTION_1.Wait(5000, 0, LoggerModule.LOG_WAIT):
                         Sleep(400)

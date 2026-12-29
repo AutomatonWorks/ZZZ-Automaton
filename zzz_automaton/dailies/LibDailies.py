@@ -10,6 +10,7 @@ from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from automaton_commons.utils.login.AccountSettings import AccountSettings
 from yorha import AnyOf, Sleep, TickCount
 from zzz_automaton.Constants import Coffee
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.types.State import State
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -70,6 +71,10 @@ class LibDailies:
             Resolution.FHD: [2315,  970, Offset.NONE],
             Resolution.QHD: [3120, 1300, Offset.NONE]
         })
+        OPEN_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Store.OPEN_DE", {
+            Resolution.FHD: [2230, 962, 2410, 988, Offset.NONE],
+            Resolution.QHD: [3000, 1283, 3240, 1318, Offset.NONE]
+        })
 
     @staticmethod
     def ReadCoffeeSelection():
@@ -108,14 +113,15 @@ class LibDailies:
     # Common tail of the video store errand, from the first reward screen after talking to the clerk
     @classmethod
     def OpenVideoStore(cls):
+        storeOpen = GameLabel(cls.Store.OPEN, cls.Store.OPEN_DE)
         # Wait for the reward screen to appear
-        destination = AnyOf(cls.Store.REWARDS, cls.Store.OPEN)
+        destination = AnyOf(cls.Store.REWARDS, storeOpen)
         ClickUntil(GetGameCenter(), destination, 300, timeout=20000)
         if destination.matched is cls.Store.REWARDS:
             Sleep(850)
             SendKey("esc")
         # Check if we are in the store screen
-        if cls.Store.OPEN.Wait(2999):
+        if storeOpen.Wait(2999):
             Sleep(350)
             # Check for the select promoter button
             if cls.Store.PROMOTER.Wait(3001):
@@ -136,8 +142,8 @@ class LibDailies:
                 if cls.Store.RECOMMEND.Wait(5007):
                     Click(cls.Store.RECOMMEND, 550)
                 # Check and click on a open video store button
-                if cls.Store.OPEN.Wait(5008):
-                    Click(cls.Store.OPEN, 550)
+                if storeOpen.Wait(5008):
+                    Click(storeOpen, 550)
                 # Check and click on a confirm button
                 Confirm.OPTIONS_2.Click(300)
 

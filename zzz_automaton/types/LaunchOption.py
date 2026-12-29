@@ -1,7 +1,22 @@
 from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.types.LaunchOptionCore import LaunchOptionCore
 from zzz_automaton.types.StageDatabase import StageDatabase
 from zzz_automaton.utils.locks.Lock import Lock
+
+
+def _Label(key: str):
+    return lambda: Locale.Get(f"launch_mode.{key}.label")
+
+
+def _Tip(key: str):
+    return lambda: Locale.Get(f"launch_mode.{key}.tip")
+
+
+# The tip of a mode that farms the preset stage
+def _StageTip(key: str):
+    return lambda: Locale.Get(f"launch_mode.{key}.tip") + "\n" + Locale.Get(
+        "launch_mode.auto_farm_stage").replace("{name}", LaunchOption.SelectedPresetStage())
 
 
 # ==============================================
@@ -21,28 +36,23 @@ class LaunchOption(LaunchOptionCore):
 
     # key -> {label, tip, ...}, fields described in LaunchOptionCore. Order here is the launch menu order.
     BUTTONS = {
-        LAUNCH: {"endsInGame": True, "label": "Open the game",
-            "tip": "Just starts ZZZ and stops at the login screen so you can log in yourself."},
-        LAUNCH_LOGIN: {"endsInGame": True, "label": "Log in",
-            "tip": "Starts ZZZ, logs in and leaves you in the open world."},
-        DAILIES: {"label": "Do dailies", "lock": Lock.DAILIES,
-            "tip": "Starts ZZZ, logs in and claims your Battle Pass, mail, and daily missions."},
-        DAILIES_ENERGY: {"needsStage": True, "label": "Do dailies and battery",
-            "tip": lambda *_: ("Starts ZZZ, logs in, does your dailies, then uses all battery.\n"
-                "Currently configured auto-farm stage: " + LaunchOption.SelectedPresetStage())},
-        OUTPOST: {"label": "Do outpost", "lock": Lock.OUTPOSTS, "lockSetting": "OutpostLockWeekly",
-            "tip": "Starts ZZZ, logs in and runs your Outpost commissions."},
-        HOLLOW_ZERO: {"label": "Do HZ Withered Domain", "lock": Lock.HOLLOW_ZERO,
-            "tip": "Starts ZZZ, logs in and runs Hollow Zero until this week's rewards are all claimed."},
-        EVERYTHING: {"needsStage": True, "label": "Do everything",
-            "tip": lambda *_: ("Starts ZZZ, logs in, does your dailies, uses all battery, runs Hollow Zero "
-                "and completes your Outpost commissions.\n"
-                "Currently configured auto-farm stage: " + LaunchOption.SelectedPresetStage())},
+        LAUNCH: {"endsInGame": True, "label": _Label(LAUNCH),
+            "tip": _Tip(LAUNCH)},
+        LAUNCH_LOGIN: {"endsInGame": True, "label": _Label(LAUNCH_LOGIN),
+            "tip": _Tip(LAUNCH_LOGIN)},
+        DAILIES: {"label": _Label(DAILIES), "lock": Lock.DAILIES,
+            "tip": _Tip(DAILIES)},
+        DAILIES_ENERGY: {"needsStage": True, "label": _Label(DAILIES_ENERGY), "tip": _StageTip(DAILIES_ENERGY)},
+        OUTPOST: {"label": _Label(OUTPOST), "lock": Lock.OUTPOSTS, "lockSetting": "OutpostLockWeekly",
+            "tip": _Tip(OUTPOST)},
+        HOLLOW_ZERO: {"label": _Label(HOLLOW_ZERO), "lock": Lock.HOLLOW_ZERO,
+            "tip": _Tip(HOLLOW_ZERO)},
+        EVERYTHING: {"needsStage": True, "label": _Label(EVERYTHING), "tip": _StageTip(EVERYTHING)},
     }
 
     @staticmethod
     def SelectedPresetStage() -> str:
         ids = PresetStageIDs()
         if (ids[0] == 0) or (ids[1] == 0):
-            return "not configured yet"
+            return Locale.Get("launch_mode.stage_not_set")
         return StageDatabase.GetInstance().GetNameByID(ids[0], ids[1])

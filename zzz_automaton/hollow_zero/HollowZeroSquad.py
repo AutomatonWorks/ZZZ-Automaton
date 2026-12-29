@@ -94,7 +94,7 @@ class HollowZeroSquad:
         if agent is None:
             return SquadRead(failure=Report.HollowZeroAgentUnknown(nameRead))
         if agent.id not in cls.EnabledAgents():
-            return SquadRead(agent=agent, failure=Report.HollowZeroAgentNotEnabled(agent.name))
+            return SquadRead(agent=agent, failure=Report.HollowZeroAgentNotEnabled(agent.gameName))
         if filled[0] is not cls.LEADER_NAME:
             return SquadRead(agent=agent, failure=Report.HOLLOW_ZERO_NOT_LEADER)
         return SquadRead(agent=agent)
@@ -123,7 +123,7 @@ class HollowZeroSquad:
     # so "Starlight - Billy" is never taken for Billy.
     @staticmethod
     def MatchAgent(nameRead):
-        byName = {agent.name: agent for agent in AgentDatabase.AGENTS}
+        byName = {agent.gameName: agent for agent in AgentDatabase.AGENTS}
         return byName.get(LibOCR.BestNameMatch(nameRead, list(byName)))
 
     @staticmethod

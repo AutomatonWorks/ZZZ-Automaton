@@ -11,7 +11,15 @@ if os.name == "nt":
 import pytest  # noqa: E402
 
 import zzz_automaton  # noqa: E402,F401
+from automaton_commons.i18n import Locale as LocaleModule
 from automaton_gui.preview.Testing import destroyLeftoverWindows, fakeDpapiOffWindows, pytest_sessionfinish, qapp
+from zzz_automaton.i18n.Lang_de import Lang_de
+from zzz_automaton.i18n.Lang_en import Lang_en
+
+# Set before the tests are collected: some read texts in their parameters. English whatever the developer's conf says.
+LocaleModule.Lang_en = Lang_en
+LocaleModule.OtherLangs = {"de": Lang_de}
+LocaleModule.Locale.Lang = classmethod(lambda cls: "en")
 
 MAX_WORKERS = 8
 
@@ -62,7 +70,7 @@ def stageDB(monkeypatch):
 
     monkeypatch.setattr(StageDatabaseCore, "StageTypeDatabase", StageTypeDatabase)
     monkeypatch.setattr(StageDatabase, "AdjustableUnits", lambda self: 5)
-    monkeypatch.setattr(StageDatabase, "_instance", None)
+    monkeypatch.setattr(StageDatabase, "_instances", {})
     return StageDatabase.GetInstance()
 
 

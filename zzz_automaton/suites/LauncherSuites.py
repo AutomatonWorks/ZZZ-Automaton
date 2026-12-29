@@ -1,6 +1,7 @@
 import traceback
 
 from automaton_commons.gui.menus.StageSelectCore import PresetStageIDs
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, ScreenNavError
 from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.config.SettingsCache import SettingsCache
@@ -77,7 +78,7 @@ class LauncherSuites(LauncherCore):
         stageID = ids[1]
 
         if (sTypeID == 0) or (stageID == 0):
-            cls._AbortPreset("No stage is set for preset mode.")
+            cls._AbortPreset(Locale.Get("launch.preset.no_stage"))
             return False
         gameState.SetStageTypeID(sTypeID)
         gameState.SetStageID(stageID)

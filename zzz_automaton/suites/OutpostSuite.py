@@ -1,6 +1,7 @@
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import RunEndAction
 from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.navigation.ScreenNav import BackToScreen, ScreenNavError
@@ -82,7 +83,7 @@ class OutpostSuite:
         while Outposts.IsInIntelBoard():
             iteration += 1
             Logger.Log(f"=============== Starting iteration {iteration} !!!!", LogLevel.INFO)
-            StatusOverlay.Step(f"Commission {self.commissionsDone + 1}")
+            StatusOverlay.Step(Locale.Get("step.commission").replace("{n}", str(self.commissionsDone + 1)))
             if not self._TakeNextCommission():
                 break
             Logger.Log(f"==== Finishing iteration {iteration} and resetting available commissions", LogLevel.INFO)

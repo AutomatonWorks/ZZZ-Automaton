@@ -1,4 +1,5 @@
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import SendKey
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution, _GameWinTitle
 from automaton_commons.types.PixelDef import PixelDef
@@ -163,9 +164,9 @@ class MazeNavigation:
             cls.restAreaLeft = False
         cls.maze = resolved
         if cls.maze is Maze.REST_AREA:
-            StatusOverlay.Step(f"{cls.stepPrefix}In rest area {cls.restAreasEntered}")
+            StatusOverlay.Step(cls.stepPrefix + Locale.Get("step.in_rest_area").replace("{n}", str(cls.restAreasEntered)))
         else:
-            StatusOverlay.Step(f"{cls.stepPrefix}In the maze ({cls.maze.name})")
+            StatusOverlay.Step(f"{cls.stepPrefix}{Locale.Get('step.in_maze')} ({cls.maze.name})")
         return True
 
     # One move along the plan: travelling when it is worth it, the keys otherwise. Returns the next board or False.
@@ -402,7 +403,7 @@ class MazeNavigation:
         if cls.EnteredGoalOnTheWay():
             Logger.Log(f"Fight on the way into the goal of '{cls.maze.name}': the floor's boss", LogLevel.DEBUG)
             cls.LeaveMaze(True)
-        StatusOverlay.Step(cls.stepPrefix + "In combat")
+        StatusOverlay.Step(cls.stepPrefix + Locale.Get("step.in_combat"))
         if not MazeCombat.Run():
             raise RuntimeError(f"The fight did not end in {MazeFight.FIGHT_TIMEOUT} ms")
 

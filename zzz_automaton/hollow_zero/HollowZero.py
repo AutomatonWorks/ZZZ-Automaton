@@ -1,6 +1,7 @@
 import traceback
 
 from automaton_commons.gui.overlay.StatusOverlay import StatusOverlay
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, ClickUntil, ClickWhile, SendKey, SendKeyUntil
 from automaton_commons.remote.Uninterruptible import Uninterruptible
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
@@ -14,6 +15,7 @@ from zzz_automaton.hollow_zero.HollowZeroAgentWait import HollowZeroAgentWait
 from zzz_automaton.hollow_zero.HollowZeroSquad import HollowZeroSquad
 from zzz_automaton.hollow_zero.maze.MazeNavigation import MazeNavigation
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Compendium import Compendium
 from zzz_automaton.ui_navigation.Game import Game
@@ -90,6 +92,10 @@ class HollowZero:
     COMPLETE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "HollowZero.COMPLETE", {
         Resolution.FHD: [2269, 1021, 2275, 1040, Offset.NONE],
         Resolution.QHD: [3145, 1370, Offset.NONE]
+    })
+    COMPLETE_DE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "HollowZero.COMPLETE_DE", {
+        Resolution.FHD: [2284, 1028, 2290, 1034, Offset.NONE],
+        Resolution.QHD: [3072, 1371, 3080, 1379, Offset.NONE]
     })
 
     # Dark TVs left of the first board: a click there is not a move
@@ -244,13 +250,13 @@ class HollowZero:
                 GlobalReport.AddItem("locked", Report.HOLLOW_ZERO, Report.HOLLOW_ZERO_CAPPED)
                 return False
             MazeVisionWalk.Prepare()
-            StatusOverlay.Step("Navigating to Hollow Zero")
+            StatusOverlay.Step(Locale.Get("step.going_to_hollow_zero"))
             cls.NavigateToHZ()
             while (not runs) or (done < runs):
-                MazeNavigation.stepPrefix = f"Run {done + 1}: "
+                MazeNavigation.stepPrefix = Locale.Get("step.hollow_zero_run").replace("{n}", str(done + 1)) + ": "
                 # a killed game reopens asking to resume the run: only from the stage selection is it safe
                 with Uninterruptible(f"Hollow Zero run {done + 1}"):
-                    StatusOverlay.Step(MazeNavigation.stepPrefix + "Selecting stage")
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + Locale.Get("step.selecting_stage"))
                     failure = cls.SelectHZStage()
                     if failure:
                         # a run the player started is theirs to finish
@@ -258,13 +264,13 @@ class HollowZero:
                         status = "nothing" if (failure == Report.HOLLOW_ZERO_LEFT) else "failed"
                         GlobalReport.AddItem(status, Report.HOLLOW_ZERO, Report.Runs(done) + ", " + failure)
                         return False
-                    StatusOverlay.Step(MazeNavigation.stepPrefix + "In the maze")
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + Locale.Get("step.in_maze"))
                     if not MazeNavigation.Run(False, cls.REWARDS_PER_RUN):
-                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", run {done + 1} failed")
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", " + Report.HollowZeroRunFailed(done + 1))
                         return False
-                    StatusOverlay.Step(MazeNavigation.stepPrefix + "Leaving")
+                    StatusOverlay.Step(MazeNavigation.stepPrefix + Locale.Get("step.leaving"))
                     if not cls.QuitRun():
-                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + f", leaving run {done + 1} failed")
+                        GlobalReport.AddItem("failed", Report.HOLLOW_ZERO, Report.Runs(done) + ", " + Report.HollowZeroLeavingFailed(done + 1))
                         return False
                 if MazeNavigation.rewardsCapped:
                     Lock.UpdateLock(Lock.HOLLOW_ZERO)
@@ -305,13 +311,14 @@ class HollowZero:
         start = TickCount()
         deadline = start + cls.QUIT_TIMEOUT
         completeClicks = 0
+        complete = GameLabel(cls.COMPLETE, cls.COMPLETE_DE)
         while TickCount() < deadline:
             if cls.STAGE_MAP.Wait(300, 5, False):
                 Logger.Log(f"Stage selection back after {TickCount() - start} ms and {completeClicks} Complete clicks", LogLevel.DEBUG)
                 return True
-            if cls.COMPLETE.Wait(300, 0, False):
+            if complete.Wait(300, 0, False):
                 completeClicks += 1
                 Logger.Log(f"Complete click {completeClicks} at {TickCount() - start} ms", LogLevel.DEBUG)
-                cls.COMPLETE.Click(50, 0, 100)
+                complete.Click(50, 0, 100)
         Logger.Log("The stage selection did not come back after leaving the run.", LogLevel.ERROR)
         return False

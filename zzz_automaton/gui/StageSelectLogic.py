@@ -1,5 +1,6 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.gui.menus.StageSelectCore import SaveState, StageSelectHooksCore
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import ActivateGame
 from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.utils.calendar.Reminder import Reminder
@@ -226,21 +227,22 @@ def ShowConfirmMsgBox(originalBattery) -> bool:
         rows.append({"label": label, "value": str(value)})
 
     if stageTypeID == StageType.NOTORIOUS_HUNT:
-        AddRow("Runs", nhruns)
+        AddRow(Locale.Get("gui.stage_select.runs"), nhruns)
     else:
         if isInteractiveAuto:
-            AddRow("Full auto", "Enabled")
+            AddRow(Locale.Get("stage_confirm.full_auto"), Locale.Get("stage_confirm.enabled"))
             if Lock.IsUnlocked(Lock.DAILIES):
-                AddRow("Coffee", f"Espresso (+{Coffee.ESPRESSO})" if isEspresso else f"Special (+{Coffee.SPECIAL})")
-                AddRow("Battery", f"{originalBattery} -> {battery}")
+                AddRow(Locale.Get("stage_confirm.coffee"), f"{Locale.Get('coffee.espresso')} (+{Coffee.ESPRESSO})" if isEspresso
+                       else f"{Locale.Get('coffee.special')} (+{Coffee.SPECIAL})")
+                AddRow(Locale.Get("gui.stage_select.energy"), f"{originalBattery} -> {battery}")
             else:
-                AddRow("Battery", battery)
+                AddRow(Locale.Get("gui.stage_select.energy"), battery)
         else:
-            AddRow("Battery", battery)
+            AddRow(Locale.Get("gui.stage_select.energy"), battery)
         # same wording as the picker's own Runs line, so the confirm reads as
         # the same fact rather than a second format
         runsList = ", ".join(str(run) for run in batteryRuns)
-        AddRow("Runs", f"{len(batteryRuns)} ({runsList})")
+        AddRow(Locale.Get("gui.stage_select.runs"), f"{len(batteryRuns)} ({runsList})")
 
     image = ""
     try:

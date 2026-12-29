@@ -89,7 +89,7 @@ class StageListReader:
         if Constants.testingMode:
             pass  # LibOCR.highlight(x, y, w, h, 600, "Lime")
 
-        goLine = LibOCR.LocateLine(x, y, w, h, Locale.Get("ocr.compendium_go"))
+        goLine = LibOCR.LocateLine(x, y, w, h, Locale.GameText("ocr.compendium_go"))
         if goLine:
             Logger.Log(f"Go button at y={goLine.y}", LogLevel.VERBOSE)
         return goLine

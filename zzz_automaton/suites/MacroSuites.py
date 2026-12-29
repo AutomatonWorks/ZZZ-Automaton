@@ -85,7 +85,7 @@ class MacroSuites:
         # Comp Navigation
         OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 600, 10)
         Compendium.ClickOnTacticsTab()
-        ClickUntil(Compendium.FREE_TRAINING, StageSelect.Preset.CONFIG, 2000, 0, 10000)
+        ClickUntil(Compendium.FREE_TRAINING, StageSelect.Preset.Config(), 2000, 0, 10000)
 
         # Preset Selection
         preset = BattleMaster.LoadPreset(BattleMaster.PRESET)
@@ -94,7 +94,7 @@ class MacroSuites:
         Sleep(3000)
 
         # Battle Settings
-        StatusOverlay.Step("Configuring VR training")
+        StatusOverlay.Step(Locale.Get("step.vr_training"))
         VRTraining.PrepareSettings()
 
         Logger.Log("<-- EnterVrTraining End", LogLevel.DEBUG)
@@ -105,11 +105,11 @@ class MacroSuites:
         Logger.Log("--------------------------Launching DoDailies--------------------------", LogLevel.DEBUG)
 
         try:
-            StatusOverlay.Step("Errands")
+            StatusOverlay.Step(Locale.Get("step.errands"))
             Dailies.DoDailies()
-            StatusOverlay.Step("Mail")
+            StatusOverlay.Step(Locale.Get("step.mail"))
             Mail.ClaimAllMail()
-            StatusOverlay.Step("Battle Pass")
+            StatusOverlay.Step(Locale.Get("step.battle_pass"))
             BattlePass.Claim()
             OutpostRewards.Claim()
         except Exception as e:
@@ -126,9 +126,9 @@ class MacroSuites:
 
     @staticmethod
     def _ClaimAfterCombat() -> None:
-        StatusOverlay.Step("Ridu weekly")
+        StatusOverlay.Step(Locale.Get("step.ridu_weekly"))
         RiduWeekly._DoRidu()
-        StatusOverlay.Step("Battle Pass")
+        StatusOverlay.Step(Locale.Get("step.battle_pass"))
         BattlePass.Claim()
         OutpostRewards.Claim()
 
@@ -136,7 +136,7 @@ class MacroSuites:
     # (OrchestratorUntilExhausted, Combat Sim and Area Patrol only, PresetModeCoffee), then
     # Ridu, Battle Pass and outpost rewards. No Training Target or Notorious Hunt rewards, on purpose.
     @staticmethod
-    def DoDailiesEnergyPreset(withEndScreen: bool = True, macroDetail: str = Report.DAILIES_ENERGY_PRESET) -> bool:
+    def DoDailiesEnergyPreset(withEndScreen: bool = True, macroDetail: str = "") -> bool:
         from zzz_automaton.stage_select.StageSelect import (
             StageSelect,  # lazy: its class body reads the screen ratio
         )
@@ -181,13 +181,13 @@ class MacroSuites:
 
         try:
             # Pre Combat
-            StatusOverlay.Step("Errands")
+            StatusOverlay.Step(Locale.Get("step.errands"))
             Dailies.DoDailies()
-            StatusOverlay.Step("Mail")
+            StatusOverlay.Step(Locale.Get("step.mail"))
             Mail.ClaimAllMail()
 
             # Combat (CombatSim or Area Patrol)
-            StatusOverlay.Step("Combat")
+            StatusOverlay.Step(Locale.Get("step.combat"))
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
             Compendium.ClickOnTrainingTab()
             StageSelect.OrchestratorUntilExhausted()
@@ -208,7 +208,7 @@ class MacroSuites:
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
             except ScreenNavError as navErr:
                 GlobalReport.AddError(navErr)
-            GlobalReport.AddItem("info", Report.MACRO, macroDetail)
+            GlobalReport.AddItem("info", Report.MACRO, macroDetail or Report.DAILIES_ENERGY_PRESET)
             if withEndScreen:
                 Game.EndScreen()
                 GlobalReport.EndReport()
@@ -236,7 +236,7 @@ class MacroSuites:
         startTime = TickCount()
         try:
             Logger.PrintAscii(asciiArtAutoCombat)
-            StatusOverlay.Step("Reading battery")
+            StatusOverlay.Step(Locale.Get("step.reading_battery"))
             OpenByKey(Key.Compendium, Compendium.CLOSE_BUTTON, Game.PHONE_CIRCLE, 5000, 50, 20000, 0, 10)
             readBatt, ownedBbc, ownedEb = BatteryCheck.ReadBatteryBar(None)
             gameState.SetDetectedBattery(None if (readBatt is None) else int(readBatt))
@@ -244,23 +244,23 @@ class MacroSuites:
             gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
 
             # Block until the user confirms the stage picker or closes it.
-            StatusOverlay.Step("Picking stage")
+            StatusOverlay.Step(Locale.Get("step.picking_stage"))
             confirmed = RunStageSelect()
             Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
             if confirmed:
                 # Combat
-                StatusOverlay.Step("Combat")
+                StatusOverlay.Step(Locale.Get("step.combat"))
                 TrainingTarget.Toggle(False)
                 StageSelect.Orchestrator()
                 BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
                 # Post Combat - TrainingTarget
-                StatusOverlay.Step("Training target")
+                StatusOverlay.Step(Locale.Get("step.training_target"))
                 TrainingTarget.Toggle(True)
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - NotoHunt rewards
-                StatusOverlay.Step("Notorious Hunt rewards")
+                StatusOverlay.Step(Locale.Get("step.notorious_hunt_rewards"))
                 NotoriousHunt.ClaimNotoriousHuntRewards()
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
@@ -302,7 +302,7 @@ class MacroSuites:
             gameState.SetBattery(BatteryDefaults.AMOUNT if (readBatt is None) else readBatt)
 
             # Block until the user confirms the stage picker or closes it.
-            StatusOverlay.Step("Picking stage")
+            StatusOverlay.Step(Locale.Get("step.picking_stage"))
             confirmed = RunStageSelect()
             Logger.Log(f"- Time taken to pick stage: {TickCount() - startTime}ms", LogLevel.VERBOSE)
             BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
@@ -312,24 +312,24 @@ class MacroSuites:
                 GlobalReport.ChangeStart(Report.SelectedCombat())
                 GlobalReport.SetHeader(Report.CombatHeader())
                 # Pre Combat
-                StatusOverlay.Step("Errands")
+                StatusOverlay.Step(Locale.Get("step.errands"))
                 Dailies.DoDailies()
-                StatusOverlay.Step("Mail")
+                StatusOverlay.Step(Locale.Get("step.mail"))
                 Mail.ClaimAllMail()
 
                 # Combat
-                StatusOverlay.Step("Combat")
+                StatusOverlay.Step(Locale.Get("step.combat"))
                 TrainingTarget.Toggle(False)
                 StageSelect.Orchestrator()
                 BackToScreen(Game.PHONE_CIRCLE, 20, 1400, 0)
 
                 # Post Combat - TrainingTarget
-                StatusOverlay.Step("Training target")
+                StatusOverlay.Step(Locale.Get("step.training_target"))
                 TrainingTarget.Toggle(True)
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
                 # Post Combat - NotoHunt rewards
-                StatusOverlay.Step("Notorious Hunt rewards")
+                StatusOverlay.Step(Locale.Get("step.notorious_hunt_rewards"))
                 NotoriousHunt.ClaimNotoriousHuntRewards()
                 BackToScreen(Game.PHONE_CIRCLE, 10, 1400, 0)
 
@@ -368,7 +368,7 @@ class MacroSuites:
             return
         try:
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
-            StatusOverlay.Step("Hollow Zero")
+            StatusOverlay.Step(Locale.Get("step.hollow_zero"))
             HollowZero.Run(0, False)
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
             OutpostSuite.Run()

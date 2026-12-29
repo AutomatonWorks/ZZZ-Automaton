@@ -40,7 +40,7 @@ A helper for Zenless Zone Zero. It opens the game, logs in and does the boring d
 
 ## Before you start
 
-**Language:** the game must be in English. The automaton reads text on screen, and other languages break it. Future languages might be added based on popular demand (and if you help translate 😉)
+**Language:** the game must be in English or German. The automaton reads text on screen, so set **Language** in the settings to the language of your game; other languages break it. Future languages might be added based on popular demand (and if you help translate 😉)
 
 **Resolution supported:**
 

@@ -507,12 +507,12 @@ def OutPostPresetLoopTest():
             if (not Outposts.AcceptFailed()) and Back.NORMAL.Wait(10000):
                 Logger.Log("----- ", LogLevel.DEBUG)
                 StageSelect.ClickOnNextHIA()
-                StageSelect.Preset.CONFIG.Wait(1000)
-                Click(StageSelect.Preset.CONFIG, 350)
-                StageSelect.Preset.DEPLOY.Wait(5000)
+                StageSelect.Preset.Config().Wait(1000)
+                Click(StageSelect.Preset.Config(), 350)
+                StageSelect.Preset.Deploy().Wait(5000)
                 Sleep(500)  # Wait until list can be scrolled
                 StageSelect.SelectTeamPreset(preset)
-                Click(StageSelect.Preset.DEPLOY, 50)
+                Click(StageSelect.Preset.Deploy(), 50)
                 # Sleep(500)
                 Outposts.BackToIntelBoard(50)
 

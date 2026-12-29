@@ -7,9 +7,15 @@ IMAGES = Path(__file__).resolve().parents[1] / ".img" / "agents"
 @dataclass(frozen=True)
 class AgentEntry:
     id: int  # the game's own
-    name: str  # as the squad screen shows it
+    name: str  # in English
     rank: str
     hollowZero: bool = False  # clears Hollow Zero alone, so it starts enabled
+
+    # as the squad screen shows it
+    @property
+    def gameName(self) -> str:
+        from zzz_automaton.i18n.GameNames import GameNames
+        return GameNames.Agent(self.id, self.name)
 
     @property
     def image(self) -> str:

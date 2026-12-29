@@ -73,7 +73,7 @@ def GeneralSchema(
             "settings).\nThe account switcher hotkeys and the launch window's "
             "account selector also change this."
         ),
-        languageHelp="Language for errand detection strings and labels.",
+        languageHelp="Language of the app and of the game. Set the text language in the game to the same one.",
         launchExtras=[*XxmiSettings(strings), _Dx12Setting(strings)],
         advancedExtras=[TeamHoverSetting(CONF, strings)],
         automatonSections=[
@@ -362,7 +362,7 @@ def _RunGroup(At) -> SettingGroup:
 
 
 def _HollowZeroAndOutpostsGroup(At) -> SettingGroup:
-    newestFirst = [RosterItem(agent.id, agent.name, agent.image, agent.rank, agent.hollowZero)
+    newestFirst = [RosterItem(agent.id, agent.gameName, agent.image, agent.rank, agent.hollowZero)
                    for agent in reversed(AgentDatabase.AGENTS)]
     hollowZeroAgents = RosterSetting(
         HOLLOW_ZERO_AGENTS_KEY,

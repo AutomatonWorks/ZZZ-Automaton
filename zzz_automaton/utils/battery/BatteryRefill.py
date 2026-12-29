@@ -1,5 +1,6 @@
 import re
 
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, ClickWhile, SendKey
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
@@ -69,8 +70,8 @@ QUICK_USE_CONFIRM = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.QUICK
 
 SLOTS = {"bbc": BBC_SLOT, "eb": EB_SLOT}
 # what the restore subtitle and the Quick Use title say for each item
-SUBTITLE_WORDS = {"bbc": "extract backup", "eb": "use to restore"}
-TITLE_WORDS = {"bbc": "backup battery", "eb": "ether battery"}
+SUBTITLE_WORDS = {"bbc": "ocr.refill_subtitle_bbc", "eb": "ocr.refill_subtitle_eb"}
+TITLE_WORDS = {"bbc": "ocr.refill_title_bbc", "eb": "ocr.refill_title_eb"}
 QUANTITY_DIGITS = 4  # BBC tops out at 2400
 
 # restore results, the values CheckRestoreBatteryScreen always returned
@@ -80,14 +81,14 @@ CANCELLED = 2
 CANCEL_RETRY_MS = 1000
 
 
-def ReadText(area: PixelDef, pattern: str = "") -> str:
+def ReadText(area: PixelDef, pattern: str = "", language: str = "") -> str:
     """OCR of a PixelDef area, "" when nothing was read."""
     rect = area.Get()
     if not rect:
         return ""
     c1 = rect.GetTopLeftCoords()
     c2 = rect.GetBottomRightCoords()
-    result = LibOCR.Scan(c1[0], c1[1], c2[0] - c1[0], c2[1] - c1[1], pattern)
+    result = LibOCR.Scan(c1[0], c1[1], c2[0] - c1[0], c2[1] - c1[1], pattern, language=language)
     return result.text if result else ""
 
 
@@ -98,8 +99,13 @@ def ReadNumber(area: PixelDef) -> int | None:
 
 def ReadQuantity() -> int | None:
     """The Quick Use quantity, only when read next to its "Quantity" label."""
-    match = re.search(r"quantity\D*(\d+)", ReadText(QUANTITY, r"\d"), re.IGNORECASE)
+    label = re.escape(Locale.GameText("ocr.refill_quantity"))
+    match = re.search(label + r"\D*(\d+)", ReadText(QUANTITY, r"\d"), re.IGNORECASE)
     return int(match.group(1)) if match else None
+
+
+def Holds(text: str, textId: str) -> bool:
+    return LibOCR.NormalizeName(Locale.GameText(textId)) in LibOCR.NormalizeName(text)
 
 
 def Cancel(reason: str) -> int:
@@ -133,8 +139,8 @@ def Restore() -> int:
 
     Click(SLOTS[item], 300)
     Sleep(400)
-    subtitle = ReadText(SUBTITLE).casefold()
-    if (SUBTITLE_WORDS[item] not in subtitle) or ("polychrome" in subtitle):
+    subtitle = ReadText(SUBTITLE, language=Locale.OcrLanguage())
+    if (not Holds(subtitle, SUBTITLE_WORDS[item])) or Holds(subtitle, "ocr.polychrome"):
         return Cancel(f"the selected slot reads '{subtitle}', not {item}")
 
     DryRun.End(f"spend {item} on a battery refill", RESTORE_CONFIRM)
@@ -146,8 +152,8 @@ def Restore() -> int:
 
 
 def QuickUse(item: str, budget) -> int:
-    title = ReadText(QUICK_USE_TITLE).casefold()
-    if (TITLE_WORDS[item] not in title) or ("polychrome" in title):
+    title = ReadText(QUICK_USE_TITLE, language=Locale.OcrLanguage())
+    if (not Holds(title, TITLE_WORDS[item])) or Holds(title, "ocr.polychrome"):
         return CloseQuickUse(f"Quick Use is for '{title}', not {item}")
 
     proposed = ReadQuantity()

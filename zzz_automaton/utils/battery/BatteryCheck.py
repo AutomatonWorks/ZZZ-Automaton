@@ -4,6 +4,7 @@ from automaton_commons.screen.capture.LibOCR import SCAN_TRANSFORMS, LibOCR
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
+from zzz_automaton.screen.GameLabel import GameLabel
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.utils.battery import BatteryRefill
 
@@ -37,6 +38,10 @@ class BatteryCheck:
     LETTERS = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "BatteryCheck.LETTERS", {
         Resolution.FHD: [1132, 618, Offset.NONE],
         Resolution.QHD: [1521, 824, Offset.NONE]
+    })
+    LETTERS_DE = PixelDef("0xFFFFFF", Position.C, AspectRatio.U, "BatteryCheck.LETTERS_DE", {
+        Resolution.FHD: [1081, 609, 1197, 642, Offset.NONE],
+        Resolution.QHD: [1455, 812, 1610, 856, Offset.NONE]
     })
 
     @staticmethod
@@ -100,7 +105,7 @@ class BatteryCheck:
         return (cls.RESTORE_BATTERY.Wait(500)
                 and cls.LIGHTNING.Wait(500)
                 and cls.BOTTOM_RIM.Wait(500)
-                and cls.LETTERS.Wait(500))
+                and GameLabel(cls.LETTERS, cls.LETTERS_DE).Wait(500))
 
     @classmethod
     def CheckRestoreBatteryScreen(cls):

@@ -129,7 +129,7 @@ class Confirm:
 
         start = TickCount()
         while True:
-            checkbox = LibOCR.LocateLine(x, y, w, h, Locale.Get("ocr.dont_show_again"), 0.30, [2.0])
+            checkbox = LibOCR.LocateLine(x, y, w, h, Locale.GameText("ocr.dont_show_again"), 0.30, [2.0])
             if checkbox or ((TickCount() - start) >= timeout):
                 break
             Sleep(cls.DONT_SHOW_AGAIN_POLL_MS)
@@ -139,7 +139,7 @@ class Confirm:
         Click([checkbox.x + (checkbox.w // 2) - origin[0], checkbox.y + (checkbox.h // 2) - origin[1]], 300)
 
         belowY = checkbox.y + checkbox.h
-        button = LibOCR.LocateLine(x, belowY, w, (y + h) - belowY, Locale.Get("ocr.confirm"))
+        button = LibOCR.LocateLine(x, belowY, w, (y + h) - belowY, Locale.GameText("ocr.confirm"))
         if not button:
             Logger.Log("Ticked 'Don't show again' but couldn't find its Confirm button", LogLevel.WARN)
             return False

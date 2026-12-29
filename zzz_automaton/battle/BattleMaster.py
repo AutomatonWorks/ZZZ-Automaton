@@ -1,5 +1,6 @@
 import re
 
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.utils.config.IniValidator import IniValidator
 from automaton_commons.utils.diagnostics.DevMode import DevMode
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
@@ -13,6 +14,7 @@ from zzz_automaton.battle.teams.ysg.Team_YSG import Team_YSG
 from zzz_automaton.battle.teams.ysg.Team_YSG_BT import Team_YSG_BT
 from zzz_automaton.battle.teams.ysg.Team_YSG_M0 import Team_YSG_M0
 from zzz_automaton.battle.teams.ysg.Team_YSG_M1 import Team_YSG_M1
+from zzz_automaton.i18n.GameNames import GameNames
 from zzz_automaton.types.AgentDatabase import AgentDatabase
 from zzz_automaton.utils.config.GameIni import GameIni
 
@@ -140,7 +142,7 @@ class BattleMaster:
     # camelCase agent names spaced out ("YeShunguang" -> "Ye Shunguang")
     @staticmethod
     def AgentName(char) -> str:
-        return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", char.name)
+        return GameNames.Agent(char.id, re.sub(r"(?<=[a-z])(?=[A-Z])", " ", char.name))
 
     # The team's agents (its charOrder) in squad order, each with its picture
     @classmethod
@@ -156,7 +158,7 @@ class BattleMaster:
             if index == 1:
                 sep = ""
             elif index == len(names):
-                sep = " and "
+                sep = Locale.Get("team.last_separator")
             else:
                 sep = ", "
             label += sep + cls.AgentName(char)

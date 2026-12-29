@@ -1,4 +1,5 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
+from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click
 from automaton_commons.screen.capture.LibScreen import AspectRatio, Position, Resolution, _GameWinTitle
 from automaton_commons.screen.navigation.ScreenNav import IsInScreen, OpenByKey
@@ -64,8 +65,7 @@ class BattleTrial(LibBattle):
     # the GUI's confirm window has OK/Cancel and places itself.
     @staticmethod
     def WaitForUserFloorSelect(towerName):
-        return GuiBridge.Confirm(towerName + "\nSelect a team, then click Continue.\n"
-                                 "Close this dialog or click Stop to abort.", towerName)
+        return GuiBridge.Confirm(towerName + "\n" + Locale.Get("battle_trial.select_team"), towerName)
 
     @classmethod
     def DoEventTower(cls, btType):

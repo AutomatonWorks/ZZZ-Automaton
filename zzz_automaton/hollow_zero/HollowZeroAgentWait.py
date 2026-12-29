@@ -77,7 +77,7 @@ class HollowZeroAgentWait:
             Report.HOLLOW_ZERO, heading, message,
             image=(squad.agent.image if (squad.agent is not None) else ""),
             suggestionsTitle=Locale.Get("hollow_zero.agent_notice.suggestions_title"),
-            suggestions=[{"name": agent.name, "image": agent.image} for agent in suggested],
+            suggestions=[{"name": agent.gameName, "image": agent.image} for agent in suggested],
             timeoutMs=max(1, deadline - TickCount()),
             imageMuted=not squad.needsLeaderSlot,
             selected=selected)
@@ -87,7 +87,7 @@ class HollowZeroAgentWait:
     def _SelectedAgents():
         enabled = HollowZeroSquad.EnabledAgents()
         return [{
-            "name": agent.name if (agent is not None) else nameRead,
+            "name": agent.gameName if (agent is not None) else nameRead,
             "image": agent.image if (agent is not None) else "",
             "muted": (agent is None) or (agent.id not in enabled),
         } for nameRead, agent in HollowZeroSquad.ReadEveryAgent()]
@@ -100,7 +100,7 @@ class HollowZeroAgentWait:
             return heading.replace("{count}", str(squad.agentCount)), Locale.Get("hollow_zero.agent_notice.squad_size_message")
         if squad.agent is None:
             return Locale.Get("hollow_zero.agent_notice.unknown_heading"), Locale.Get("hollow_zero.agent_notice.unknown_message")
-        name = squad.agent.name
+        name = squad.agent.gameName
         if squad.needsLeaderSlot:
             return (Locale.Get("hollow_zero.agent_notice.leader_heading").replace("{name}", name),
                     Locale.Get("hollow_zero.agent_notice.leader_message").replace("{name}", name))
@@ -130,7 +130,7 @@ class HollowZeroAgentWait:
                 seen = squad
                 readyReads = (readyReads + 1) if (squad.failure is None) else 0
                 if readyReads >= cls.READY_READS:
-                    Logger.Log(f"Hollow Zero squad ready with {squad.agent.name}", LogLevel.INFO)
+                    Logger.Log(f"Hollow Zero squad ready with {squad.agent.gameName}", LogLevel.INFO)
                     return None
                 OverlayMessage.StartWaiting(cls._WaitingText(first, squad))
                 if squad == last:
@@ -176,8 +176,8 @@ class HollowZeroAgentWait:
             key = "several" if (squad.agentCount > 1) else "squad_size"
             return Locale.Get("hollow_zero.agent_wait." + key).replace("{count}", str(squad.agentCount))
         if squad.needsLeaderSlot:
-            return Locale.Get("hollow_zero.agent_wait.leader").replace("{name}", squad.agent.name)
+            return Locale.Get("hollow_zero.agent_wait.leader").replace("{name}", squad.agent.gameName)
         changed = (squad.failure is not None) and (squad.agent is not None) and (squad.agent is not first.agent)
         if changed:
-            return Locale.Get("hollow_zero.agent_wait.still_unsupported").replace("{name}", squad.agent.name)
+            return Locale.Get("hollow_zero.agent_wait.still_unsupported").replace("{name}", squad.agent.gameName)
         return Locale.Get("hollow_zero.agent_wait.waiting")
