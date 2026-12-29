@@ -4,6 +4,7 @@ import pytest
 from automaton_commons.utils.diagnostics.Logger import Logger
 from zzz_automaton.hollow_zero.maze import MazeVisionWalk as Module
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
+from zzz_automaton.hollow_zero.maze.ThreatBanner import ThreatBanner
 from zzz_automaton.hollow_zero.MazeCombat import MazeCombat
 from zzz_automaton.hollow_zero.MazeFight import MazeFight
 
@@ -25,7 +26,7 @@ def steps(monkeypatch):
 def _Vision(monkeypatch, steps, *arrives):
     results = iter(arrives)
 
-    def Walk(cls, banner, variation):
+    def Walk(cls):
         steps.append("vision")
         return next(results)
 
@@ -66,7 +67,7 @@ def test_OtherStagesDoNotUseVision(monkeypatch, steps):
 def test_HoldOnlySendsTheKeysThatChange(monkeypatch):
     sent = []
     monkeypatch.setattr(Module, "Send", sent.append)
-    walker = Module._Host(MazeCombat.THREAT_ALERT, MazeCombat.ALERT_VARIATION)
+    walker = Module._Host()
     for keys in ("w", "wd", "wd", "d", ""):
         walker.Hold(keys)
     assert sent == ["{w down}", "{d down}", "{w up}", "{d up}"]
@@ -78,7 +79,7 @@ def test_KeysAreLetGoBeforeTheCharacterSprints(monkeypatch):
     monkeypatch.setattr(Module, "Send", sent.append)
     monkeypatch.setattr(Module, "Sleep", lambda ms: None)
     monkeypatch.setattr(Module, "TickCount", lambda: clock[0])
-    walker = Module._Host(MazeCombat.THREAT_ALERT, MazeCombat.ALERT_VARIATION)
+    walker = Module._Host()
     for clock[0], keys in ((0, "w"), (Module.SPURT_MS - 1, "wd"), (Module.SPURT_MS, "wd"), (Module.SPURT_MS + 100, "wd")):
         walker.Hold(keys)
     assert sent == ["{w down}", "{d down}", "{w up}", "{d up}", "{w down}", "{d down}"]
@@ -86,9 +87,9 @@ def test_KeysAreLetGoBeforeTheCharacterSprints(monkeypatch):
 
 @pytest.mark.usefixtures("host")
 def test_TheBannerIsSeenAndARedSpotIsNot():
-    walker = Module._Host(MazeCombat.THREAT_ALERT, MazeCombat.ALERT_VARIATION)
+    walker = Module._Host()
     picture = np.zeros((1440, 3440, 3), np.uint8)
-    top, left = walker._y1, walker._x1
+    left, top = ThreatBanner.ALERT.Get().GetTopLeftCoords()
     picture[top: top + 5, left: left + 5] = (0x10, 0x10, 0xE8)
     assert not walker.Arrived(picture)
     picture[top: top + 60, left: left + 40] = (0x10, 0x10, 0xE8)

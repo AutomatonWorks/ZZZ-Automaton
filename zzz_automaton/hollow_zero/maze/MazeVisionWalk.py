@@ -20,6 +20,7 @@ from automaton_commons.screen.window.GameWake import GameWake
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
 from yorha import Sleep, TickCount
 from zzz_automaton.hollow_zero.maze.MazeDotReader import MazeDotReader
+from zzz_automaton.hollow_zero.maze.ThreatBanner import ThreatBanner
 
 # Measured at 3440x1440 on the second boss's arena
 RIG = CameraRig(fov=math.radians(50), pitch=math.radians(42), freshPitch=math.radians(46), boom=3.2, pivot=1.08,
@@ -35,28 +36,19 @@ ICON_ROOM = 36
 # Characters break into a sprint after 1 or 2 seconds of running: the keys are let go for a moment before that
 SPURT_MS = 1500
 SPURT_GAP_MS = 60
-# Share of the banner's area that is its red when it shows
-BANNER_SHARE = 0.012
 
 
 class _Host:
-    def __init__(self, banner, bannerVariation) -> None:
+    def __init__(self) -> None:
         self._held = ""
         self._runningSince = 0
-        area = banner.Get()
-        color = int(area.color, 0)
-        self._red = np.array([color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF])
-        self._variation = bannerVariation
-        self._x1, self._y1 = area.GetTopLeftCoords()
-        self._x2, self._y2 = area.GetBottomRightCoords()
 
     def Grab(self) -> np.ndarray:
         width, height = GetGameClientSize()
         return ScreenSnapshot.LiveArea(0, 0, width - 1, height - 1).pixels[:, :, :3]
 
     def Arrived(self, picture: np.ndarray) -> bool:
-        area = picture[self._y1:self._y2, self._x1:self._x2].astype(int)
-        return bool((np.abs(area - self._red) < self._variation).all(-1).mean() > BANNER_SHARE)
+        return ThreatBanner.IsIn(picture)
 
     def Turn(self, degrees: float) -> None:
         MoveCamByDegree(degrees / TURN_SCALE)
@@ -121,9 +113,9 @@ class MazeVisionWalk:
 
     # True once the threat banner shows.
     @classmethod
-    def Walk(cls, banner, bannerVariation):
+    def Walk(cls):
         try:
-            walker = VisionWalker(_Host(banner, bannerVariation), MarkerReader(LABEL_GLYPHS, cls._IconArea()),
+            walker = VisionWalker(_Host(), MarkerReader(LABEL_GLYPHS, cls._IconArea()),
                                   cls._model, cls._Rig())
             return walker.Walk(cls.TIMEOUT_S)
         except Exception as error:

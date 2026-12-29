@@ -14,6 +14,7 @@ from zzz_automaton.battle.LibBattle import LibBattle
 from zzz_automaton.battle.teams.Team_Solo import Team_Solo
 from zzz_automaton.hollow_zero.maze.MazeDotReader import MazeDotReader
 from zzz_automaton.hollow_zero.maze.MazeVisionWalk import MazeVisionWalk
+from zzz_automaton.hollow_zero.maze.ThreatBanner import ThreatBanner
 from zzz_automaton.hollow_zero.MazeFight import MazeFight
 from zzz_automaton.screen.Offset import Offset
 from zzz_automaton.ui_navigation.Navigation import Confirm
@@ -25,13 +26,6 @@ from zzz_automaton.ui_navigation.Navigation import Confirm
 # =====================================================
 
 class MazeCombat:
-    # Red exclamation of the "threat detected" banner, shown when the enemies appear.
-    THREAT_ALERT = PixelDef("0xE81010", Position.R, AspectRatio.U, "MazeCombat.THREAT_ALERT", {
-        Resolution.FHD: [2415, 53, 2468, 188, Offset.NONE],
-        Resolution.QHD: [3247, 70, 3318, 250, Offset.NONE]
-    })
-
-    ALERT_VARIATION = 30
     # The banner only shows for a moment, so a timer watches for it while the walk is busy turning, sidestepping or reading.
     ALERT_POLL_MS = 50
     WAIT_SLICE_MS = 25
@@ -164,7 +158,7 @@ class MazeCombat:
             cls.FollowRoute(route)
             return
         for _ in range(cls.VISION_ATTEMPTS):
-            if MazeVisionWalk.Walk(cls.THREAT_ALERT, cls.ALERT_VARIATION):
+            if MazeVisionWalk.Walk():
                 return
             Logger.Log("Boss not reached by vision: restarting the fight", LogLevel.WARN)
             cls.RestartFight()
@@ -197,7 +191,7 @@ class MazeCombat:
 
     @classmethod
     def WatchThreat(cls):
-        if (not cls.fightStarted) and cls.THREAT_ALERT.Wait(1, cls.ALERT_VARIATION, False):
+        if (not cls.fightStarted) and ThreatBanner.IsShown():
             cls.fightStarted = True
 
     # Checked between the pieces of a long search, where the timer cannot run.
