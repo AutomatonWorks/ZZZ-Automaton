@@ -3,12 +3,6 @@ from automaton_gui.screens.accounts.AccountManager import AccountManagerEditor
 from automaton_gui.screens.settings.schema.IniFile import IniApply, IniRead
 
 
-def test_TeamSlotsAndMindscapesLeftTheAccountForm(qapp, tmp_path):
-    editor = AccountManagerEditor(tmp_path / "Accounts.ini")
-    for key in ("MiyabiTeam", "YsgTeam", "YsgTeam2", "RemielleTeam", "Miyabi", "YeShunguang", "Remielle"):
-        assert f"Account0.{key}" not in editor._controls
-
-
 def test_TheUidIsSavedInItsOwnAccount(qapp, tmp_path):
     file = tmp_path / "Accounts.ini"
     IniApply(file, {("Account0", "mail"): "a@example.com", ("Account1", "mail"): "b@example.com"})

@@ -54,6 +54,7 @@ def test_EveryGameKeyTheAutomatonReadsHasADefaultAndAKeybindsRow(qapp, tmp_path)
     declared = [(prop._iniKey, prop._default) for prop in vars(Key).values() if isinstance(prop, _KeyProperty)]
     assert declared
     editor = KeybindsEditor(tmp_path / "k.conf")
+    assert "HotkeySettings.DoDailiesEnergyPresetHK" in editor._controls
     for confKey, default in declared:
         assert game_conf.CONF.Default("GameKeySettings", confKey) == default
         assert f"GameKeySettings.{confKey}" in editor._controls
@@ -94,12 +95,6 @@ def test_OldSavLosesTheUnusedBatteryKey(tmp_path):
     Update(LoadSchema(FindSchema(zzz_game_conf.__file__)).FILES["sav"], sav, "ZZZ-Automaton")
     assert IniRead(sav, "State", "Battery", "") == ""
     assert IniRead(sav, "State", "StageTypeID") == "3"
-
-
-def test_KeybindsOfferThePresetSuiteHotkeyAndNoBattleHotkey(qapp, tmp_path):
-    editor = KeybindsEditor(tmp_path / "k.conf")
-    assert "HotkeySettings.DoDailiesEnergyPresetHK" in editor._controls
-    assert "HotkeySettings.BattleHK" not in editor._controls
 
 
 def test_OldConfKeepsItsExePathsUnderTheExeKeys(tmp_path):

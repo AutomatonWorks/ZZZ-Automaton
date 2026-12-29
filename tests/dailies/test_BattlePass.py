@@ -20,6 +20,12 @@ def test_patch_boundary(monkeypatch):
 def test_patch_prompts(host, monkeypatch, screens):
     actions = []
     remaining = list(screens)
+    # The next fake prompt is visible immediately after the previous one closes.
+    class ImmediateScreens(module.AnyOf):
+        def Wait(self, timeout=50, variation=0, log=True):
+            return super().Wait(1, variation, log)
+
+    monkeypatch.setattr(module, "AnyOf", ImmediateScreens)
     monkeypatch.setattr(Lock, "IsUnlocked", lambda key: True)
     monkeypatch.setattr(Lock, "UpdateLock", actions.append)
     monkeypatch.setattr(module, "SendKeyUntil", lambda key, target: target.Wait(1))
