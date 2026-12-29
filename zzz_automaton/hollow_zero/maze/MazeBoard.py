@@ -59,6 +59,8 @@ class MazeBoard:
 
     # Rest area tiles [row, col] out of reach of a 5x5 board, both lit only on the rest area
     REST_EDGE_TILES = [[4, 1], [4, 9]]
+    # On 16:9 and 16:10 the white key of the option 1 prompt (a closed gate's Open) covers the dot spot of this tile
+    REST_PROMPT_KEY_TILE = [6, 7]
 
     # LED colors
     GREEN_LED = "0x2BF53F"
@@ -76,6 +78,19 @@ class MazeBoard:
         if not cls.SKIP_ICON.Wait(25, cls.ICON_VARIATION, False):
             return False
 
+        return cls.ReadFromOneCapture(cls.ReadBoardTiles)
+
+    # A capture waits for the display's next frame whatever its size: at 60 Hz one per tile takes over half a second
+    @staticmethod
+    def ReadFromOneCapture(readTiles):
+        ScreenSnapshot.Take()
+        try:
+            return readTiles()
+        finally:
+            ScreenSnapshot.Drop()
+
+    @classmethod
+    def ReadBoardTiles(cls):
         geometry = cls.Resolve(cls.BOARD)
         grid = []
         for row in cls.Range(cls.SIZE):
@@ -120,13 +135,17 @@ class MazeBoard:
         if not cls.SKIP_ICON.Wait(25, cls.ICON_VARIATION, False):
             return False
 
+        return cls.ReadFromOneCapture(lambda: cls.ReadRestAreaTiles(maze))
+
+    @classmethod
+    def ReadRestAreaTiles(cls, maze):
         geometry = cls.Resolve(cls.REST)
         for tile in cls.REST_EDGE_TILES:
             if not cls.HasLed(cls.LedRect(geometry, tile[0], tile[1])):
                 return False
 
         grid = []
-        found = 0
+        dots = []
         for row in cls.Range(maze.rowCount):
             cells = []
             for col in cls.Range(maze.colCount):
@@ -135,11 +154,16 @@ class MazeBoard:
                     tile = MazeTile.OPEN
                 if ((tile != MazeTile.EMPTY) and (tile != MazeTile.WALL)
                         and cls.RectHasColor(cls.DotRect(geometry, row, col), cls.WHITE_LED, cls.WHITE_VARIATION)):
-                    tile = MazeTile.PLAYER
-                    found += 1
+                    dots.append([row, col])
                 cells.append(tile)
             grid.append(cells)
-        return grid if (found == 1) else False
+        if (len(dots) == 2) and (cls.REST_PROMPT_KEY_TILE in dots):
+            dots.remove(cls.REST_PROMPT_KEY_TILE)
+        if len(dots) != 1:
+            return False
+        row, col = dots[0]
+        grid[row - 1][col - 1] = MazeTile.PLAYER
+        return grid
 
     # Returns [row, col] 1-based, or False.
     @classmethod
@@ -223,6 +247,8 @@ class MazeBoard:
     # One search, no waiting: the board is read many times a second.
     @staticmethod
     def RectHasColor(rect, color, variation):
+        if ScreenSnapshot.IsActive():
+            return ScreenSnapshot.Search(rect[0], rect[1], rect[2], rect[3], color, variation) != ""
         try:
             return ScreenSnapshot.PixelSearch(rect[0], rect[1], rect[2], rect[3], color, variation) is not None
         except OSError:

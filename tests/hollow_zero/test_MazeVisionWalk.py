@@ -73,6 +73,18 @@ def test_HoldOnlySendsTheKeysThatChange(monkeypatch):
 
 
 @pytest.mark.usefixtures("host")
+def test_KeysAreLetGoBeforeTheCharacterSprints(monkeypatch):
+    sent, clock = [], [0]
+    monkeypatch.setattr(Module, "Send", sent.append)
+    monkeypatch.setattr(Module, "Sleep", lambda ms: None)
+    monkeypatch.setattr(Module, "TickCount", lambda: clock[0])
+    walker = Module._Host(MazeCombat.THREAT_ALERT, MazeCombat.ALERT_VARIATION)
+    for clock[0], keys in ((0, "w"), (Module.SPURT_MS - 1, "wd"), (Module.SPURT_MS, "wd"), (Module.SPURT_MS + 100, "wd")):
+        walker.Hold(keys)
+    assert sent == ["{w down}", "{d down}", "{w up}", "{d up}", "{w down}", "{d down}"]
+
+
+@pytest.mark.usefixtures("host")
 def test_TheBannerIsSeenAndARedSpotIsNot():
     walker = Module._Host(MazeCombat.THREAT_ALERT, MazeCombat.ALERT_VARIATION)
     picture = np.zeros((1440, 3440, 3), np.uint8)
@@ -81,6 +93,27 @@ def test_TheBannerIsSeenAndARedSpotIsNot():
     assert not walker.Arrived(picture)
     picture[top: top + 60, left: left + 40] = (0x10, 0x10, 0xE8)
     assert walker.Arrived(picture)
+
+
+# Half the size of the icon's oval, measured on a 2560x1600 screen
+OVAL_1600 = (653.3, 584.2)
+ICON_HALF = 27
+
+
+@pytest.mark.parametrize(("width", "height"), [(2560, 1600), (1920, 1200)])
+def test_TheWholeOvalIsSearchedOn1610(gameScreen, width, height):
+    gameScreen(np.zeros((height, width, 4), np.uint8))
+    left, top, right, bottom = MazeVisionWalk._IconArea()
+    assert left <= (1280 - OVAL_1600[0] - ICON_HALF)
+    assert right >= (1280 + OVAL_1600[0] + ICON_HALF)
+    assert top <= (720 - OVAL_1600[1] - ICON_HALF)
+    assert bottom >= (720 + OVAL_1600[1] + ICON_HALF)
+
+
+@pytest.mark.parametrize(("width", "height", "shape"), [(2560, 1600, 1.118), (1920, 1200, 1.118), (3440, 1440, 1.431)])
+def test_TheOvalHasTheShapeOfTheScreen(gameScreen, width, height, shape):
+    gameScreen(np.zeros((height, width, 4), np.uint8))
+    assert MazeVisionWalk._Rig().ovalSquash == pytest.approx(shape)
 
 
 def test_TheLabelGlyphsHoldEveryDigitAndTheUnit():

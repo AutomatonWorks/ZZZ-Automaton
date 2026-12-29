@@ -35,8 +35,8 @@ class MazeNavigation:
 
     # Timing
     POLL_MS = 100
-    # Second read of a board, the one that confirms the first
-    CONFIRM_MS = 60
+    # Second read of a board, the one that confirms the first: long enough for a running player to leave the tile
+    CONFIRM_MS = 250
     # Poll while an event or a dialogue is on screen, the keys that dismiss it go out on every poll
     EVENT_POLL_MS = 20
     # The board is up, stable and the player is still on the tile he started from: the move did not go through

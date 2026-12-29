@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from automaton_commons.screen.capture.ScreenSnapshot import ScreenSnapshot
 from zzz_automaton.Constants import MazeTile
 from zzz_automaton.hollow_zero.maze.MazeBoard import MazeBoard
 from zzz_automaton.hollow_zero.maze.MazeIdentifier import MazeIdentifier
@@ -20,6 +21,9 @@ RECTS = json.loads((Path(__file__).parents[1] / "data" / "hz_rects.json").read_t
 # SKIP_ICON's QHD search area
 ICON_AREA = [258, 58, 299, 80]
 REST_START = [7, 5]
+BEFORE_GATE = [4, 7]
+# where the key of the gate's Open prompt shows on 16:9 and 16:10
+PROMPT_KEY_TILE = [6, 7]
 # rects.json and the reader both round half away from zero, so they agree to the pixel
 RECT_TOLERANCE = 1
 
@@ -145,6 +149,32 @@ def test_RestAreaNeedsItsEdgeTilesLit(gameScreen):
 def test_RestAreaRejectsTwoPlayerDots(gameScreen):
     gameScreen(RestScreen([REST_START, [3, 3]]))
     assert MazeBoard.ReadRestAreaBoard(Maze.REST_AREA) is False
+
+
+def test_RestAreaIgnoresThePromptKeyWhenThePlayerIsElsewhere(gameScreen):
+    gameScreen(RestScreen([BEFORE_GATE, PROMPT_KEY_TILE]))
+    grid = MazeBoard.ReadRestAreaBoard(Maze.REST_AREA)
+    assert grid
+    assert MazeBoard.FindPlayer(grid) == BEFORE_GATE
+    assert MazeBoard.GridToString(grid).count(MazeTile.PLAYER) == 1
+
+
+def test_RestAreaFindsThePlayerOnThePromptKeyTile(gameScreen):
+    gameScreen(RestScreen([PROMPT_KEY_TILE]))
+    assert MazeBoard.FindPlayer(MazeBoard.ReadRestAreaBoard(Maze.REST_AREA)) == PROMPT_KEY_TILE
+
+
+@pytest.mark.parametrize("read", [MazeBoard.ReadBoard, lambda: MazeBoard.ReadRestAreaBoard(Maze.REST_AREA)],
+                         ids=["board", "rest area"])
+def test_TheTilesAreReadFromOneCapture(gameScreen, monkeypatch, read):
+    gameScreen(RestScreen([REST_START]))
+    monkeypatch.setattr(type(MazeBoard.SKIP_ICON), "Wait", lambda *args, **kwargs: True)
+    captures = []
+    capture = ScreenSnapshot._Capture
+    monkeypatch.setattr(ScreenSnapshot, "_Capture", classmethod(lambda cls, *area: captures.append(area) or capture(*area)))
+    read()
+    assert len(captures) == 1
+    assert not ScreenSnapshot.IsActive()
 
 
 # ---- geometry -----------------------------------------------------------------

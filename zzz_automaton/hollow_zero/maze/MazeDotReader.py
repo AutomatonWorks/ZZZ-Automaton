@@ -1,6 +1,7 @@
 import re
 
 from automaton_commons.libs.Ocr import OCR
+from automaton_commons.pathfinding.vision.Framing import Framing
 from automaton_commons.screen.capture.LibOCR import LibOCR
 from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
@@ -24,8 +25,8 @@ from zzz_automaton.screen.Offset import Offset
 class MazeDotReader:
     # The box the dot marker never leaves: out of view it is pinned to its edge with a < or > arrow, behind the camera to its bottom.
     DISTANCE_AREA = PixelDef("", Position.C, AspectRatio.U, "MazeCombat.DISTANCE_AREA", {
-        Resolution.FHD: [426, 137, 2131, 947, Offset.NONE],
-        Resolution.QHD: [581, 182, 2854, 1262, Offset.NONE]
+        Resolution.FHD: [426, 137, 2131, 947, Offset.NONE], Resolution.WUXGA: [426, 150, 2131, 1035, Offset.NONE],
+        Resolution.QHD: [581, 182, 2854, 1262, Offset.NONE], Resolution.WQXGA: [581, 200, 2854, 1380, Offset.NONE]
     })
 
     # The dot icon: a light grey disc inside a near black ring, breathing between these disc radii (QHD pixels).
@@ -87,7 +88,7 @@ class MazeDotReader:
     @classmethod
     def Marker(cls):
         if not cls.builtMarker:
-            scale = GetGameClientSize()[1] / 1440
+            scale = 1 / Framing.Of(GetGameClientSize()[1]).scale
             radii = []
             for radius in cls.MARKER_RADII_QHD:
                 radii.append(_Round(radius * scale))
