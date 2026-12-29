@@ -52,7 +52,7 @@ class LoginManager(LoginCore):
     })
     # the email form's close button: loading screens also read 0x313131 at INPUT_LOGIN_BOX
     LOGIN_CLOSE = PixelDef("0xC01B00", Position.C, AspectRatio.U, "Login.LOGIN_CLOSE", {
-        Resolution.FHD: [1637, 252, Offset.NONE],
+        Resolution.FHD: [1660, 240, Offset.NONE],
         Resolution.QHD: [2200, 336, Offset.NONE]
     })
     LOGIN_FORM = AllOf(INPUT_LOGIN_BOX, LOGIN_CLOSE)
@@ -95,10 +95,16 @@ class LoginManager(LoginCore):
             Resolution.QHD: [1935, 1033, Offset.NONE]
         })
 
-    PUZZLE_POPUP = PixelDef("0x5381FD", Position.C, AspectRatio.U, "Login.PUZZLE_POPUP", {
+    PUZZLE_STRIP_ULTRAWIDE = PixelDef("0x5381FD", Position.C, AspectRatio.U, "Login.PUZZLE_STRIP_ULTRAWIDE", {
         Resolution.FHD: [1280, 286, Offset.NONE],
         Resolution.QHD: [1720, 381, Offset.NONE]
     })
+    # the popup is smaller on 16:9 and 16:10, so its top strip sits lower
+    PUZZLE_STRIP_WIDE = PixelDef("0x5381FD", Position.C, AspectRatio.W, "Login.PUZZLE_STRIP_WIDE", {
+        Resolution.FHD: [960, 349, Offset.NONE],
+        Resolution.QHD: [1280, 466, Offset.NONE]
+    })
+    PUZZLE_POPUP = AnyOf(PUZZLE_STRIP_ULTRAWIDE, PUZZLE_STRIP_WIDE)
     MAINTENANCE_ALERT = PixelDef("0xB0D700", Position.C, AspectRatio.U, "Login.MAINTENANCE_ALERT", {
         Resolution.FHD: [1327, 900, Offset.NONE],
         Resolution.QHD: [1767, 873, Offset.NONE]
