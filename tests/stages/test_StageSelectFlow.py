@@ -168,3 +168,15 @@ def test_ATeamWithoutAPresetSlotStopsBeforeTheTeamList(stageSelect, monkeypatch)
     monkeypatch.setattr(stageSelect.StageSelect, "IsExpectedTeam", classmethod(lambda cls, characters: False))
     with pytest.raises(RuntimeError, match="No team preset"):
         stageSelect.StageSelect.SelectTeam(preset)
+
+
+@pytest.mark.parametrize(("isUnattended", "alerts"), [(True, 0), (False, 1)])
+def test_AStageThatIsNotFoundOnlyAlertsWhenSomeoneIsThere(host, monkeypatch, isUnattended, alerts):
+    module = importlib.import_module("zzz_automaton.ui_navigation.compendium_tabs.CompendiumStageSelect")
+    shown = []
+    monkeypatch.setattr(module, "BackToScreen", lambda *args: None)
+    monkeypatch.setattr(module.GuiBridge, "Alert", lambda *args: shown.append(args))
+    monkeypatch.setattr(module.RemoteRuns, "IsUnattended", lambda: isUnattended)
+    with pytest.raises(RuntimeError, match="Some stage"):
+        module.CompendiumStageSelect.AbortStageSelect("ClickOnStage", "stage_select.abort_row", "Some stage")
+    assert len(shown) == alerts

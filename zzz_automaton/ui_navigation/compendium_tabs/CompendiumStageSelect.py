@@ -1,6 +1,7 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
 from automaton_commons.LibCommon import Click, MouseWheel, TestClick
+from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
     GetGameCenter,
@@ -154,8 +155,11 @@ class CompendiumStageSelect:
             BackToScreen(Game.PHONE_CIRCLE, 10, 900, 0)
         except ScreenNavError as navErr:
             GlobalReport.AddError(navErr)
-        alertText = Locale.Get(messageKey).replace("{name}", name)
-        GuiBridge.Alert(alertText + "\n" + Locale.Get("stage_select.abort_blind"), Locale.Get("stage_select.abort_title"))
+        # nobody is there to close it; the exception reaches the report
+        if not RemoteRuns.IsUnattended():
+            alertText = Locale.Get(messageKey).replace("{name}", name)
+            GuiBridge.Alert(alertText + "\n" + Locale.Get("stage_select.abort_blind"),
+                            Locale.Get("stage_select.abort_title"))
         raise RuntimeError(context + ": " + message)
 
     @classmethod
