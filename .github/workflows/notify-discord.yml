@@ -2,7 +2,7 @@ name: Notify Discord
 
 on:
   workflow_run:
-    workflows: ["Game version", "New stages", "Release"]
+    workflows: ["Game version", "Manager settings", "New stages", "Release"]
     types: [completed]
 
 permissions:

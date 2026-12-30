@@ -1,0 +1,38 @@
+name: Manager settings
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: remote-settings-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: game
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/commons
+          path: commons
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/GUI
+          path: GUI
+      - uses: actions/checkout@v5
+        with:
+          repository: AutomatonWorks/Yorha
+          path: Yorha
+      - uses: astral-sh/setup-uv@v6
+      - name: Compare desktop and Manager settings
+        working-directory: game
+        run: uv run --frozen --python 3.14 pytest -q tests/test_RemoteSettingsCoverage.py
