@@ -83,7 +83,7 @@ class StageSelect(StageLoadout):
             Resolution.QHD: [1704, 593, Offset.NONE]
         })
         INVALID = PixelDef("0xC01C00", Position.R, AspectRatio.U, "Card.INVALID", {
-            Resolution.FHD: [1362, 1006, 1845, 1043, Offset.NONE],
+            Resolution.FHD: [1951, 1012, 2345, 1047, Offset.NONE],
             Resolution.QHD: [2628, 1349, 3153, 1396, Offset.NONE],
         })
 

@@ -38,7 +38,7 @@ def test_BatteryIsReadAtTheHudSizeFirst(monkeypatch):
 def test_BatteryFallsBackToTheUsualSweep(monkeypatch):
     optionsSeen = HudBand(monkeypatch, lambda options: "" if (options["scale"] == 1) else "129/240 77 311")
     assert BatteryCheck.ReadBattery() == "129"
-    assert optionsSeen == [{"scale": 1}, {"scale": 3}]
+    assert optionsSeen == [{"scale": 1}, {"scale": 1.5}]
 
 
 def test_TheBarAlsoReadsBackupChargeAndEtherBatteries(monkeypatch):
@@ -54,6 +54,15 @@ def test_AnUnreadStockIsNone(monkeypatch):
 def test_APassThatDropsACountGivesWayToOneThatReadsAll(monkeypatch):
     HudBand(monkeypatch, lambda options: "055/240 321" if (options["scale"] == 1) else "055/240 79 321")
     assert BatteryCheck.ReadBatteryBar() == ("55", 79, 321)
+
+
+@pytest.mark.parametrize(("text", "bar"), [
+    ("0731240 5 24", ("73", 5, 24)), ("0731240 24", ("73", None, None)), ("225 1240 2 24", ("225", 2, 24)),
+    ("231/240 1 240", ("231", 1, 240)), ("136/240 77 311", ("136", 77, 311)),
+])
+def test_ASlashReadAsAOneStillSplitsTheFraction(monkeypatch, text, bar):
+    HudBand(monkeypatch, lambda options: text)
+    assert BatteryCheck.ReadBatteryBar() == bar
 
 
 @pytest.mark.parametrize(("asks", "restores", "result"), [

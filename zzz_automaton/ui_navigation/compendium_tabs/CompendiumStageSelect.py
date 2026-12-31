@@ -1,6 +1,6 @@
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.i18n.Locale import Locale
-from automaton_commons.LibCommon import Click, MouseWheel, TestClick
+from automaton_commons.LibCommon import Click, TestClick
 from automaton_commons.remote.RemoteRuns import RemoteRuns
 from automaton_commons.screen.capture.LibScreen import (
     AspectRatio,
@@ -58,7 +58,7 @@ class CompendiumStageSelect:
             doubleBoost = cls.DoubleBoostOffset()
             index = cls.GetButtonIndex(selectedTypeID, selectedStageID)
             buttonsPerPage = 2 if doubleBoost > 0 else 3
-            cls.ScrollStageList(index, buttonsPerPage, doubleBoost)
+            cls.ScrollStageList(index, buttonsPerPage, StageListReader.STAGE_LIST_AREA)
             line = StageListReader.LocateStageListLine(expectedName, StageListReader.STAGE_LIST_AREA)
 
         # 3. click the Go button of the row found by its name
@@ -86,7 +86,7 @@ class CompendiumStageSelect:
         if not line:
             index = cls.GetButtonIndex(StageType.NOTORIOUS_HUNT, selectedStageID)
             # Notorious Hunt has no Double Boost banner, so no DoubleBoostOffset() check here
-            cls.ScrollStageList(index, 2, False)
+            cls.ScrollStageList(index, 2, StageListReader.STAGE_LIST_AREA_NOTO)
             line = StageListReader.LocateStageListLine(expectedName, StageListReader.STAGE_LIST_AREA_NOTO)
 
         if not cls.ClickStageRow("ClickOnNotoriousHuntStageType", expectedName, line, firstGoButton, stageLabel):
@@ -170,7 +170,7 @@ class CompendiumStageSelect:
         return StageDatabase.GetInstance().GetOcrNameByID(selectedTypeID, selectedStageID)
 
     @classmethod
-    def ScrollStageList(cls, stageID, buttonsOnPage, doubleBoost=False):
+    def ScrollStageList(cls, stageID, buttonsOnPage, areaBox):
         Logger.Log("+=+=+ ScrollStageList +=+=+", LogLevel.VERBOSE)
         # scrolls until button to be pressed on is clickable
         scrolls = stageID - buttonsOnPage
@@ -178,14 +178,7 @@ class CompendiumStageSelect:
         Logger.Log(f"Scrolling {scrolls} times", LogLevel.VERBOSE)
         if scrolls <= 0:
             return
-        MouseWheel("WheelDown", scrolls)
-
-        # flat tail after the last step: the wheel's scroll animation eases out
-        # over a roughly constant duration regardless of how far it scrolled
-        sleepDuration = 500 if doubleBoost else 350
-        Logger.Log(f"Waiting for {sleepDuration / 1000} seconds", LogLevel.VERBOSE)
-
-        Sleep(sleepDuration)
+        StageListReader.ScrollDown(areaBox, scrolls)
 
     # ==============================================
     # Functions for Double events or Espresso coffee

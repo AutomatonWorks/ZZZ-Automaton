@@ -180,3 +180,22 @@ def test_AStageThatIsNotFoundOnlyAlertsWhenSomeoneIsThere(host, monkeypatch, isU
     with pytest.raises(RuntimeError, match="Some stage"):
         module.CompendiumStageSelect.AbortStageSelect("ClickOnStage", "stage_select.abort_row", "Some stage")
     assert len(shown) == alerts
+
+
+def test_TheStageListIsOnlyReadOnceItStandsStill(monkeypatch, quiet):
+    module = importlib.import_module("zzz_automaton.ui_navigation.compendium_tabs.StageListReader")
+    # still for a moment, then easing out for longer than any fixed wait here used to be
+    frames = [0] * 6 + list(range(10, 610, 10)) + [610] * 10
+    shown = {"index": 0, "wheel": 0}
+
+    def Capture(cls, x, top, bottom):
+        frame = frames[min(shown["index"], len(frames) - 1)] if shown["wheel"] else 0
+        shown["index"] += shown["wheel"]
+        return [float(frame)] * 10
+
+    monkeypatch.setattr(module.StageListShift, "Capture", classmethod(Capture))
+    monkeypatch.setattr("automaton_commons.screen.navigation.ScrollShift.Sleep", lambda ms: None)
+    monkeypatch.setattr(module, "MouseWheel", lambda wheel, amount: shown.update(wheel=1))
+    box = SimpleNamespace(GetTopLeftCoords=lambda: (100, 100), GetBottomRightCoords=lambda: (500, 600))
+    module.StageListReader.ScrollDown(SimpleNamespace(Get=lambda: box), 7)
+    assert frames[min(shown["index"], len(frames) - 1)] == 610

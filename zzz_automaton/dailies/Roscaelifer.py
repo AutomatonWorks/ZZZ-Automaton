@@ -21,7 +21,7 @@ class Roscaelifer:
 
     class Store:
         CHOICE = PixelDef("0xFFFFFF", Position.R, AspectRatio.U, "Store.CHOICE", {
-            Resolution.FHD: [2100, 660, Offset.NONE], Resolution.WUXGA: [2100, 780, Offset.NONE],
+            Resolution.FHD: [2091, 666, Offset.NONE], Resolution.WUXGA: [2091, 786, Offset.NONE],
             Resolution.QHD: [2815, 888, Offset.NONE], Resolution.WQXGA: [2815, 1048, Offset.NONE]
         })
 

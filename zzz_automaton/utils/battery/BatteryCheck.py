@@ -15,13 +15,17 @@ class BatteryCheck:
 
     # The HUD digits read at their own size, in under half the time of scale 3; the usual sweep is the fallback.
     # Reading the band without text detection was faster but merged the gap before the slash: 136/240 -> 1361/240.
-    BATTERY_TRANSFORMS =({"scale": 1},) + SCAN_TRANSFORMS
+    # The passes in between are the ones that keep a stock of a single digit.
+    BATTERY_TRANSFORMS = ({"scale": 1}, {"scale": 1.5}, {"scale": 2, "invertcolors": True}) + SCAN_TRANSFORMS
+
+    # "<current> / <max>"; the slash is sometimes read as a 1 (073/240 -> 0731240)
+    FRACTION = r"(?<!\d)(\d{3}(?=\s*1240(?!\d))|\d+(?=\s*/))\s*[/1]\s*\d+"
 
     # OCR band covering the top-right battery readout "<current> / <max>". Color is unused
     # (OCR, not PixelSearch). X spans screen-center to the right edge so the readout is always inside.
     BATTERY_AREA = PixelDef("",  Position.C, AspectRatio.W, "BatteryCheck.BATTERY_AREA", {
         Resolution.FHD:   [ 960, 50, 1920, 100, Offset.NONE], Resolution.WUXGA: [960, 110, 1920, 155, Offset.NONE],
-        Resolution.QHD:   [1280, 65, 2560, 130, Offset.NONE], Resolution.WQXGA: [1280, 145, 2560, 203, Offset.NONE]
+        Resolution.QHD:   [1280, 65, 2560, 130, Offset.NONE], Resolution.WQXGA: [1280, 160, 2560, 204, Offset.NONE]
     })
     RESTORE_BATTERY = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "BatteryCheck.RESTORE_BATTERY", {
         Resolution.FHD: [1322, 766, Offset.NONE],
@@ -78,10 +82,10 @@ class BatteryCheck:
         # The "<current> / <max>" fraction is the only slash-delimited pair in the band, followed by the
         # backup charge and ether battery counts. A pass that drops a count is not taken while another
         # pass may read all three; the first one with the fraction is still the fallback.
-        result = LibOCR.Scan(x, y, w, h, r"\d+\s*/\s*\d+\D+\d+\D+\d+", cls.BATTERY_TRANSFORMS)
+        result = LibOCR.Scan(x, y, w, h, cls.FRACTION + r"\D+\d+\D+\d+", cls.BATTERY_TRANSFORMS)
         if result:
             Logger.Log(f">>> Battery OCR raw: '{result.text}'", LogLevel.VERBOSE)
-            m = re.search(r"(\d+)\s*/\s*\d+", result.text)
+            m = re.search(cls.FRACTION, result.text)
             if m:
                 battery = cls._BatteryFilter(m.group(1))
                 Logger.Log(">>> Battery parsed: " + battery, LogLevel.DEBUG)

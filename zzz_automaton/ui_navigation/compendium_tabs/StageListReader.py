@@ -8,11 +8,18 @@ from automaton_commons.screen.capture.LibScreen import (
     Position,
     Resolution,
 )
+from automaton_commons.screen.navigation.ScrollShift import ScrollShift
 from automaton_commons.types.PixelDef import PixelDef
 from automaton_commons.utils.diagnostics.Logger import Logger, LogLevel
-from yorha import Sleep
 from zzz_automaton import Constants
 from zzz_automaton.screen.Offset import Offset
+
+
+# A long scroll of this list eases out for over a second
+class StageListShift(ScrollShift):
+    SETTLE_START_POLLS = 16
+    SETTLE_MAX_POLLS = 120
+    SETTLED_POLLS = 4
 
 
 # Reads the Compendium stage list with OCR: finds a stage row by name and the Go button of that row
@@ -48,8 +55,7 @@ class StageListReader:
         # text just needing more time, so nudge and recheck up to twice more before giving up
         for _ in range(2):
             Logger.Log("Still no match; nudging scroll once more.", LogLevel.DEBUG)
-            MouseWheel("WheelDown", 1)
-            Sleep(300)
+            cls.ScrollDown(areaBox, 1)
             line = LibOCR.RetryLocateLine(x, y, w, h, expectedName, 2)
             if line:
                 return line
@@ -64,6 +70,17 @@ class StageListReader:
         if line:
             Logger.Log(f"Already on screen at [{line.x}, {line.y}]", LogLevel.VERBOSE)
         return line
+
+    # Returns once the list stands still: a row read while it moves is no longer there when the click lands.
+    @staticmethod
+    def ScrollDown(areaBox, notches):
+        box = areaBox.Get()
+        left, top = (int(value) for value in box.GetTopLeftCoords())
+        right, bottom = (int(value) for value in box.GetBottomRightCoords())
+        x = left + ((right - left) // 16)  # the column of the names and the first material icon
+        before = StageListShift.Capture(x, top, bottom)
+        MouseWheel("WheelDown", notches)
+        StageListShift.WaitSettled(x, top, bottom, before)
 
     # areaBox in screen coordinates, the space OCR works in
     @staticmethod
