@@ -106,10 +106,12 @@ class BatteryCheck:
 
     @classmethod
     def IsRestoreDialogShown(cls):
-        return (cls.RESTORE_BATTERY.Wait(500)
-                and cls.LIGHTNING.Wait(500)
-                and cls.BOTTOM_RIM.Wait(500)
-                and GameLabel(cls.LETTERS, cls.LETTERS_DE).Wait(500))
+        if not cls.RESTORE_BATTERY.Wait(500):
+            return False
+        bbcSlotShown = (cls.LIGHTNING.Wait(500)
+                        and cls.BOTTOM_RIM.Wait(500)
+                        and GameLabel(cls.LETTERS, cls.LETTERS_DE).Wait(500))
+        return bool(bbcSlotShown or BatteryRefill.IsBbcSlotMissing(500))
 
     @classmethod
     def CheckRestoreBatteryScreen(cls):

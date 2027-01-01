@@ -1,3 +1,5 @@
+from itertools import groupby
+
 from automaton_commons.gui.GuiBridge import GuiBridge
 from automaton_commons.gui.menus.StageSelectCore import SaveState, StageSelectHooksCore
 from automaton_commons.i18n.Locale import Locale
@@ -241,7 +243,8 @@ def ShowConfirmMsgBox(originalBattery) -> bool:
             AddRow(Locale.Get("gui.stage_select.energy"), battery)
         # same wording as the picker's own Runs line, so the confirm reads as
         # the same fact rather than a second format
-        runsList = ", ".join(str(run) for run in batteryRuns)
+        runsList = ", ".join(f"{len(list(equalRuns))}\N{NO-BREAK SPACE}x\N{NO-BREAK SPACE}{run}"
+                             for run, equalRuns in groupby(batteryRuns))
         AddRow(Locale.Get("gui.stage_select.runs"), f"{len(batteryRuns)} ({runsList})")
 
     image = ""

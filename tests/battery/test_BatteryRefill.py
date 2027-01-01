@@ -22,6 +22,7 @@ class FakeScreen:
             BatteryRefill.QUICK_USE_TITLE: lambda: title,
             BatteryRefill.QUANTITY: lambda: self.quantity,
         }
+        monkeypatch.setattr(BatteryRefill, "IsBbcSlotMissing", lambda: False)
         monkeypatch.setattr(BatteryRefill, "ReadText", lambda area, pattern="", language="": texts[area]())
         monkeypatch.setattr(BatteryRefill, "Click", self.Click)
         monkeypatch.setattr(BatteryRefill, "ClickWhile", self.ClickWhile)

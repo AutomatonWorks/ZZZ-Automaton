@@ -36,6 +36,23 @@ EB_OWNED = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.EB_OWNED", {
     Resolution.FHD: [1222, 579, 1338, 604, Offset.NONE],
     Resolution.QHD: [1643, 771, 1797, 805, Offset.NONE],
 })
+# Without Backup Battery Charge the game drops its slot and centres the two left
+EB_SLOT_NO_BBC = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.EB_SLOT_NO_BBC", {
+    Resolution.FHD: [1209, 509, Offset.NONE],
+    Resolution.QHD: [1625, 679, Offset.NONE],
+})
+EB_OWNED_NO_BBC = PixelDef("", Position.C, AspectRatio.U, "BatteryRefill.EB_OWNED_NO_BBC", {
+    Resolution.FHD: [1152, 579, 1268, 604, Offset.NONE],
+    Resolution.QHD: [1549, 771, 1703, 805, Offset.NONE],
+})
+EB_RIM_NO_BBC = PixelDef("0xE900FF", Position.C, AspectRatio.U, "BatteryRefill.EB_RIM_NO_BBC", {
+    Resolution.FHD: [1209, 560, Offset.NONE],
+    Resolution.QHD: [1625, 747, Offset.NONE],
+})
+POLYCHROME_RIM_NO_BBC = PixelDef("0xFFB500", Position.C, AspectRatio.U, "BatteryRefill.POLYCHROME_RIM_NO_BBC", {
+    Resolution.FHD: [1350, 560, Offset.NONE],
+    Resolution.QHD: [1813, 747, Offset.NONE],
+})
 RESTORE_CONFIRM = PixelDef("0x00CC0D", Position.C, AspectRatio.U, "BatteryRefill.RESTORE_CONFIRM", {
     Resolution.FHD: [1322, 766, Offset.NONE],
     Resolution.QHD: [1776, 1021, Offset.NONE],
@@ -108,6 +125,10 @@ def Holds(text: str, textId: str) -> bool:
     return LibOCR.NormalizeName(Locale.GameText(textId)) in LibOCR.NormalizeName(text)
 
 
+def IsBbcSlotMissing(timeout: int = 50) -> bool:
+    return bool(EB_RIM_NO_BBC.Wait(timeout) and POLYCHROME_RIM_NO_BBC.Wait(timeout))
+
+
 def Cancel(reason: str) -> int:
     Logger.Log(f"Battery refill: {reason}. Cancelling the restore.", LogLevel.WARN)
     # a click that lands while the dialog slides in does nothing
@@ -129,15 +150,16 @@ def Restore() -> int:
     if budget.IsEmpty():
         return Cancel("no refill planned for this run")
 
-    ownedBbc = ReadNumber(BBC_OWNED)
-    ownedEb = ReadNumber(EB_OWNED)
+    bbcSlotMissing = IsBbcSlotMissing()
+    ownedBbc = 0 if bbcSlotMissing else ReadNumber(BBC_OWNED)
+    ownedEb = ReadNumber(EB_OWNED_NO_BBC if bbcSlotMissing else EB_OWNED)
     Logger.Log(f"Battery refill: owned BBC={ownedBbc} EB={ownedEb}, {budget}", LogLevel.INFO)
     # an unread count is not proof of none: the Quick Use title has the stock again
     item = budget.NextItem(1 if (ownedBbc is None) else ownedBbc, 1 if (ownedEb is None) else ownedEb)
     if item == "":
         return Cancel("the refill budget or the stock ran out")
 
-    Click(SLOTS[item], 300)
+    Click(EB_SLOT_NO_BBC if bbcSlotMissing else SLOTS[item], 300)
     Sleep(400)
     subtitle = ReadText(SUBTITLE, language=Locale.OcrLanguage())
     if (not Holds(subtitle, SUBTITLE_WORDS[item])) or Holds(subtitle, "ocr.polychrome"):
