@@ -40,6 +40,8 @@ from zzz_automaton.types.AgentDatabase import AgentDatabase
 APP_NAME = "ZZZ-Automaton"
 # the file names the game executable may have; the setup and General settings refuse any other
 GAME_EXE_NAMES = ("ZenlessZoneZero.exe",)
+# the game's id in HoYoPlay, to find its executable; "" for a game that is not there
+HOYOPLAY_ID = "nap_global"
 
 # defaults come from the INI schema, app/utils/config/IniGenerator.py
 INI_FILES = LoadSchema(FindSchema(__file__)).FILES
